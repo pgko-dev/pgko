@@ -6,25 +6,20 @@ import { useTranslation } from "react-i18next";
 
 import { StatusPage } from "@/components/status-page";
 import { Button } from "@/components/ui/button";
-import { isStaleChunkError } from "@/lib/sentry";
 
 export function ErrorComponent({ error }: Readonly<ErrorComponentProps>) {
   const router = useRouter();
   const { t } = useTranslation();
-  const isStaleChunk = isStaleChunkError(error);
 
   useEffect(() => {
     console.error(error);
-    if (isStaleChunk) {
-      return;
-    }
     Sentry.captureException(error, {
       mechanism: {
         handled: true,
         type: "tanstack_router",
       },
     });
-  }, [error, isStaleChunk]);
+  }, [error]);
 
   return (
     <StatusPage title={t("ui.errorPage.title")} description={t("ui.errorPage.description")}>
@@ -42,11 +37,6 @@ export function ErrorComponent({ error }: Readonly<ErrorComponentProps>) {
         size="icon"
         aria-label={t("ui.errorPage.retry")}
         onClick={() => {
-          if (isStaleChunk) {
-            window.location.reload();
-            return;
-          }
-
           void router.invalidate();
         }}
       >
