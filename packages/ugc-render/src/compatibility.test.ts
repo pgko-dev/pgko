@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 
+import { measureField } from "./field.js";
 import { parseUgcChart } from "./parser.js";
 
 // Authored regression fixtures for compatible lane encodings.
@@ -7,10 +8,10 @@ function parse(body: string, version = 8) {
   return parseUgcChart(new TextEncoder().encode(`@VER\t${version}\n@BPM\t0'0\t120\n${body}`));
 }
 
-test("lane decoding is case sensitive in v8 and v9", () => {
+test("v8 lanes use base-36 while v9 lanes use case-sensitive base-62", () => {
   const characters = "09AZaz";
   for (const [version, lanes] of [
-    [8, [0, 9, 10, 35, 36, 61]],
+    [8, [0, 9, 10, 35, 10, 35]],
     [9, [-16, -7, -6, 19, 20, 45]],
   ] as const) {
     const result = parse(
@@ -22,29 +23,50 @@ test("lane decoding is case sensitive in v8 and v9", () => {
   }
 });
 
-test("unrecognized lane characters use zero before the version offset", () => {
+test("lowercase v8 lanes preserve paths and field bounds across a v9 export", () => {
+  const legacy = parse(
+    "@FLAG\tHIPRECISION\tTRUE\n#0'0:tc4\n#0'0:Sc428N\n#240>ca428\n#480>sc428\n" +
+      "#1'0:s04\n#120>c64\n#240>ca4\n#360>cc4\n#480>sc4",
+  );
+  const current = parse(
+    "@FLAG\tHIPRECISION\tTRUE\n#0'0:tS4\n#0'0:SS428N\n#240>cQ428\n#480>sS428\n" +
+      "#1'0:sG40\n#120>cM4\n#240>cQ4\n#360>cS4\n#480>sS4",
+    9,
+  );
+  expect(legacy.diagnostics).toEqual([]);
+  expect(current.diagnostics).toEqual([]);
+  expect(legacy.chart!.notes).toEqual(current.chart!.notes);
+  expect(measureField(legacy.chart!.notes)).toEqual({ minLane: 0, maxLane: 16 });
+  expect(legacy.chart!.notes[1].lane).toBe(12);
+  expect(legacy.chart!.notes[2].children.map(({ lane }) => lane)).toEqual([6, 10, 12, 12]);
+});
+
+test("unrecognized explicit lanes prevent preview without guessing a position", () => {
   for (const version of [8, 9]) {
+    const lane = version === 9 ? "G" : "0";
     for (const character of ["?", "\uE000", "\uE003", "\uF8FF", "中"]) {
-      const result = parse(
-        `#0'0:t${character}4\n#0'0:S${character}48N\n#240>c${character}48\n#480>s${character}48`,
-        version,
-      );
-      expect(result.diagnostics).toEqual([]);
-      const [tap, airSlide] = result.chart!.notes;
-      expect(tap.lane).toBe(version === 9 ? -16 : 0);
-      expect(airSlide.lane).toBe(tap.lane);
-      expect(airSlide.pairId).toBe(tap.id);
-      expect(airSlide.children.map((child) => child.lane)).toEqual([tap.lane, tap.lane]);
+      for (const body of [
+        `#0'0:t${character}4`,
+        `#0'0:s${lane}4\n#240>c${character}4\n#480>s${lane}4`,
+        `#0'0:t${lane}4\n#0'0:S${lane}48N\n#240>c${character}48\n#480>s${lane}48`,
+        `#0'0:t${lane}4\n#0'0:S${lane}48N\n#480>s${character}48`,
+      ]) {
+        const result = parse(body, version);
+        expect(result.chart).toBeNull();
+        expect(
+          result.diagnostics.some(({ code, severity }) => code === "lane" && severity === "error"),
+        ).toBe(true);
+      }
     }
   }
 });
 
-test("private-use AIR-SLIDE controls and endpoints preserve geometry and timing", () => {
+test("editor comments and metadata do not change coordinate validation", () => {
   for (const comment of ["", "' Created with Margrete v999.0\n", "' arbitrary editor\n"]) {
     const result = parse(
-      `${comment}@FLAG\tHIPRECISION\tTRUE\n@EXVER\t1\n` +
-        "#0'0:t04\n#0'0:S0428N\n#30>c1428\n#60>c\uE000428\n" +
-        "#960>s\uE000628\n#3360>s\uE003c28",
+      `${comment}@TITLE\t\uE000\n@FLAG\tHIPRECISION\tTRUE\n@EXVER\t1\n` +
+        "#0'0:t04\n#0'0:S0428N\n#30>c1428\n#60>cc428\n" +
+        "#960>sa628\n#3360>s4c28",
     );
     expect(result.diagnostics).toEqual([]);
     const airSlide = result.chart!.notes[1];
@@ -59,10 +81,13 @@ test("private-use AIR-SLIDE controls and endpoints preserve geometry and timing"
       ]),
     ).toEqual([
       [30, 1, 4, 80, false],
-      [60, 0, 4, 80, false],
-      [960, 0, 6, 80, true],
-      [3360, 0, 12, 80, true],
+      [60, 12, 4, 80, false],
+      [960, 10, 6, 80, true],
+      [3360, 4, 12, 80, true],
     ]);
+    const invalid = parse(`${comment}#0'0:t\uE0004`);
+    expect(invalid.chart).toBeNull();
+    expect(invalid.diagnostics[0].code).toBe("lane");
   }
 });
 
