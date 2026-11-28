@@ -11,6 +11,7 @@ import { createRoot } from "react-dom/client";
 
 import { BundleDetailContent } from "../../src/components/bundle/bundle-detail";
 import { BundleList } from "../../src/components/bundle/bundle-list";
+import { PageTransitionProgress } from "../../src/components/page-transition-progress";
 import { AuthProvider } from "../../src/hooks/auth";
 import { validateBundleBeatmapSearch } from "../../src/lib/bundle-beatmap-search";
 import { validateProfileBundleSearch } from "../../src/lib/bundle-list-search";
@@ -24,7 +25,9 @@ const rootRoute = createRootRoute({
     <QueryClientProvider client={client}>
       <AuthProvider>
         <Harness>
-          <Outlet />
+          <PageTransitionProgress>
+            <Outlet />
+          </PageTransitionProgress>
         </Harness>
       </AuthProvider>
     </QueryClientProvider>

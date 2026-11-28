@@ -27,6 +27,76 @@ async function mockSuggestions(page: Page) {
   return queries;
 }
 
+test("filter clicks fetch immediately and slow changes use the nav progress bar", async ({
+  page,
+}) => {
+  const filterResponse = Promise.withResolvers<void>();
+  await page.route("**/api/bundles?*", async (route) => {
+    const params = new URL(route.request().url()).searchParams;
+    const isFiltered = params.has("diff");
+    if (isFiltered && !params.has("q")) await filterResponse.promise;
+
+    let result = bundle;
+    if (params.has("q")) {
+      result = { ...bundle, id: "00000000-0000-4000-8001-000000000001", title: "Search result" };
+    } else if (isFiltered) {
+      result = {
+        ...bundle,
+        id: "00000000-0000-4000-8001-000000000002",
+        title: "Filtered collection",
+      };
+    }
+
+    await route.fulfill({ json: { bundles: [result], nextCursor: null } });
+  });
+
+  await page.clock.install();
+  await page.goto("/e2e/browser/bundle-filters.html");
+  const progress = page.getByRole("progressbar");
+  const previousResult = page.getByRole("link", { name: bundle.title!, exact: true });
+  await expect(previousResult).toBeVisible();
+  await page.getByRole("button", { name: "Difficulty", exact: true }).click();
+  const master = page.getByRole("button", { name: "MASTER", exact: true });
+  await expect(master).toBeVisible();
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 100);
+
+  try {
+    const request = page.waitForRequest((request) => {
+      const url = new URL(request.url());
+      return url.pathname === "/api/bundles" && url.searchParams.get("diff") === "3";
+    });
+    await master.press("Space");
+    await request;
+    await expect(progress).toHaveCount(0);
+    await page.clock.runFor(150);
+    await expect(progress).toHaveJSProperty("position", -1);
+    await expect(previousResult).toBeVisible();
+  } finally {
+    filterResponse.resolve();
+    await page.clock.resume();
+  }
+
+  await page.keyboard.press("Escape");
+  const filteredResult = page.getByRole("link", { name: "Filtered collection", exact: true });
+  await expect(filteredResult).toBeVisible();
+  await expect(progress).toHaveCount(0);
+
+  const search = page.getByRole("textbox", { name: /search/i });
+  await search.fill("song");
+  await expect(page.getByRole("link", { name: "Search result", exact: true })).toBeVisible();
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 100);
+
+  try {
+    await page.getByRole("button", { name: "Clear search", exact: true }).press("Enter");
+    await expect(filteredResult).toBeVisible();
+    await search.fill("another");
+    await expect(filteredResult).toBeVisible();
+    await expect(progress).toHaveCount(0);
+  } finally {
+    await page.clock.resume();
+  }
+});
+
 test("quick filters serialize combined criteria and Enter tags without a video filter", async ({
   page,
 }) => {

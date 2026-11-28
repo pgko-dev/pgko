@@ -1,21 +1,40 @@
 import { useRouterState } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { PageProgressContext } from "@/hooks/use-page-progress";
 import { cn } from "@/lib/utils";
 
 const SHOW_DELAY_MS = 120;
 const MIN_VISIBLE_MS = 300;
 const COMPLETE_DURATION_MS = 180;
 
-export function PageTransitionProgress() {
+export function PageTransitionProgress({ children }: Readonly<{ children: ReactNode }>) {
+  const [pendingCount, setPendingCount] = useState(0);
+  const startProgress = useCallback(() => {
+    setPendingCount((count) => count + 1);
+    return () => setPendingCount((count) => count - 1);
+  }, []);
+
+  return (
+    <PageProgressContext value={startProgress}>
+      <ProgressBar hasPendingWork={pendingCount > 0} />
+      {children}
+    </PageProgressContext>
+  );
+}
+
+function ProgressBar({ hasPendingWork }: Readonly<{ hasPendingWork: boolean }>) {
   const { t } = useTranslation();
-  const isLoading = useRouterState({ select: (state) => state.isLoading });
+  const isNavigating = useRouterState({ select: (state) => state.isLoading });
+  const isLoading = isNavigating || hasPendingWork;
   const [isVisible, setIsVisible] = useState(false);
   const visibleAt = useRef(0);
 
   useEffect(() => {
     if (isLoading) {
+      if (isVisible) return;
+
       const showTimer = window.setTimeout(() => {
         visibleAt.current = Date.now();
         setIsVisible(true);

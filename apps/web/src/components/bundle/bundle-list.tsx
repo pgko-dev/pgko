@@ -1,4 +1,3 @@
-import { useDebouncedValue } from "@mantine/hooks";
 import { useElementScrollRestoration, useLocation } from "@tanstack/react-router";
 import { useWindowVirtualizer } from "@tanstack/react-virtual";
 import {
@@ -18,7 +17,9 @@ import type { BundleListItem, BundleListQuery, BundleListSong } from "@pgko.dev/
 import { Spinner } from "@/components/ui/spinner";
 import { useBundleList } from "@/hooks/query/use-bundle-list";
 import { useBundleListSearch } from "@/hooks/use-bundle-list-search";
+import { useDebouncedSearch } from "@/hooks/use-debounced-search";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { usePageProgress } from "@/hooks/use-page-progress";
 import { usePreviewAudio } from "@/hooks/use-preview-audio";
 import { useScrollToTop } from "@/hooks/use-scroll-to-top";
 import { clearBundleReturnScroll, getBundleReturnScrollY } from "@/lib/bundle-return";
@@ -28,7 +29,6 @@ import { CARD_HEIGHT, CARD_HEIGHT_MOBILE } from "./bundle-card-constants";
 import { BundleListFilters } from "./bundle-list-filters";
 import { ScrollToTopButton } from "./scroll-to-top-button";
 
-const DEBOUNCE_MS = 350;
 const GAP = 16;
 
 interface BundleListProps {
@@ -195,12 +195,11 @@ export const BundleList = memo(function BundleList({
   const { t } = useTranslation();
   const { search, setSearch, filterValues, setFilterValues, sort, order, setSort } =
     useBundleListSearch();
-  const [debouncedSearch] = useDebouncedValue(search, DEBOUNCE_MS);
-  const [debouncedFilterValues] = useDebouncedValue(filterValues, DEBOUNCE_MS);
+  const debouncedSearch = useDebouncedSearch(search);
 
   const filters = useMemo<BundleListQuery>(
     () => ({
-      ...debouncedFilterValues,
+      ...filterValues,
       q: debouncedSearch || undefined,
       userId,
       sort,
@@ -211,7 +210,7 @@ export const BundleList = memo(function BundleList({
     }),
     [
       debouncedSearch,
-      debouncedFilterValues,
+      filterValues,
       userId,
       sort,
       order,
@@ -221,15 +220,25 @@ export const BundleList = memo(function BundleList({
     ],
   );
 
-  const { data, isLoading, isError, isFetching, isFetchingNextPage, hasNextPage, fetchNextPage } =
-    useBundleList(filters, {
-      account: Boolean(
-        (currentUserId && userId === currentUserId) ||
-        draftsOnly ||
-        collaborationsOnly ||
-        collaborationStatus,
-      ),
-    });
+  const {
+    data,
+    isLoading,
+    isError,
+    isFetching,
+    isPlaceholderData,
+    isFetchingNextPage,
+    hasNextPage,
+    fetchNextPage,
+  } = useBundleList(filters, {
+    account: Boolean(
+      (currentUserId && userId === currentUserId) ||
+      draftsOnly ||
+      collaborationsOnly ||
+      collaborationStatus,
+    ),
+  });
+
+  usePageProgress(isPlaceholderData && isFetching && !isFetchingNextPage);
 
   const { audioRef: previewAudioRef, playingId, playPreview, stopPreview } = usePreviewAudio();
 
@@ -349,7 +358,6 @@ export const BundleList = memo(function BundleList({
           searchPlaceholder={searchPlaceholder}
           extraFilters={extraFilters}
           draftsOnly={draftsOnly}
-          isRefreshing={isFetching && !isLoading && !isFetchingNextPage}
         />
       )}
 
