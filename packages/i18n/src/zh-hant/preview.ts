@@ -22,14 +22,13 @@ export const preview = {
   hitVolume: "打擊音",
   expand: "展開／還原",
   credits: "鳴謝與授權",
-  diagnostics: "預覽診斷（{{count}}）",
-  line: "第 {{line}} 行",
+
   continueWithoutMusic: "無音樂繼續播放",
   playError: "無法開始播放，請再次點擊播放。",
   errors: {
     pending: "譜面檔案仍在準備中，請稍後重試。",
     unavailable: "此譜面檔案無法使用。",
-    invalid: "無法預覽此譜面，請查看下方診斷。",
+    invalid: "此譜面暫不支援網頁預覽。",
     revision: "曲包已更新，請重新開啟譜面。",
     network: "無法載入譜面，請檢查網路後重試。",
     timeout: "譜面預覽載入逾時，請重試。",

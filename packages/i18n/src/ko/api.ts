@@ -37,6 +37,8 @@ export const api = {
         typeNotAccepted: "지원하지 않는 파일 형식입니다. ZIP 파일을 업로드해 주세요.",
         noValidUgcFiles: "ZIP 안에 유효한 UGC 비트맵이 없습니다.",
         processingFailed: "업로드를 처리할 수 없습니다. 잠시 후 다시 시도해 주세요.",
+        unsupportedUgc:
+          "보면 팩에 지원하지 않는 UGC 파일이 포함되어 있습니다. 공식 Margrete로 다시 내보낸 후 업로드해 주세요.",
         noValidSongs: "처리할 수 있는 유효한 UGC 비트맵이 없습니다.",
         uploadFailed: "곡팩 업로드에 실패했습니다. 다시 시도해 주세요.",
         uploadCanceled: "업로드가 취소되었습니다.",

@@ -42,6 +42,8 @@ export const api = {
         noValidUgcFiles: "ZIP 内に有効な UGC 譜面が見つかりませんでした",
         processingFailed:
           "アップロードを処理できませんでした。しばらくしてからもう一度お試しください",
+        unsupportedUgc:
+          "譜面パックに対応していない UGC ファイルが含まれています。公式の Margrete で再度エクスポートしてからアップロードしてください。",
         noValidSongs: "有効な UGC 譜面を処理できませんでした",
         uploadFailed: "楽曲パックのアップロードに失敗しました。もう一度お試しください",
         uploadCanceled: "アップロードがキャンセルされました",

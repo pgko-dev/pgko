@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
+import { useTranslation } from "react-i18next";
 
 import type { PreparedChart } from "@pgko.dev/ugc-render";
 import { prepareInWorker } from "@pgko.dev/ugc-render/worker";
 
-import { PreviewDiagnostics } from "../../src/components/preview/diagnostics";
+import { PreviewPlaceholder } from "../../src/components/preview/placeholder";
 import { PreviewPlayer } from "../../src/components/preview/player";
 import { Button } from "../../src/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "../../src/components/ui/card";
@@ -44,6 +45,7 @@ type Session = {
 };
 
 function PreviewLab() {
+  const { t } = useTranslation();
   const [session, setSession] = useState<Session>();
   const [beatmapFile, setBeatmapFile] = useState<File>();
   const [musicFile, setMusicFile] = useState<File>();
@@ -195,7 +197,11 @@ function PreviewLab() {
           onClose={close}
         />
       ) : session ? (
-        <PreviewDiagnostics diagnostics={session.prepared.diagnostics} />
+        <PreviewPlaceholder
+          message={t("ui.preview.errors.invalid")}
+          state="error"
+          onClose={close}
+        />
       ) : null}
     </Harness>
   );

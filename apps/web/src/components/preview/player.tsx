@@ -13,7 +13,6 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 
 import { PreviewControls } from "./controls.js";
-import { PreviewDiagnostics } from "./diagnostics.js";
 import { PreviewViewport } from "./viewport.js";
 
 type Props = {
@@ -229,7 +228,6 @@ export function PreviewPlayer({
             expanded && "flex-1",
           )}
         >
-          <PreviewDiagnostics diagnostics={prepared.diagnostics} />
           {snapshot.needsContinuation ? (
             <Button
               variant="outline"

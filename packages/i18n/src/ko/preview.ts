@@ -22,14 +22,13 @@ export const preview = {
   hitVolume: "타격음",
   expand: "확대 / 복원",
   credits: "크레딧 및 라이선스",
-  diagnostics: "미리보기 진단 ({{count}})",
-  line: "{{line}}행",
+
   continueWithoutMusic: "음악 없이 계속",
   playError: "재생을 시작하지 못했습니다. 재생을 다시 눌러 주세요.",
   errors: {
     pending: "비트맵 파일을 준비 중입니다. 잠시 후 다시 시도해 주세요.",
     unavailable: "이 비트맵 파일을 사용할 수 없습니다.",
-    invalid: "비트맵을 미리 볼 수 없습니다. 아래 진단을 확인해 주세요.",
+    invalid: "이 보면은 아직 웹에서 미리 볼 수 없습니다.",
     revision: "곡팩이 변경되었습니다. 비트맵을 다시 열어 주세요.",
     network: "비트맵을 불러올 수 없습니다. 연결을 확인하고 다시 시도해 주세요.",
     timeout: "비트맵 미리보기 로딩 시간이 초과되었습니다. 다시 시도해 주세요.",

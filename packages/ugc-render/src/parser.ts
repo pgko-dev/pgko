@@ -256,18 +256,15 @@ class ChartReader {
       parent &&
       (parent.kind === "hold" || parent.kind === "airHold" || parent.kind === "airSlide");
     const version9 = this.chart.version === 9;
-    const laneDigit = version9
-      ? BASE62_DIGITS.indexOf(payload[1] ?? " ")
-      : Number.parseInt(payload[1], 36);
+
+    const laneDigit = Math.max(0, BASE62_DIGITS.indexOf(payload[1] ?? " "));
     const lane = inherited ? parent.lane : laneDigit - (version9 ? 16 : 0);
     const width = inherited ? parent.width : Number.parseInt(payload[2], 36);
     this.require(
-      Boolean(inherited) ||
-        ((version9 ? laneDigit >= 0 : BASE36_DIGIT.test(payload[1] ?? "")) &&
-          BASE36_DIGIT.test(payload[2] ?? "")),
+      Boolean(inherited) || (payload.length >= 3 && BASE36_DIGIT.test(payload[2] ?? "")),
       row,
       "geometry",
-      version9 ? "Expected a base-62 lane and base-36 width." : "Expected base-36 lane and width.",
+      "Expected a lane character and base-36 width.",
     );
     const clippedControl =
       version9 && payload[0] === "c" && (parent?.kind === "slide" || parent?.kind === "airSlide");
@@ -315,7 +312,7 @@ class ChartReader {
     timeline: number,
   ): ChartNote | undefined {
     const kind = NOTE_TYPES[payload[0]];
-    if (!kind || /[\uE000-\uF8FF]/.test(payload)) {
+    if (!kind) {
       this.report(
         "warning",
         "note-kind",

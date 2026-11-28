@@ -225,10 +225,12 @@ test("EXLONG is opt-in and head-only crushes have no generated sustain actions",
   expect(chart.notes[2].children[0].action).toBe(false);
 });
 
-test("undocumented private-use coordinates and attributes are visibly partial", () => {
+test("private-use lanes retain notes and unrelated attributes", () => {
   const result = parse("#0'0:t\uE0014\n#1'0:x04U!\n#2'0:t24\n#2'0:a24UCR");
   expect(result.chart).not.toBeNull();
-  expect(result.diagnostics.map((item) => item.code)).toEqual(["note-kind", "appearance", "color"]);
+  expect(result.chart!.notes).toHaveLength(4);
+  expect(result.chart!.notes[0].lane).toBe(0);
+  expect(result.diagnostics.map((item) => item.code)).toEqual(["appearance", "color"]);
   expect(result.chart!.notes.at(-1)!.color).toBe("N");
 });
 

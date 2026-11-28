@@ -47,14 +47,16 @@ async function open(page: Page, fixture = "normal") {
   await expect(page.locator("canvas").first()).toBeVisible();
 }
 
-test("partial and invalid inputs surface diagnostics without host services", async ({ page }) => {
+test("preview diagnostics stay out of user-facing messages", async ({ page }) => {
   await audioRoutes(page);
   await open(page, "partial");
-  await page.getByText(/Preview diagnostics/).click();
-  await expect(page.getByText(/Unsupported directive FUTURE/)).toBeVisible();
+  await expect(page.getByText(/Unsupported directive FUTURE/)).toHaveCount(0);
   await page.goto("/e2e/browser/preview.html?fixture=invalid");
   await page.getByRole("button", { name: "Open preview", exact: true }).click();
-  await expect(page.getByText(/Preview diagnostics/)).toBeVisible();
+  await expect(page.getByRole("alert")).toHaveText(
+    "This beatmap cannot be previewed on the website yet.",
+  );
+  await expect(page.getByText(/Preview diagnostics/)).toHaveCount(0);
   await expect(page.locator("canvas")).toHaveCount(0);
 });
 
