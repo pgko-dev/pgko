@@ -337,6 +337,9 @@ export const ui = {
   bundleList: {
     filters: {
       difficulty: "難度",
+      level: "等級",
+      levelOther: "其他",
+      showMoreLevels: "查看其餘 {{count}} 個已選等級",
       tags: "標籤",
       active: "已選篩選條件",
       clear: "清除篩選",

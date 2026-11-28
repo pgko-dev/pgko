@@ -3683,6 +3683,83 @@
             }
           },
           {
+            "name": "diff",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  5,
+                  4
+                ],
+                "type": "number"
+              },
+              "description": "Match any selected difficulty. Repeat the diff parameter for multiple values."
+            }
+          },
+          {
+            "name": "level",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "1",
+                  "2",
+                  "3",
+                  "4",
+                  "5",
+                  "6",
+                  "7",
+                  "7+",
+                  "8",
+                  "8+",
+                  "9",
+                  "9+",
+                  "10",
+                  "10+",
+                  "11",
+                  "11+",
+                  "12",
+                  "12+",
+                  "13",
+                  "13+",
+                  "14",
+                  "14+",
+                  "15",
+                  "15+",
+                  "16",
+                  "other",
+                  "worlds-end"
+                ],
+                "type": "string"
+              },
+              "description": "Match any selected level on the same chart as diff. Levels 1–6 include their + variants. From 7 through 15, the integer and + levels are distinct. Use worlds-end for WORLD’S END and other for every remaining chart level. Repeat the level parameter for multiple values and encode + as %2B."
+            }
+          },
+          {
+            "name": "tag",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 3,
+                "pattern": "^[a-z0-9\\s]*$",
+                "maxLength": 18
+              },
+              "maxItems": 8,
+              "description": "Match any exact tag. Repeat the tag parameter for multiple values."
+            }
+          },
+          {
             "name": "sort",
             "in": "query",
             "required": false,
@@ -4197,6 +4274,80 @@
                   }
                 }
               ]
+            }
+          },
+          {
+            "name": "diff",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  5,
+                  4
+                ],
+                "type": "number"
+              }
+            }
+          },
+          {
+            "name": "level",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "1",
+                  "2",
+                  "3",
+                  "4",
+                  "5",
+                  "6",
+                  "7",
+                  "7+",
+                  "8",
+                  "8+",
+                  "9",
+                  "9+",
+                  "10",
+                  "10+",
+                  "11",
+                  "11+",
+                  "12",
+                  "12+",
+                  "13",
+                  "13+",
+                  "14",
+                  "14+",
+                  "15",
+                  "15+",
+                  "16",
+                  "other",
+                  "worlds-end"
+                ],
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "tag",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 3,
+                "pattern": "^[a-z0-9\\s]*$",
+                "maxLength": 18
+              },
+              "maxItems": 8
             }
           },
           {

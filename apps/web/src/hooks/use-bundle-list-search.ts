@@ -31,13 +31,14 @@ export function useBundleListSearch() {
     [updateSearch],
   );
   const filterValues = useMemo(
-    () => ({ diff: search.diff, tag: search.tag }),
-    [search.diff, search.tag],
+    () => ({ diff: search.diff, level: search.level, tag: search.tag }),
+    [search.diff, search.level, search.tag],
   );
   const setFilterValues = useCallback(
-    ({ diff, tag }: BundleFilterValues) =>
+    ({ diff, level, tag }: BundleFilterValues) =>
       updateSearch({
         diff: diff?.length ? diff : undefined,
+        level: level?.length ? level : undefined,
         tag: tag?.length ? tag : undefined,
       }),
     [updateSearch],

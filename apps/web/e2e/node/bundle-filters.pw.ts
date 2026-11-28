@@ -109,12 +109,32 @@ test("quick filters serialize combined criteria and Enter tags without a video f
   await page.goto("/e2e/browser/bundle-filters.html");
   await expect(page.getByRole("button", { name: "Has video" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Creator" })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: /Level|Constant/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Constant", exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "Difficulty", exact: true }).click();
   await page.getByRole("button", { name: "MASTER", exact: true }).click();
   await page.getByRole("button", { name: "ULTIMA", exact: true }).click();
   await page.keyboard.press("Escape");
   await expect.poll(() => requests.at(-1)?.getAll("diff")).toEqual(["3", "5"]);
+
+  const levelButton = page.getByRole("button", { name: "Level", exact: true });
+  await levelButton.click();
+  const levelPopup = page.getByRole("dialog", { name: "Level", exact: true });
+  await expect(levelPopup.locator('[aria-pressed="false"]')).toHaveCount(27);
+  const level7 = levelPopup.getByRole("button", { name: "7", exact: true });
+  const level7Plus = levelPopup.getByRole("button", { name: "7+", exact: true });
+  await level7Plus.press("Space");
+  await expect(level7Plus).toHaveAttribute("aria-pressed", "true");
+  await expect(level7Plus).toBeFocused();
+  await expect(level7).toHaveAttribute("aria-pressed", "false");
+  await levelPopup.getByRole("button", { name: "Other", exact: true }).click();
+  await levelPopup.getByRole("button", { name: "World’s End", exact: true }).click();
+  await page.keyboard.press("Escape");
+  await expect(levelButton).toBeFocused();
+  await expect.poll(() => requests.at(-1)?.getAll("level")).toEqual(["7+", "other", "worlds-end"]);
+  const levelChip = page.getByRole("button", { name: "Remove 7+ filter", exact: true });
+  await expect(levelChip).toHaveText("7+");
+  await levelChip.click();
+  await expect.poll(() => requests.at(-1)?.getAll("level")).toEqual(["other", "worlds-end"]);
 
   await page.getByRole("button", { name: "Tags", exact: true }).click();
   const tag = page.getByRole("combobox", { name: "Tags", exact: true });
@@ -148,8 +168,10 @@ test("quick filters serialize combined criteria and Enter tags without a video f
     ...Object.fromEntries(requests.at(-1)!),
     tag: requests.at(-1)!.getAll("tag"),
     diff: requests.at(-1)!.getAll("diff"),
+    level: requests.at(-1)!.getAll("level"),
   }).toEqual({
     diff: ["3", "5"],
+    level: ["other", "worlds-end"],
     tag: ["remix", "original"],
     q: "song",
     sort: "reuploadedAt",
@@ -183,14 +205,20 @@ test("quick filters serialize combined criteria and Enter tags without a video f
 
 test("filters and popovers fit a narrow screen in both themes", async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 320, height: 740 });
+  const pageErrors: string[] = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") pageErrors.push(message.text());
+  });
   await page.route("**/api/bundles*", (route) =>
     route.fulfill({ json: { bundles: [], nextCursor: null } }),
   );
   await mockSuggestions(page);
   await page.goto("/e2e/browser/bundle-filters.html");
+  await expect(page).toHaveTitle("Bundle filters");
   for (const theme of ["Light", "Dark"]) {
     await page.getByRole("button", { name: theme, exact: true }).click();
-    for (const filter of ["Difficulty", "Tags"]) {
+    for (const filter of ["Difficulty", "Level", "Tags"]) {
       await page.getByRole("button", { name: filter, exact: true }).click();
       const popup = page.getByRole("dialog", { name: filter, exact: true });
       await expect(popup).toBeVisible();
@@ -202,6 +230,17 @@ test("filters and popovers fit a narrow screen in both themes", async ({ page },
         await expect(page.getByRole("option")).toHaveCount(20);
         await page.screenshot({ path: testInfo.outputPath(`mobile-${theme}.png`) });
       }
+      if (filter === "Level") {
+        await expect(popup.locator('[aria-pressed="false"]')).toHaveCount(27);
+        const level = popup.getByRole("button", { name: "7+", exact: true });
+        const other = popup.getByRole("button", { name: "Other", exact: true });
+        await level.click();
+        await other.click();
+        await expect(level).toHaveAttribute("aria-pressed", "true");
+        await page.screenshot({ path: testInfo.outputPath(`mobile-level-${theme}.png`) });
+        await other.click();
+        await level.click();
+      }
       await page.keyboard.press("Escape");
       await expect(popup).toBeHidden();
     }
@@ -209,6 +248,7 @@ test("filters and popovers fit a narrow screen in both themes", async ({ page },
       true,
     );
   }
+  expect(pageErrors).toEqual([]);
 });
 
 test("suggestions load more on scroll, reset on search, and support keyboard selection", async ({
@@ -254,6 +294,7 @@ test("sorter and filters share space then wrap as independent groups", async ({
     page.getByRole("button", { name: "Toggle sort order" }),
     sorter.getByRole("combobox"),
     page.getByRole("button", { name: "Difficulty", exact: true }),
+    page.getByRole("button", { name: "Level", exact: true }),
     page.getByRole("button", { name: "Tags", exact: true }),
   ];
   for (let index = 1; index < controls.length; index++) {
@@ -267,6 +308,15 @@ test("sorter and filters share space then wrap as independent groups", async ({
   await page.screenshot({ path: testInfo.outputPath("desktop-tags.png") });
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toBeHidden();
+  await page.getByRole("button", { name: "Level", exact: true }).click();
+  const levels = page.getByRole("dialog", { name: "Level", exact: true });
+  for (const name of ["6", "7", "7+", "13+", "15+", "World’s End"]) {
+    await levels.getByRole("button", { name, exact: true }).click();
+  }
+  await expect(levels).toHaveCSS("opacity", "1");
+  await page.screenshot({ path: testInfo.outputPath("desktop-level.png") });
+  await page.keyboard.press("Escape");
+  await expect(levels).toBeHidden();
   await page.setViewportSize({ width: 420, height: 800 });
   expect((await sorter.boundingBox())!.y).toBeLessThan((await filters.boundingBox())!.y);
   await page.screenshot({ path: testInfo.outputPath("wrapped-toolbar.png") });
@@ -329,6 +379,77 @@ test("keeps the direction button and compact field labels while describing the s
   await expect.poll(() => requests.at(-1)?.searchParams.get("order")).toBe("desc");
 });
 
+test("many levels stay compact and selectable on a short viewport", async ({ page }) => {
+  const requests = await mockBundleList(page);
+  const numberedLevels = [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "7+",
+    "8",
+    "8+",
+    "9",
+    "9+",
+    "10",
+    "10+",
+    "11",
+    "11+",
+    "12",
+    "12+",
+    "13",
+    "13+",
+    "14",
+    "14+",
+    "15",
+    "15+",
+    "16",
+  ];
+  const levels = [...numberedLevels, "other", "worlds-end"];
+  const params = new URLSearchParams({
+    diff: JSON.stringify([3]),
+    level: JSON.stringify(levels),
+    tag: JSON.stringify(["remix"]),
+  });
+  await page.setViewportSize({ width: 320, height: 340 });
+  await page.goto(`/e2e/browser/bundle-filters.html?${params}`);
+  await expect(page.getByRole("button", { name: /^Remove \d+ filter$/ })).toHaveCount(4);
+  const more = page.getByRole("button", { name: "Show more selected levels (23)", exact: true });
+  await expect(more).toHaveText("+23");
+  await more.press("Enter");
+
+  const popup = page.getByRole("dialog", { name: "Level", exact: true });
+  await expect(popup.getByRole("button", { pressed: true })).toHaveCount(27);
+  await expect(popup.getByRole("button", { name: "Clear levels", exact: true })).toHaveCount(0);
+  await expect(popup).toHaveCSS("opacity", "1");
+  await expect
+    .poll(() => popup.evaluate((element) => element.scrollHeight > element.clientHeight))
+    .toBe(true);
+  const bounds = (await popup.boundingBox())!;
+  expect(bounds.y).toBeGreaterThanOrEqual(0);
+  expect(bounds.y + bounds.height).toBeLessThanOrEqual(340);
+  await expect.poll(() => requests.at(-1)?.searchParams.getAll("level")).toEqual(levels);
+
+  const lastLevel = popup.getByRole("button", { name: "World’s End", exact: true });
+  await lastLevel.click();
+  await expect(lastLevel).toHaveAttribute("aria-pressed", "false");
+  await expect
+    .poll(() => requests.at(-1)?.searchParams.getAll("level"))
+    .toEqual(levels.slice(0, -1));
+  await page.keyboard.press("Escape");
+  await expect(popup).toBeHidden();
+  await expect(page.getByRole("button", { name: "Show more selected levels (22)" })).toBeFocused();
+  await expect(
+    page.getByRole("button", { name: "Remove MASTER filter", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Remove remix filter", exact: true }),
+  ).toBeVisible();
+});
+
 test("URL state survives refresh and clears without adding typing history", async ({ page }) => {
   const requests = await mockBundleList(page);
   const params = new URLSearchParams({
@@ -336,6 +457,7 @@ test("URL state survives refresh and clears without adding typing history", asyn
     sort: "title",
     order: "asc",
     diff: JSON.stringify([3, 5]),
+    level: JSON.stringify(["13+", "worlds-end"]),
     tag: JSON.stringify(["remix"]),
   });
   await page.goto(`/e2e/browser/bundle-filters.html?${params}`);
@@ -346,6 +468,9 @@ test("URL state survives refresh and clears without adding typing history", asyn
     page.getByRole("button", { name: "Remove MASTER filter", exact: true }),
   ).toBeVisible();
   await expect.poll(() => requests.at(-1)?.searchParams.getAll("diff")).toEqual(["3", "5"]);
+  await expect
+    .poll(() => requests.at(-1)?.searchParams.getAll("level"))
+    .toEqual(["13+", "worlds-end"]);
   await expect.poll(() => requests.at(-1)?.searchParams.getAll("tag")).toEqual(["remix"]);
   const historyLength = await page.evaluate(() => history.length);
 
@@ -363,12 +488,19 @@ test("URL state survives refresh and clears without adding typing history", asyn
   await expect(
     page.getByRole("button", { name: "Remove remix filter", exact: true }),
   ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Remove World’s End filter", exact: true }),
+  ).toHaveText("World’s End");
+  await expect(page.getByRole("button", { name: "Remove 13+ filter", exact: true })).toHaveText(
+    "13+",
+  );
   expect(page.url()).toBe(sharedUrl);
 
   await page.getByRole("button", { name: "Clear search", exact: true }).click();
   await page.getByRole("button", { name: "Clear", exact: true }).click();
   await expect.poll(() => new URL(page.url()).searchParams.has("q")).toBe(false);
   await expect.poll(() => new URL(page.url()).searchParams.has("diff")).toBe(false);
+  await expect.poll(() => new URL(page.url()).searchParams.has("level")).toBe(false);
   await expect.poll(() => new URL(page.url()).searchParams.has("tag")).toBe(false);
   await page.reload();
   await expect(search).toHaveValue("");

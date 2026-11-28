@@ -339,6 +339,9 @@ export const ui = {
   bundleList: {
     filters: {
       difficulty: "難易度",
+      level: "レベル",
+      levelOther: "その他",
+      showMoreLevels: "選択済みの残り {{count}} レベルを表示",
       tags: "タグ",
       active: "適用中のフィルター",
       clear: "フィルターをクリア",

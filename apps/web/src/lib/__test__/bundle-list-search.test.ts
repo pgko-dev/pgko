@@ -12,6 +12,7 @@ describe("bundle list URL state", () => {
       validateBundleListSearch({
         q: "曲",
         diff: [3, 5],
+        level: ["7", "7+", "other", "worlds-end"],
         tag: ["remix"],
         sort: "downloads",
         order: "asc",
@@ -19,7 +20,14 @@ describe("bundle list URL state", () => {
         draftsOnly: true,
         cursor: "stale-page",
       }),
-    ).toEqual({ q: "曲", diff: [3, 5], tag: ["remix"], sort: "downloads", order: "asc" });
+    ).toEqual({
+      q: "曲",
+      diff: [3, 5],
+      level: ["7", "7+", "other", "worlds-end"],
+      tag: ["remix"],
+      sort: "downloads",
+      order: "asc",
+    });
   });
 
   test("invalid fields fall back independently without losing valid search state", () => {
@@ -29,6 +37,7 @@ describe("bundle list URL state", () => {
         sort: "unsupported",
         order: "asc",
         diff: [99],
+        level: ["0"],
         tag: ["invalid!"],
       }),
     ).toEqual({
@@ -36,6 +45,7 @@ describe("bundle list URL state", () => {
       sort: undefined,
       order: "asc",
       diff: undefined,
+      level: undefined,
       tag: undefined,
     });
     expect(validateBundleListSearch({ q: { nested: true }, order: ["desc"] })).toEqual({

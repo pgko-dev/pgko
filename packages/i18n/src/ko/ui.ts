@@ -340,6 +340,9 @@ export const ui = {
   bundleList: {
     filters: {
       difficulty: "난이도",
+      level: "레벨",
+      levelOther: "기타",
+      showMoreLevels: "선택한 나머지 레벨 {{count}}개 보기",
       tags: "태그",
       active: "적용된 필터",
       clear: "필터 초기화",
