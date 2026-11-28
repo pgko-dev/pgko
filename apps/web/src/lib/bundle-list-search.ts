@@ -21,6 +21,7 @@ const bundleListSearchSchema = v.object({
   sort: v.fallback(BundleListQuerySchema.entries.sort, undefined),
   order: v.fallback(BundleListQuerySchema.entries.order, undefined),
   diff: v.fallback(BundleListQuerySchema.entries.diff, undefined),
+  level: v.fallback(BundleListQuerySchema.entries.level, undefined),
   tag: v.fallback(BundleListQuerySchema.entries.tag, undefined),
 });
 

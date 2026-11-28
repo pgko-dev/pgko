@@ -37,6 +37,7 @@ export const useBundleList = (
       const params: Record<string, string | string[] | number[]> = {};
       if (filters.q) params.q = filters.q;
       if (filters.diff?.length) params.diff = filters.diff;
+      if (filters.level?.length) params.level = filters.level;
       if (filters.tag?.length) params.tag = filters.tag;
       if (!account && filters.userId) params.userId = filters.userId;
       if (filters.sort) params.sort = filters.sort;

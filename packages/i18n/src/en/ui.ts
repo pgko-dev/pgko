@@ -341,6 +341,9 @@ export const ui = {
   bundleList: {
     filters: {
       difficulty: "Difficulty",
+      level: "Level",
+      levelOther: "Other",
+      showMoreLevels: "Show more selected levels ({{count}})",
       tags: "Tags",
       active: "Active filters",
       clear: "Clear",

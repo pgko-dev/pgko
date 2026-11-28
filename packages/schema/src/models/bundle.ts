@@ -370,9 +370,43 @@ export const BundleListResponseSchema = v.object({
 export type BundleListResponse = v.InferOutput<typeof BundleListResponseSchema>;
 
 const MIN_SEARCH_LENGTH = 2;
+const WORLDS_END_DIFFICULTY = 4;
+
+const NUMBERED_LEVELS = [
+  "1",
+  "2",
+  "3",
+  "4",
+  "5",
+  "6",
+  "7",
+  "7+",
+  "8",
+  "8+",
+  "9",
+  "9+",
+  "10",
+  "10+",
+  "11",
+  "11+",
+  "12",
+  "12+",
+  "13",
+  "13+",
+  "14",
+  "14+",
+  "15",
+  "15+",
+  "16",
+] as const;
+const SPECIAL_LEVELS = ["other", "worlds-end"] as const;
 
 export const BundleFilterRules = {
-  difficulties: [0, 1, 2, 3, 5, 4],
+  difficulties: [0, 1, 2, 3, 5, WORLDS_END_DIFFICULTY],
+  worldsEndDifficulty: WORLDS_END_DIFFICULTY,
+  numberedLevels: NUMBERED_LEVELS,
+  specialLevels: SPECIAL_LEVELS,
+  levels: [...NUMBERED_LEVELS, ...SPECIAL_LEVELS],
 } as const;
 
 export const BundleTagSuggestionsQuerySchema = v.object({
@@ -400,6 +434,7 @@ export const BundleListQuerySchema = v.object({
   ),
   userId: v.optional(uuidString()),
   diff: v.optional(v.array(v.picklist(BundleFilterRules.difficulties))),
+  level: v.optional(v.array(v.picklist(BundleFilterRules.levels))),
   tag: v.optional(BundleTagsSchema),
   sort: v.optional(v.picklist(["releasedAt", "reuploadedAt", "title", "artist", "downloads"])),
   order: v.optional(v.picklist(["asc", "desc"])),
