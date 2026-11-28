@@ -3,6 +3,7 @@ import * as v from "valibot";
 
 import { GetUserByJointIDResponseSchema } from "@pgko.dev/schema";
 
+import { ApiError } from "@/lib/api-error";
 import { apiClient } from "@/lib/api.ts";
 import { QUERY_KEYS } from "@/lib/query-keys.ts";
 
@@ -16,8 +17,7 @@ export const userProfileQueryOptions = (jointID?: string) =>
     },
     enabled: !!jointID,
     retry: (failureCount, error) => {
-      const status = (error as { response?: { status?: number } })?.response?.status;
-      if (status === 404) return false;
+      if (error instanceof ApiError && error.status === 404) return false;
       return failureCount < 3;
     },
   });

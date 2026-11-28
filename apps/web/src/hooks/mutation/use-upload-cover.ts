@@ -15,9 +15,7 @@ export function useUploadCover(bundleId: string) {
     mutationFn: async (file: File) => {
       const formData = new FormData();
       formData.append("cover", file);
-      const response = await apiClient.put(`/api/bundles/manage/${bundleId}/cover`, formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
+      const response = await apiClient.put(`/api/bundles/manage/${bundleId}/cover`, formData);
       return v.parse(BundleGetResponseSchema, response.data);
     },
     onSuccess: (data) => {

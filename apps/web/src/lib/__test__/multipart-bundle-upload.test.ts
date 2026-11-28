@@ -2,9 +2,8 @@
 
 import { describe, expect, it, spyOn } from "bun:test";
 
-import { AxiosError } from "axios";
-
 import { apiClient } from "../api";
+import { ApiNetworkError } from "../api-error";
 import {
   calculateMultipartProgress,
   getMultipartPartBounds,
@@ -42,7 +41,7 @@ describe("multipart bundle upload", () => {
         },
       })
       .mockResolvedValueOnce({ data: { sessionId, status: "queued" } });
-    const cancel = spyOn(apiClient, "delete").mockResolvedValue({});
+    const cancel = spyOn(apiClient, "delete").mockResolvedValue({ data: undefined });
     const poll = spyOn(polling, "pollUploadSession").mockRejectedValue(
       new Error("network unavailable"),
     );
@@ -65,12 +64,12 @@ describe("multipart bundle upload", () => {
   it("retries a lost creation response with the same key and resumes an accepted job", async () => {
     const sessionId = "019da941-2c3f-7000-a73d-2f24ed4fb06d";
     const post = spyOn(apiClient, "post")
-      .mockRejectedValueOnce(new AxiosError("Lost response", "ERR_NETWORK"))
+      .mockRejectedValueOnce(new ApiNetworkError("Lost response"))
       .mockResolvedValueOnce({
         data: { sessionId, status: "queued", expiresAt: new Date(), partSize: 1024, parts: [] },
       });
     const poll = spyOn(polling, "pollUploadSession").mockRejectedValue(new Error("stop polling"));
-    const cancel = spyOn(apiClient, "delete").mockResolvedValue({});
+    const cancel = spyOn(apiClient, "delete").mockResolvedValue({ data: undefined });
     try {
       await expect(
         uploadMultipartBundle({ file: new File(["archive"], "bundle.zip"), kind: "upload" }),

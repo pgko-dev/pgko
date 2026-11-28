@@ -1,4 +1,3 @@
-import type { AxiosError } from "axios";
 import {
   createContext,
   type ReactNode,
@@ -68,7 +67,7 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
         setUser(parsed.user);
         return parsed.user;
       } catch (error) {
-        handleApiError(error as AxiosError);
+        handleApiError(error);
         return null;
       } finally {
         setIsRefreshing(false);
@@ -122,9 +121,7 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
   const uploadAvatar = useCallback(async (file: File) => {
     const formData = new FormData();
     formData.append("avatar", file);
-    const response = await apiClient.post("/api/auth/me/avatar", formData, {
-      headers: { "Content-Type": "multipart/form-data" },
-    });
+    const response = await apiClient.post("/api/auth/me/avatar", formData);
     const data = v.parse(AuthMeResponseSchema, response.data);
     setUser(data.user);
     return data;

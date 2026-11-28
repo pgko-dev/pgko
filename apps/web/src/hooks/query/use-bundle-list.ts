@@ -50,7 +50,6 @@ export const useBundleList = (
 
       const response = await apiClient.get(account ? "/api/bundles/manage" : "/api/bundles", {
         params,
-        paramsSerializer: { indexes: null },
         signal,
       });
       return v.parse(BundleListResponseSchema, response.data);
