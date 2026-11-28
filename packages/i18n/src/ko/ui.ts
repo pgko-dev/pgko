@@ -256,7 +256,6 @@ export const ui = {
   profilePage: {
     bundlesUploaded_one: "곡팩 {{count}}개",
     bundlesUploaded_other: "곡팩 {{count}}개",
-    descriptionSettings: "계정 설정을 관리합니다.",
     notFound: "사용자를 찾을 수 없습니다",
     notFoundDescription: "이 사용자는 없거나 삭제되었을 수 있습니다.",
     memberShort: "{{date}}부터",
@@ -278,7 +277,6 @@ export const ui = {
   },
   collaborations: {
     title: "협업",
-    description: "협업 중인 곡팩을 관리합니다.",
     accept: "수락",
     decline: "거절",
     acceptSuccess: "협업자로 등록되었습니다.",
@@ -324,7 +322,6 @@ export const ui = {
   },
   usersPage: {
     title: "제작자",
-    description: "비트맵 제작자를 둘러보세요",
     searchPlaceholder: "검색…",
     sortActivity: "최근 활동",
     sortBundles: "곡팩 수",

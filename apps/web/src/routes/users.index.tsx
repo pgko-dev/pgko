@@ -127,11 +127,7 @@ function RouteComponent() {
   }
 
   return (
-    <Site.Page
-      title={t("ui.usersPage.title")}
-      description={t("ui.usersPage.description")}
-      documentTitle={t("ui.usersPage.browserTab")}
-    >
+    <Site.Page title={t("ui.usersPage.title")} documentTitle={t("ui.usersPage.browserTab")}>
       <div className="flex flex-col gap-4">
         <div className="relative">
           <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
