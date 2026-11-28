@@ -108,21 +108,32 @@ async function open(page: Page) {
   await expect(page.locator("canvas").first()).toBeVisible();
 }
 
-test("invalid published beatmaps show one simple message without retry or technical details", async ({
-  page,
-}) => {
-  await mockFiles(page, { text: "@VER\t8\n@BPM\t0'0\t0\n#100:s" });
-  await page.goto("/e2e/browser/bundle.html");
-  await page.getByRole("button", { name: "Preview beatmap", exact: true }).click();
-  await expect(page.getByRole("alert")).toHaveText(
-    "This beatmap cannot be previewed on the website yet.",
-  );
-  await expect(page.getByText(/Invalid BPM|Child has no|Preview diagnostics/)).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Retry", exact: true })).toHaveCount(0);
-  await expect(page.locator('a[href="https://example.test/video"]')).toHaveCount(1);
-  await page.getByRole("button", { name: "Close preview", exact: true }).click();
-  await expect(page.getByRole("alert")).toHaveCount(0);
-});
+for (const [reason, text] of [
+  ["invalid timing", "@VER\t8\n@BPM\t0'0\t0\n#100:s"],
+  [
+    "unknown coordinates",
+    "@VER\t8\n@BPM\t0'0\t120\n#0'0:t04\n#0'0:S048N\n#240>c\uE00048\n#480>s048",
+  ],
+]) {
+  test(`published beatmaps with ${reason} show one simple message without retry or technical details`, async ({
+    page,
+  }) => {
+    await mockFiles(page, { text });
+    await page.goto("/e2e/browser/bundle.html");
+    await page.getByRole("button", { name: "Preview beatmap", exact: true }).click();
+    await expect(page.getByRole("alert")).toHaveText(
+      "This beatmap cannot be previewed on the website yet.",
+    );
+    await expect(
+      page.getByText(/Invalid BPM|Child has no|Unrecognized note lane|Preview diagnostics/),
+    ).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Retry", exact: true })).toHaveCount(0);
+    await expect(page.locator("canvas")).toHaveCount(0);
+    await expect(page.locator('a[href="https://example.test/video"]')).toHaveCount(1);
+    await page.getByRole("button", { name: "Close preview", exact: true }).click();
+    await expect(page.getByRole("alert")).toHaveCount(0);
+  });
+}
 
 test("loads on demand, preserves video links, renders columns and follows playback", async ({
   page,
