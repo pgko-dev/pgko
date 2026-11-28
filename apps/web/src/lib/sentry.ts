@@ -7,13 +7,16 @@ let isInitialized = false;
 type TanStackRouter = Parameters<typeof Sentry.tanstackRouterBrowserTracingIntegration>[0];
 type SentryIntegration = ReturnType<typeof Sentry.tanstackRouterBrowserTracingIntegration>;
 
-const IGNORED_ERROR_PATTERNS = [
+const STALE_CHUNK_ERROR_PATTERNS = [
   /Failed to fetch dynamically imported module/i,
   /Importing a module script failed/i,
   /error loading dynamically imported module/i,
   /Loading chunk [\w-]+ failed/i,
   /ChunkLoadError/i,
 ];
+
+const HIDDEN_VIEW_TRANSITION_MESSAGE =
+  "Skipping view transition because document visibility state has become hidden.";
 
 function getClientErrorMessage(error: unknown): string {
   if (typeof error === "string") {
@@ -32,9 +35,9 @@ function getClientErrorMessage(error: unknown): string {
   return "";
 }
 
-export function isIgnorableClientError(error: unknown): boolean {
+export function isStaleChunkError(error: unknown): boolean {
   const message = getClientErrorMessage(error);
-  return IGNORED_ERROR_PATTERNS.some((pattern) => pattern.test(message));
+  return STALE_CHUNK_ERROR_PATTERNS.some((pattern) => pattern.test(message));
 }
 
 export function initSentry(router: TanStackRouter) {
@@ -59,15 +62,22 @@ export function initSentry(router: TanStackRouter) {
     attachStacktrace: true,
     enabled: true,
     environment: isProduction ? "production" : "development",
-    ignoreErrors: IGNORED_ERROR_PATTERNS,
+    ignoreErrors: STALE_CHUNK_ERROR_PATTERNS,
     integrations,
     initialScope: {
       tags: {
         service: "web",
       },
     },
-    beforeSend(event: any, hint: any) {
-      if (isIgnorableClientError(hint.originalException ?? event.message)) {
+    beforeSend(event, hint) {
+      const exception = event.exception?.values?.at(-1);
+      // Sentry puts the DOMException name in the message when there is no stack.
+      const isHiddenViewTransition =
+        (exception?.type === "InvalidStateError" &&
+          exception.value === HIDDEN_VIEW_TRANSITION_MESSAGE) ||
+        (exception?.type === "Error" &&
+          exception.value === `InvalidStateError: ${HIDDEN_VIEW_TRANSITION_MESSAGE}`);
+      if (isStaleChunkError(hint.originalException ?? event.message) || isHiddenViewTransition) {
         return null;
       }
       return event;
