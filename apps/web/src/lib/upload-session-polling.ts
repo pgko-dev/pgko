@@ -1,5 +1,3 @@
-import * as v from "valibot";
-
 import {
   BundleUploadSessionResponseSchema,
   type BundleDetail,
@@ -55,10 +53,13 @@ interface PollDependencies {
 const pollingDependencies: PollDependencies = {
   async load(sessionId, signal) {
     const timeout = AbortSignal.timeout(STATUS_REQUEST_TIMEOUT_MS);
-    const response = await apiClient.get(`/api/bundles/upload-sessions/${sessionId}`, {
-      signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
-    });
-    return v.parse(BundleUploadSessionResponseSchema, response.data);
+    return apiClient.get(
+      `/api/bundles/upload-sessions/${sessionId}`,
+      BundleUploadSessionResponseSchema,
+      {
+        signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+      },
+    );
   },
   wait: waitForUploadPoll,
   now: Date.now,

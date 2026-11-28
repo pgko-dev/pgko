@@ -8,7 +8,6 @@ import {
   useRef,
   useState,
 } from "react";
-import * as v from "valibot";
 
 import type {
   AuthMeResponse,
@@ -62,8 +61,7 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
     const inFlight = (async () => {
       try {
         setIsRefreshing(true);
-        const response = await apiClient.get("/api/auth/me");
-        const parsed = v.parse(AuthMeResponseSchema, response.data);
+        const parsed = await apiClient.get("/api/auth/me", AuthMeResponseSchema);
         setUser(parsed.user);
         return parsed.user;
       } catch (error) {
@@ -88,16 +86,14 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
   }, [refresh]);
 
   const login = useCallback(async (payload: LoginBody) => {
-    const response = await apiClient.post("/api/auth/login", payload);
-    const data = v.parse(AuthMeResponseSchema, response.data);
+    const data = await apiClient.post("/api/auth/login", AuthMeResponseSchema, { body: payload });
     setUser(data.user);
     return data;
   }, []);
 
   const logout = useCallback(async () => {
     try {
-      const response = await apiClient.post("/api/auth/logout");
-      return v.parse(CommonSuccessSchema, response.data);
+      return await apiClient.post("/api/auth/logout", CommonSuccessSchema);
     } finally {
       await refresh();
     }
@@ -106,8 +102,7 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
   const updateProfile = useCallback(
     async (body: UpdateProfileBody) => {
       try {
-        const response = await apiClient.patch("/api/auth/me", body);
-        const data = v.parse(AuthMeResponseSchema, response.data);
+        const data = await apiClient.patch("/api/auth/me", AuthMeResponseSchema, { body });
         setUser(data.user);
         return data;
       } catch (error) {
@@ -121,8 +116,9 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
   const uploadAvatar = useCallback(async (file: File) => {
     const formData = new FormData();
     formData.append("avatar", file);
-    const response = await apiClient.post("/api/auth/me/avatar", formData);
-    const data = v.parse(AuthMeResponseSchema, response.data);
+    const data = await apiClient.post("/api/auth/me/avatar", AuthMeResponseSchema, {
+      body: formData,
+    });
     setUser(data.user);
     return data;
   }, []);
@@ -130,8 +126,7 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
   const deleteAvatar = useCallback(async () => {
     setUser((prev) => (prev ? { ...prev, avatarUrl: null } : null));
     try {
-      const response = await apiClient.delete("/api/auth/me/avatar");
-      const data = v.parse(AuthMeResponseSchema, response.data);
+      const data = await apiClient.delete("/api/auth/me/avatar", AuthMeResponseSchema);
       setUser(data.user);
       return data;
     } catch (error) {
@@ -142,16 +137,16 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
 
   const deleteAccount = useCallback(async () => {
     try {
-      const response = await apiClient.delete("/api/auth/me");
-      return v.parse(CommonSuccessSchema, response.data);
+      return await apiClient.delete("/api/auth/me", CommonSuccessSchema);
     } finally {
       await refresh();
     }
   }, [refresh]);
 
   const register = useCallback(async (payload: RegisterBody) => {
-    const response = await apiClient.post("/api/auth/register", payload);
-    const data = v.parse(AuthMeResponseSchema, response.data);
+    const data = await apiClient.post("/api/auth/register", AuthMeResponseSchema, {
+      body: payload,
+    });
     setUser(data.user);
     return data;
   }, []);

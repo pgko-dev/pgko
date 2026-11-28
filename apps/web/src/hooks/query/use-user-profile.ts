@@ -1,5 +1,4 @@
 import { queryOptions, useQuery } from "@tanstack/react-query";
-import * as v from "valibot";
 
 import { GetUserByJointIDResponseSchema } from "@pgko.dev/schema";
 
@@ -11,10 +10,8 @@ export const userProfileQueryOptions = (jointID?: string) =>
   queryOptions({
     queryKey: QUERY_KEYS.userProfile(jointID),
     staleTime: 1000 * 60 * 30, // 30 minutes
-    queryFn: async () => {
-      const response = await apiClient.get(`/api/user/${jointID}`);
-      return v.parse(GetUserByJointIDResponseSchema, response.data);
-    },
+    queryFn: ({ signal }) =>
+      apiClient.get(`/api/user/${jointID}`, GetUserByJointIDResponseSchema, { signal }),
     enabled: !!jointID,
     retry: (failureCount, error) => {
       if (error instanceof ApiError && error.status === 404) return false;

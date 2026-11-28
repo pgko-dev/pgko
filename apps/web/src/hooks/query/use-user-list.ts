@@ -1,5 +1,4 @@
 import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
-import * as v from "valibot";
 
 import type { UserListQuery } from "@pgko.dev/schema";
 import { UserListResponseSchema } from "@pgko.dev/schema";
@@ -20,8 +19,7 @@ export const useUserList = (filters: Omit<UserListQuery, "cursor">) => {
       if (filters.limit != null) params.limit = String(filters.limit);
       if (pageParam) params.cursor = pageParam;
 
-      const response = await apiClient.get("/api/user", { params, signal });
-      return v.parse(UserListResponseSchema, response.data);
+      return apiClient.get("/api/user", UserListResponseSchema, { params, signal });
     },
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,

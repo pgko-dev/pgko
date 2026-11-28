@@ -1,5 +1,4 @@
 import { type InfiniteData, useInfiniteQuery } from "@tanstack/react-query";
-import * as v from "valibot";
 
 import type { BundleListQuery, BundleListResponse } from "@pgko.dev/schema";
 import { BundleListResponseSchema } from "@pgko.dev/schema";
@@ -48,11 +47,14 @@ export const useBundleList = (
       if (filters.limit != null) params.limit = String(filters.limit);
       if (filters.collaborationStatus) params.collaborationStatus = filters.collaborationStatus;
 
-      const response = await apiClient.get(account ? "/api/bundles/manage" : "/api/bundles", {
-        params,
-        signal,
-      });
-      return v.parse(BundleListResponseSchema, response.data);
+      return apiClient.get(
+        account ? "/api/bundles/manage" : "/api/bundles",
+        BundleListResponseSchema,
+        {
+          params,
+          signal,
+        },
+      );
     },
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,

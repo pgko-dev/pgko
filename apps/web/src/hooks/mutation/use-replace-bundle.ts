@@ -2,7 +2,6 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import i18n from "i18next";
 import { useRef } from "react";
 import { toast } from "sonner";
-import * as v from "valibot";
 
 import type { ReplaceBundleBody } from "@pgko.dev/schema";
 import { CommonSuccessSchema } from "@pgko.dev/schema";
@@ -19,13 +18,10 @@ export function useReplaceBundle(currentBundleId: string) {
 
   return useMutation({
     mutationKey: [MUTATION_KEYS.replaceBundle, currentBundleId],
-    mutationFn: async (variables: ReplaceVariables) => {
-      const response = await apiClient.put(
-        `/api/bundles/manage/${currentBundleId}/replace`,
-        variables,
-      );
-      return v.parse(CommonSuccessSchema, response.data);
-    },
+    mutationFn: (variables: ReplaceVariables) =>
+      apiClient.put(`/api/bundles/manage/${currentBundleId}/replace`, CommonSuccessSchema, {
+        body: variables,
+      }),
     onMutate: (_variables: ReplaceVariables) => {
       toastIdRef.current = toast.info(i18n.t("ui.uploadDetail.status.replacing"), {
         duration: Infinity,

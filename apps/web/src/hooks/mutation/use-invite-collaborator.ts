@@ -1,5 +1,4 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import * as v from "valibot";
 
 import { InviteCollaboratorResponseSchema } from "@pgko.dev/schema";
 
@@ -12,12 +11,16 @@ export function useInviteCollaborator(bundleId: string) {
 
   return useMutation({
     mutationKey: [MUTATION_KEYS.inviteCollaborator, bundleId],
-    mutationFn: async (jointId: string) => {
-      const response = await apiClient.post(`/api/bundles/manage/${bundleId}/collaborators`, {
-        jointId: jointId.trim(),
-      });
-      return v.parse(InviteCollaboratorResponseSchema, response.data);
-    },
+    mutationFn: (jointId: string) =>
+      apiClient.post(
+        `/api/bundles/manage/${bundleId}/collaborators`,
+        InviteCollaboratorResponseSchema,
+        {
+          body: {
+            jointId: jointId.trim(),
+          },
+        },
+      ),
     onSuccess: () => {
       return Promise.all([
         queryClient.invalidateQueries({

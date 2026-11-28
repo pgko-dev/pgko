@@ -32,16 +32,14 @@ describe("multipart bundle upload", () => {
     globalThis.XMLHttpRequest = SuccessfulUpload as unknown as typeof XMLHttpRequest;
     const post = spyOn(apiClient, "post")
       .mockResolvedValueOnce({
-        data: {
-          sessionId,
-          status: "uploading",
-          expiresAt: new Date(),
-          partSize: 1024,
-          parts: [{ partNumber: 1, url: "https://storage.example.test/part" }],
-        },
+        sessionId,
+        status: "uploading",
+        expiresAt: new Date(),
+        partSize: 1024,
+        parts: [{ partNumber: 1, url: "https://storage.example.test/part" }],
       })
-      .mockResolvedValueOnce({ data: { sessionId, status: "queued" } });
-    const cancel = spyOn(apiClient, "delete").mockResolvedValue({ data: undefined });
+      .mockResolvedValueOnce({ sessionId, status: "queued" });
+    const cancel = spyOn(apiClient, "delete").mockResolvedValue(undefined);
     const poll = spyOn(polling, "pollUploadSession").mockRejectedValue(
       new Error("network unavailable"),
     );
@@ -66,10 +64,14 @@ describe("multipart bundle upload", () => {
     const post = spyOn(apiClient, "post")
       .mockRejectedValueOnce(new ApiNetworkError("Lost response"))
       .mockResolvedValueOnce({
-        data: { sessionId, status: "queued", expiresAt: new Date(), partSize: 1024, parts: [] },
+        sessionId,
+        status: "queued",
+        expiresAt: new Date(),
+        partSize: 1024,
+        parts: [],
       });
     const poll = spyOn(polling, "pollUploadSession").mockRejectedValue(new Error("stop polling"));
-    const cancel = spyOn(apiClient, "delete").mockResolvedValue({ data: undefined });
+    const cancel = spyOn(apiClient, "delete").mockResolvedValue(undefined);
     try {
       await expect(
         uploadMultipartBundle({ file: new File(["archive"], "bundle.zip"), kind: "upload" }),

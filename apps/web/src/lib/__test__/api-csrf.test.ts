@@ -42,7 +42,7 @@ describe("API CSRF recovery", () => {
       return response(browserCookie);
     });
 
-    await client.post("/api/example", { value: 42 });
+    await client.post("/api/example", undefined, { body: { value: 42 } });
 
     expect(tokens).toEqual(["initial-token", "latest-browser-cookie"]);
     expect(reads).toBe(2);
@@ -65,7 +65,7 @@ describe("API CSRF recovery", () => {
       return response("fresh-token");
     });
 
-    await client.post("/api/example", { value: 42 });
+    await client.post("/api/example", undefined, { body: { value: 42 } });
 
     expect(tokens).toEqual(["stale-token", "fresh-token"]);
     expect(bodies).toEqual(['{"value":42}', '{"value":42}']);

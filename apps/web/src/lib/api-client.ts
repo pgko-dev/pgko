@@ -1,9 +1,12 @@
+import * as v from "valibot";
+
 import { Common } from "@pgko.dev/config";
 
 import { ApiError, ApiNetworkError } from "./api-error";
 
 type QueryValue = string | number | readonly (string | number)[] | undefined;
 type Options = {
+  body?: unknown;
   params?: Record<string, QueryValue>;
   headers?: Record<string, string>;
   signal?: AbortSignal;
@@ -85,13 +88,8 @@ export function createApiClient(baseUrl = "", fetchRequest: FetchRequest = fetch
     await initializing;
   }
 
-  async function request(
-    method: string,
-    path: string,
-    data?: unknown,
-    options: Options = {},
-  ): Promise<{ data: unknown }> {
-    const { signal } = options;
+  async function request(method: string, path: string, options: Options = {}) {
+    const { signal, body: data } = options;
     signal?.throwIfAborted();
     const url = path + queryString(options.params);
     const headers = new Headers(options.headers);
@@ -123,13 +121,25 @@ export function createApiClient(baseUrl = "", fetchRequest: FetchRequest = fetch
     }
   }
 
+  function withMethod(method: string) {
+    function call(path: string, schema?: undefined, options?: Options): Promise<void>;
+    function call<S extends v.GenericSchema>(
+      path: string,
+      schema: S,
+      options?: Options,
+    ): Promise<v.InferOutput<S>>;
+    async function call(path: string, schema?: v.GenericSchema, options?: Options) {
+      const { data } = await request(method, path, options);
+      if (schema) return v.parse(schema, data);
+    }
+    return call;
+  }
+
   return {
-    get: (path: string, options?: Options) => request("GET", path, undefined, options),
-    post: (path: string, data?: unknown, options?: Options) => request("POST", path, data, options),
-    put: (path: string, data?: unknown, options?: Options) => request("PUT", path, data, options),
-    patch: (path: string, data?: unknown, options?: Options) =>
-      request("PATCH", path, data, options),
-    delete: (path: string, options?: Options & { data?: unknown }) =>
-      request("DELETE", path, options?.data, options),
+    get: withMethod("GET"),
+    post: withMethod("POST"),
+    put: withMethod("PUT"),
+    patch: withMethod("PATCH"),
+    delete: withMethod("DELETE"),
   };
 }

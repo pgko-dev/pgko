@@ -1,5 +1,4 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import * as v from "valibot";
 
 import { CommonSuccessSchema } from "@pgko.dev/schema";
 
@@ -12,12 +11,10 @@ export function useCancelCollaborationRequest() {
 
   return useMutation({
     mutationKey: [MUTATION_KEYS.cancelCollaborationRequest],
-    mutationFn: async ({ bundleId, toUserId }: { bundleId: string; toUserId: string }) => {
-      const response = await apiClient.delete(`/api/bundles/${bundleId}/collab/cancel`, {
-        data: { toUserId },
-      });
-      return v.parse(CommonSuccessSchema, response.data);
-    },
+    mutationFn: ({ bundleId, toUserId }: { bundleId: string; toUserId: string }) =>
+      apiClient.delete(`/api/bundles/${bundleId}/collab/cancel`, CommonSuccessSchema, {
+        body: { toUserId },
+      }),
     onSuccess: (_data, { bundleId }) => {
       return Promise.all([
         queryClient.invalidateQueries({
