@@ -164,10 +164,7 @@ function RouteComponent() {
   );
 
   return (
-    <Site.Page
-      title={t("ui.collaborations.title")}
-      description={t("ui.collaborations.description")}
-    >
+    <Site.Page title={t("ui.collaborations.title")}>
       <BundleList
         currentUserId={user?.id}
         noLinkUserId={user?.id}

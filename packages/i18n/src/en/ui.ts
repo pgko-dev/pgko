@@ -257,7 +257,6 @@ export const ui = {
   profilePage: {
     bundlesUploaded_one: "{{count}} song pack",
     bundlesUploaded_other: "{{count}} song packs",
-    descriptionSettings: "Manage your account settings.",
     notFound: "User not found",
     notFoundDescription: "This user doesn't exist or may have been deleted.",
     memberShort: "Since {{date}}",
@@ -279,7 +278,6 @@ export const ui = {
   },
   collaborations: {
     title: "Collaboration",
-    description: "Manage song packs you collaborate on.",
     accept: "Accept",
     decline: "Decline",
     acceptSuccess: "You are now listed as a collaborator.",
@@ -325,7 +323,6 @@ export const ui = {
   },
   usersPage: {
     title: "Creators",
-    description: "Explore beatmap creators.",
     searchPlaceholder: "Search…",
     sortActivity: "Recent",
     sortBundles: "Song packs",

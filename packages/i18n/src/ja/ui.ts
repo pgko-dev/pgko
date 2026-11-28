@@ -255,7 +255,6 @@ export const ui = {
   profilePage: {
     bundlesUploaded_one: "{{count}} 楽曲パック",
     bundlesUploaded_other: "{{count}} 楽曲パック",
-    descriptionSettings: "アカウント設定を管理します",
     notFound: "ユーザーが見つかりません",
     notFoundDescription: "このユーザーは存在しないか、削除された可能性があります",
     memberShort: "{{date}} から",
@@ -277,7 +276,6 @@ export const ui = {
   },
   collaborations: {
     title: "合作",
-    description: "合作している楽曲パックを管理します",
     accept: "承諾",
     decline: "辞退",
     acceptSuccess: "合作者として追加されました",
@@ -323,7 +321,6 @@ export const ui = {
   },
   usersPage: {
     title: "制作者",
-    description: "譜面の制作者を探そう",
     searchPlaceholder: "検索…",
     sortActivity: "最近",
     sortBundles: "楽曲パック数",

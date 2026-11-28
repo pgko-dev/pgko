@@ -24,7 +24,7 @@ function RouteComponent() {
   }
 
   return (
-    <Site.Page title={t("ui.nav.settings")} description={t("ui.profilePage.descriptionSettings")}>
+    <Site.Page title={t("ui.nav.settings")}>
       <div className="w-full space-y-6">
         <AvatarSection user={user} />
         <ProfileSection user={user} />
