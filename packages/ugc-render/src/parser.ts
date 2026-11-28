@@ -259,14 +259,8 @@ class ChartReader {
 
     const laneCharacter = payload[1] ?? " ";
     const laneDigit = version9
-      ? BASE62_DIGITS.indexOf(laneCharacter)
-      : Number.parseInt(laneCharacter, 36);
-    this.require(
-      Boolean(inherited) || (Number.isInteger(laneDigit) && laneDigit >= 0),
-      row,
-      "lane",
-      "Unrecognized note lane character.",
-    );
+      ? Math.max(0, BASE62_DIGITS.indexOf(laneCharacter))
+      : Number.parseInt(laneCharacter, 36) || 0;
     const lane = inherited ? parent.lane : laneDigit - (version9 ? 16 : 0);
     const width = inherited ? parent.width : Number.parseInt(payload[2], 36);
     this.require(

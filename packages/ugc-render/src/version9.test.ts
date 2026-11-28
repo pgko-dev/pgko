@@ -133,7 +133,7 @@ test("v9 lanes are case sensitive and offset even when EXFIELD is disabled", () 
     ]);
   }
   expect(parse("#0'0:tA2\n#0'240:ta2", 8).chart!.notes.map(({ lane }) => lane)).toEqual([10, 10]);
-  expect(parse("#0'0:t?4").chart).toBeNull();
+  expect(parse("#0'0:t?4").chart!.notes[0].lane).toBe(-16);
   expect(parse("#0'0:tG4", 10).diagnostics[0].code).toBe("version");
 });
 
