@@ -41,27 +41,29 @@ test("lowercase v8 lanes preserve paths and field bounds across a v9 export", ()
   expect(legacy.chart!.notes[2].children.map(({ lane }) => lane)).toEqual([6, 10, 12, 12]);
 });
 
-test("unrecognized explicit lanes prevent preview without guessing a position", () => {
+test("unrecognized lane characters use zero before the version offset", () => {
   for (const version of [8, 9]) {
     const lane = version === 9 ? "G" : "0";
     for (const character of ["?", "\uE000", "\uE003", "\uF8FF", "中"]) {
-      for (const body of [
-        `#0'0:t${character}4`,
-        `#0'0:s${lane}4\n#240>c${character}4\n#480>s${lane}4`,
-        `#0'0:t${lane}4\n#0'0:S${lane}48N\n#240>c${character}48\n#480>s${lane}48`,
-        `#0'0:t${lane}4\n#0'0:S${lane}48N\n#480>s${character}48`,
-      ]) {
-        const result = parse(body, version);
-        expect(result.chart).toBeNull();
-        expect(
-          result.diagnostics.some(({ code, severity }) => code === "lane" && severity === "error"),
-        ).toBe(true);
-      }
+      const result = parse(
+        `#0'0:t${character}4\n#0'0:S${character}48N\n#240>c${character}48\n#480>s${character}48\n` +
+          `#1'0:s${lane}4\n#240>c${character}4\n#480>s${character}4`,
+        version,
+      );
+      expect(result.diagnostics).toEqual([]);
+      const [tap, airSlide, slide] = result.chart!.notes;
+      const fallbackLane = version === 9 ? -16 : 0;
+      expect(tap.lane).toBe(fallbackLane);
+      expect(airSlide.lane).toBe(fallbackLane);
+      expect(airSlide.pairId).toBe(tap.id);
+      expect(airSlide.children.map(({ lane }) => lane)).toEqual([fallbackLane, fallbackLane]);
+      expect(slide.lane).toBe(0);
+      expect(slide.children.map(({ lane }) => lane)).toEqual([fallbackLane, fallbackLane]);
     }
   }
 });
 
-test("editor comments and metadata do not change coordinate validation", () => {
+test("editor comments and metadata do not change coordinate decoding", () => {
   for (const comment of ["", "' Created with Margrete v999.0\n", "' arbitrary editor\n"]) {
     const result = parse(
       `${comment}@TITLE\t\uE000\n@FLAG\tHIPRECISION\tTRUE\n@EXVER\t1\n` +
@@ -85,9 +87,9 @@ test("editor comments and metadata do not change coordinate validation", () => {
       [960, 10, 6, 80, true],
       [3360, 4, 12, 80, true],
     ]);
-    const invalid = parse(`${comment}#0'0:t\uE0004`);
-    expect(invalid.chart).toBeNull();
-    expect(invalid.diagnostics[0].code).toBe("lane");
+    const fallback = parse(`${comment}#0'0:t\uE0004`);
+    expect(fallback.diagnostics).toEqual([]);
+    expect(fallback.chart!.notes[0].lane).toBe(0);
   }
 });
 
