@@ -1,5 +1,5 @@
 import type React from "react";
-import { createContext, use, useEffect, useMemo, useState } from "react";
+import { createContext, use, useLayoutEffect, useMemo, useState } from "react";
 
 type Theme = "dark" | "light" | "system";
 
@@ -27,33 +27,49 @@ export function ThemeProvider({
   storageKey = "site-ui-theme",
   ...props
 }: Readonly<ThemeProviderProps>) {
-  const [theme, setTheme] = useState<Theme>(
-    () => (localStorage.getItem(storageKey) as Theme) || defaultTheme,
-  );
+  const [theme, setTheme] = useState<Theme>(() => {
+    try {
+      const saved = localStorage.getItem(storageKey);
+      if (saved === "light" || saved === "dark" || saved === "system") return saved;
+    } catch {
+      // Storage can be disabled by the browser.
+    }
+    return defaultTheme;
+  });
 
-  useEffect(() => {
-    const root = window.document.documentElement;
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const applyTheme = (dark: boolean) => {
+      root.classList.toggle("dark", dark);
+      root.classList.toggle("light", !dark);
+    };
 
-    root.classList.remove("light", "dark");
+    document
+      .querySelector('meta[name="color-scheme"]')
+      ?.setAttribute("content", theme === "system" ? "light dark" : theme);
 
-    if (theme === "system") {
-      const systemTheme = window.matchMedia("(prefers-color-scheme: dark)").matches
-        ? "dark"
-        : "light";
-
-      root.classList.add(systemTheme);
+    if (theme !== "system") {
+      applyTheme(theme === "dark");
       return;
     }
 
-    root.classList.add(theme);
+    const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
+    const handleSystemThemeChange = (event: MediaQueryListEvent) => applyTheme(event.matches);
+    applyTheme(systemTheme.matches);
+    systemTheme.addEventListener("change", handleSystemThemeChange);
+    return () => systemTheme.removeEventListener("change", handleSystemThemeChange);
   }, [theme]);
 
   const value = useMemo(
     () => ({
       theme,
       setTheme: (theme: Theme) => {
-        localStorage.setItem(storageKey, theme);
         setTheme(theme);
+        try {
+          localStorage.setItem(storageKey, theme);
+        } catch {
+          // The selection still applies to the current page.
+        }
       },
     }),
     [theme, storageKey],

@@ -23,8 +23,9 @@ import {
 import { type ComponentType, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { toast } from "sonner";
+import * as v from "valibot";
 
-import { sanitizeTags } from "@pgko.dev/common";
+import { normalizeTag, sanitizeTags } from "@pgko.dev/common";
 import { BundleRules } from "@pgko.dev/config";
 import type {
   BundleCollaborationRequestForOwner,
@@ -397,6 +398,9 @@ export function BundleMetadataSection() {
   const { t } = useTranslation();
   const manage = useBundleManageContext();
   const { form, schemas, data, songs, videoUrlBySongId } = manage;
+  const tagsDescriptionId = useId();
+  const tagsErrorId = `${tagsDescriptionId}-error`;
+  const [tagsError, setTagsError] = useState<string>();
 
   if (!data) return null;
 
@@ -443,46 +447,71 @@ export function BundleMetadataSection() {
           )}
         </form.AppField>
         <form.AppField name="tags" validators={{ onChange: schemas.tags }}>
-          {(field) => (
-            <Field
-              data-invalid={field.state.meta.isTouched && !field.state.meta.isValid}
-              className="max-w-full"
-            >
-              <FieldLabel htmlFor={field.name}>{t("ui.uploadDetail.metadata.tags")}</FieldLabel>
-              <InputGroup>
-                <InputGroupAddon align="inline-start">
-                  <InputGroupText>
-                    <Tags className="size-4" aria-hidden />
-                  </InputGroupText>
-                </InputGroupAddon>
-                <InputTags
-                  inputGroup
-                  id={field.name}
-                  value={field.state.value as string[]}
-                  onChange={(value) => field.handleChange(sanitizeTags(value))}
-                  className="w-full"
-                  maxLength={BundleRules.tag.maxLength}
-                  maxTags={BundleRules.tags.maxLength}
-                  autoCapitalize={BundleRules.tag.autoCapitalize}
-                  pattern={BundleRules.tag.pattern.source}
-                />
-              </InputGroup>
-              <FieldDescription>
-                {t("ui.uploadDetail.metadata.tagsHint", {
-                  max: BundleRules.tags.maxLength,
-                  min: BundleRules.tag.minLength,
-                })}
-                <br />
-                <Trans
-                  i18nKey="ui.uploadDetail.metadata.tagsFormatHint"
-                  components={{ enter: <Kbd /> }}
-                />
-              </FieldDescription>
-              {field.state.meta.isTouched && !field.state.meta.isValid && (
-                <FieldError errors={field.state.meta.errors} />
-              )}
-            </Field>
-          )}
+          {(field) => {
+            const { value: tags, meta } = field.state;
+            const isInvalid = Boolean(tagsError) || (meta.isTouched && !meta.isValid);
+
+            return (
+              <Field data-invalid={isInvalid} className="max-w-full">
+                <FieldLabel htmlFor={field.name}>{t("ui.uploadDetail.metadata.tags")}</FieldLabel>
+                <InputGroup>
+                  <InputGroupAddon align="inline-start">
+                    <InputGroupText>
+                      <Tags className="size-4" aria-hidden />
+                    </InputGroupText>
+                  </InputGroupAddon>
+                  <InputTags
+                    inputGroup
+                    id={field.name}
+                    name={field.name}
+                    value={tags}
+                    onAdd={(pendingTags) => {
+                      const nextTags = [
+                        ...new Set([...sanitizeTags(tags), ...pendingTags.map(normalizeTag)]),
+                      ];
+                      const parsed = v.safeParse(schemas.tags, nextTags);
+                      if (!parsed.success) {
+                        setTagsError(parsed.issues[0].message);
+                        return false;
+                      }
+
+                      field.handleChange(parsed.output);
+                      setTagsError(undefined);
+                      return true;
+                    }}
+                    onRemove={(tag) => {
+                      field.handleChange(sanitizeTags(tags.filter((value) => value !== tag)));
+                    }}
+                    onInput={() => setTagsError(undefined)}
+                    className="w-full"
+                    autoCapitalize={BundleRules.tag.autoCapitalize}
+                    autoCorrect="off"
+                    spellCheck={false}
+                    aria-invalid={isInvalid}
+                    aria-describedby={
+                      isInvalid ? `${tagsDescriptionId} ${tagsErrorId}` : tagsDescriptionId
+                    }
+                  />
+                </InputGroup>
+                <FieldDescription id={tagsDescriptionId}>
+                  {t("ui.uploadDetail.metadata.tagsHint", {
+                    max: BundleRules.tags.maxLength,
+                    min: BundleRules.tag.minLength,
+                  })}
+                  <br />
+                  <Trans
+                    i18nKey="ui.uploadDetail.metadata.tagsFormatHint"
+                    components={{ enter: <Kbd /> }}
+                  />
+                </FieldDescription>
+                {isInvalid && (
+                  <FieldError id={tagsErrorId} errors={meta.errors}>
+                    {tagsError}
+                  </FieldError>
+                )}
+              </Field>
+            );
+          }}
         </form.AppField>
         <form.AppField name="visibility">
           {(field) => {

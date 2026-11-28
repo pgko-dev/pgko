@@ -663,6 +663,7 @@ function BundleCardSongPopover({
 
   return (
     <m.div
+      data-slot="bundle-card-beatmaps"
       aria-hidden={!showHoverPopover}
       inert={showHoverPopover ? undefined : true}
       className={cn(
@@ -691,176 +692,148 @@ function BundleCardSongPopover({
 
 // ─── BundleCard──────
 
-export const BundleCard = memo(
-  function BundleCard({
-    bundle,
-    onPlayPreview,
-    playingSongId = null,
-    noLinkUserId,
-    linkToManage = false,
-    showDownloadCount = false,
-    dateSort = "releasedAt",
-    renderExtraActions,
-  }: Readonly<{
-    bundle: BundleListItem;
-    onPlayPreview?: (song: BundleListSong) => void;
-    playingSongId?: string | null;
-    noLinkUserId?: string;
-    linkToManage?: boolean;
-    showDownloadCount?: boolean;
-    dateSort?: "reuploadedAt" | "releasedAt";
-    renderExtraActions?: (bundle: BundleListItem, isMobile: boolean) => ReactNode;
-  }>) {
-    const location = useLocation();
-    const { t } = useTranslation();
-    const { user } = useAuth();
-    const isOwner = user?.id === bundle.uploadedBy.id;
-    const isMobile = useIsMobile();
-    const setReturnToBeforeBundleNav = useCallback(() => {
-      setBundleReturnTo(location.href);
-    }, [location.href]);
-    const displayDate = useMemo(() => {
-      if (dateSort === "reuploadedAt") {
-        const dateStr = bundle.reuploadedAt ?? bundle.releasedAt;
-        return dateStr ? new Date(dateStr) : null;
-      }
-      return bundle.releasedAt ? new Date(bundle.releasedAt) : null;
-    }, [dateSort, bundle.reuploadedAt, bundle.releasedAt]);
-    const sortedSongs = useMemo(() => sortSongs([...bundle.songs]), [bundle.songs]);
-    const hasSongs = sortedSongs.length > 0;
-    const effectiveVideoUrl = getBundleVideoUrl(bundle.videoUrl, sortedSongs);
-    const coverSize = isMobile ? COVER_SIZE_MOBILE : COVER_SIZE;
-    const iconStrokeWidth = 2;
-    const carouselRef = useRef<HTMLDivElement>(null);
-    const [carouselScrollState, setCarouselScrollState] = useState({
-      canLeft: false,
-      canRight: false,
-    });
+export const BundleCard = memo(function BundleCard({
+  bundle,
+  onPlayPreview,
+  playingSongId = null,
+  noLinkUserId,
+  linkToManage = false,
+  showDownloadCount = false,
+  dateSort = "releasedAt",
+  renderExtraActions,
+}: Readonly<{
+  bundle: BundleListItem;
+  onPlayPreview?: (bundleId: string, song: BundleListSong) => void;
+  playingSongId?: string | null;
+  noLinkUserId?: string;
+  linkToManage?: boolean;
+  showDownloadCount?: boolean;
+  dateSort?: "reuploadedAt" | "releasedAt";
+  renderExtraActions?: (bundle: BundleListItem, isMobile: boolean) => ReactNode;
+}>) {
+  const location = useLocation();
+  const { t } = useTranslation();
+  const { user } = useAuth();
+  const isOwner = user?.id === bundle.uploadedBy.id;
+  const isMobile = useIsMobile();
+  const setReturnToBeforeBundleNav = useCallback(() => {
+    setBundleReturnTo(location.href);
+  }, [location.href]);
+  const displayDate = useMemo(() => {
+    if (dateSort === "reuploadedAt") {
+      const dateStr = bundle.reuploadedAt ?? bundle.releasedAt;
+      return dateStr ? new Date(dateStr) : null;
+    }
+    return bundle.releasedAt ? new Date(bundle.releasedAt) : null;
+  }, [dateSort, bundle.reuploadedAt, bundle.releasedAt]);
+  const sortedSongs = useMemo(() => sortSongs([...bundle.songs]), [bundle.songs]);
+  const hasSongs = sortedSongs.length > 0;
+  const effectiveVideoUrl = getBundleVideoUrl(bundle.videoUrl, sortedSongs);
+  const coverSize = isMobile ? COVER_SIZE_MOBILE : COVER_SIZE;
+  const iconStrokeWidth = 2;
+  const carouselRef = useRef<HTMLDivElement>(null);
+  const [carouselScrollState, setCarouselScrollState] = useState({
+    canLeft: false,
+    canRight: false,
+  });
 
-    const updateCarouselScrollState = useCallback(() => {
-      const el = carouselRef.current;
-      if (!el) return;
-      const { scrollLeft, scrollWidth, clientWidth } = el;
-      const canLeft = scrollLeft > 1;
-      const canRight = scrollLeft < scrollWidth - clientWidth - 1;
-      setCarouselScrollState((prev) =>
-        prev.canLeft !== canLeft || prev.canRight !== canRight ? { canLeft, canRight } : prev,
-      );
-    }, []);
+  const updateCarouselScrollState = useCallback(() => {
+    const el = carouselRef.current;
+    if (!el) return;
+    const { scrollLeft, scrollWidth, clientWidth } = el;
+    const canLeft = scrollLeft > 1;
+    const canRight = scrollLeft < scrollWidth - clientWidth - 1;
+    setCarouselScrollState((prev) =>
+      prev.canLeft !== canLeft || prev.canRight !== canRight ? { canLeft, canRight } : prev,
+    );
+  }, []);
 
-    useEffect(() => {
-      if (!isMobile) return;
-      const el = carouselRef.current;
-      if (!el) return;
-      updateCarouselScrollState();
-      const ro = new ResizeObserver(updateCarouselScrollState);
-      ro.observe(el);
-      return () => ro.disconnect();
-    }, [isMobile, updateCarouselScrollState]);
+  useEffect(() => {
+    if (!isMobile) return;
+    const el = carouselRef.current;
+    if (!el) return;
+    updateCarouselScrollState();
+    const ro = new ResizeObserver(updateCarouselScrollState);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [isMobile, updateCarouselScrollState]);
 
-    const scrollCarousel = useCallback((direction: "left" | "right") => {
-      const el = carouselRef.current;
-      if (!el) return;
-      const delta = direction === "left" ? -el.clientWidth : el.clientWidth;
-      el.scrollBy({ left: delta, behavior: "smooth" });
-    }, []);
+  const scrollCarousel = useCallback((direction: "left" | "right") => {
+    const el = carouselRef.current;
+    if (!el) return;
+    const delta = direction === "left" ? -el.clientWidth : el.clientWidth;
+    el.scrollBy({ left: delta, behavior: "smooth" });
+  }, []);
 
-    const {
-      popoverRef,
-      cardRef,
-      showHoverPopover,
-      handleMouseMove,
-      handleMouseLeave,
+  const {
+    popoverRef,
+    cardRef,
+    showHoverPopover,
+    handleMouseMove,
+    handleMouseLeave,
+    setIsScrollbarDragging,
+  } = useBundleCardPopover(isMobile, hasSongs);
+
+  const sharedSongListProps = useMemo(
+    () => ({
+      songs: sortedSongs,
+      songsCount: bundle.songs.length,
+      previewBundleId: isDraftLikeBundleStatus(bundle.status) ? undefined : bundle.id,
+      onNavigate: setReturnToBeforeBundleNav,
+      playingSongId,
+      onPlayPreview: onPlayPreview
+        ? (song: BundleListSong) => onPlayPreview(bundle.id, song)
+        : undefined,
+      onScrollbarDragChange: setIsScrollbarDragging,
+    }),
+    [
+      sortedSongs,
+      bundle.songs.length,
+      bundle.id,
+      bundle.status,
+      setReturnToBeforeBundleNav,
+      playingSongId,
+      onPlayPreview,
       setIsScrollbarDragging,
-    } = useBundleCardPopover(isMobile, hasSongs);
+    ],
+  );
 
-    const sharedSongListProps = useMemo(
-      () => ({
-        songs: sortedSongs,
-        songsCount: bundle.songs.length,
-        previewBundleId: isDraftLikeBundleStatus(bundle.status) ? undefined : bundle.id,
-        onNavigate: setReturnToBeforeBundleNav,
-        playingSongId,
-        onPlayPreview,
-        onScrollbarDragChange: setIsScrollbarDragging,
-      }),
-      [
-        sortedSongs,
-        bundle.songs.length,
-        bundle.id,
-        bundle.status,
-        setReturnToBeforeBundleNav,
-        playingSongId,
-        onPlayPreview,
-        setIsScrollbarDragging,
-      ],
-    );
+  const metaProps = useMemo(
+    () => ({
+      bundle,
+      displayDate,
+      noLinkUserId,
+      showDownloadCount,
+      showVersion: dateSort === "reuploadedAt",
+      isOwner,
+      songs: sortedSongs,
+    }),
+    [bundle, displayDate, noLinkUserId, dateSort, showDownloadCount, isOwner, sortedSongs],
+  );
 
-    const metaProps = useMemo(
-      () => ({
-        bundle,
-        displayDate,
-        noLinkUserId,
-        showDownloadCount,
-        showVersion: dateSort === "reuploadedAt",
-        isOwner,
-        songs: sortedSongs,
-      }),
-      [bundle, displayDate, noLinkUserId, dateSort, showDownloadCount, isOwner, sortedSongs],
-    );
-
-    return (
-      <LazyMotion features={domAnimation} strict>
-        <m.div
-          role="group"
-          className={cn(
-            "group/bundle relative rounded-none border-2 border-foreground/8 transition-[box-shadow,border-color] duration-200 hover:border-foreground/15 hover:shadow-[0_0_16px_rgba(0,0,0,0.1)] dark:border-foreground/10 dark:hover:border-foreground/20 dark:hover:shadow-[0_0_16px_rgba(0,0,0,0.3)]",
-            showHoverPopover && "z-41",
-          )}
-          onMouseMove={handleMouseMove}
-          onMouseLeave={handleMouseLeave}
-        >
-          {isMobile ? (
+  return (
+    <LazyMotion features={domAnimation} strict>
+      <m.div
+        role="group"
+        className={cn(
+          "group/bundle relative rounded-none border-2 border-foreground/8 transition-[box-shadow,border-color] duration-200 hover:border-foreground/15 hover:shadow-[0_0_16px_rgba(0,0,0,0.1)] dark:border-foreground/10 dark:hover:border-foreground/20 dark:hover:shadow-[0_0_16px_rgba(0,0,0,0.3)]",
+          showHoverPopover && "z-41",
+        )}
+        onMouseMove={handleMouseMove}
+        onMouseLeave={handleMouseLeave}
+      >
+        {isMobile ? (
+          <div
+            ref={carouselRef}
+            onScroll={updateCarouselScrollState}
+            className="no-scrollbar flex min-w-0 snap-x snap-mandatory overflow-x-auto overflow-y-hidden rounded-none backdrop-blur-lg"
+            style={{ scrollbarWidth: "none", height: coverSize, background: GLASS_BG }}
+          >
             <div
-              ref={carouselRef}
-              onScroll={updateCarouselScrollState}
-              className="no-scrollbar flex min-w-0 snap-x snap-mandatory overflow-x-auto overflow-y-hidden rounded-none backdrop-blur-lg"
-              style={{ scrollbarWidth: "none", height: coverSize, background: GLASS_BG }}
+              className="relative min-w-0 shrink-0 basis-full snap-start snap-always overflow-hidden"
+              style={{ height: coverSize }}
             >
-              <div
-                className="relative min-w-0 shrink-0 basis-full snap-start snap-always overflow-hidden"
-                style={{ height: coverSize }}
-              >
-                <div className="relative flex h-full min-h-0 w-full min-w-0 overflow-hidden rounded-none text-card-foreground">
-                  <Link
-                    to={linkToManage ? "/bundles/$bundleId/manage" : "/bundles/$bundleId"}
-                    params={{ bundleId: bundle.id }}
-                    onClick={setReturnToBeforeBundleNav}
-                    aria-label={bundle.title}
-                    className="absolute inset-0 z-0"
-                  />
-                  <div className="pointer-events-none relative z-10 flex h-full min-h-0 w-full min-w-0">
-                    <BundleCoverImage coverUrl={bundle.coverUrl} size={coverSize} />
-                    <BundleCardMeta {...metaProps} />
-                  </div>
-                </div>
-              </div>
-              <div
-                className="relative flex min-w-0 shrink-0 basis-full snap-start snap-always flex-col rounded-none border-l border-foreground/5 text-card-foreground"
-                style={{ background: SONG_LIST_BG }}
-              >
-                <div className="relative z-10 flex min-h-0 min-w-0 flex-1 items-stretch">
-                  <SongListWithScroll {...sharedSongListProps} />
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div className="relative">
-              <div
-                ref={cardRef}
-                className="relative flex min-h-0 overflow-hidden rounded-none text-card-foreground backdrop-blur-lg transition-shadow duration-200"
-                style={{ height: coverSize, background: GLASS_BG }}
-              >
+              <div className="relative flex h-full min-h-0 w-full min-w-0 overflow-hidden rounded-none text-card-foreground">
                 <Link
                   to={linkToManage ? "/bundles/$bundleId/manage" : "/bundles/$bundleId"}
                   params={{ bundleId: bundle.id }}
@@ -873,77 +846,94 @@ export const BundleCard = memo(
                   <BundleCardMeta {...metaProps} />
                 </div>
               </div>
-              <div
-                className={cn(
-                  "pointer-events-none absolute top-0 right-0 bottom-0 z-25 w-36",
-                  "opacity-0 transition-opacity duration-200 ease-out group-focus-within/bundle:opacity-100 group-hover/bundle:opacity-100",
-                )}
-                style={{
-                  boxShadow: "inset -48px 0 32px 8px var(--glass-bg)",
-                }}
-                aria-hidden
-              />
-              <div
-                className={cn(
-                  "absolute inset-y-0 right-4 z-30 flex h-full flex-col items-center justify-evenly overflow-hidden max-md:hidden",
-                  "translate-x-4 opacity-0 group-focus-within/bundle:translate-x-0 group-focus-within/bundle:opacity-100 group-hover/bundle:translate-x-0 group-hover/bundle:opacity-100",
-                  "transition-all duration-200 ease-out",
-                )}
-              >
-                {renderExtraActions?.(bundle, false)}
-                <CardDownloadButton bundleId={bundle.id} strokeWidth={iconStrokeWidth} />
-                {effectiveVideoUrl && (
-                  <CardVideoButton videoUrl={effectiveVideoUrl} strokeWidth={iconStrokeWidth} />
-                )}
-              </div>
-
-              <BundleCardSongPopover
-                hasSongs={hasSongs}
-                showHoverPopover={showHoverPopover}
-                popoverRef={popoverRef}
-                songListProps={sharedSongListProps}
-              />
             </div>
-          )}
-          {isMobile && (
             <div
-              className="flex items-center justify-evenly rounded-none border-t border-foreground/5 px-6 backdrop-blur-sm"
-              style={{ height: MOBILE_ACTION_BAR_HEIGHT, background: GLASS_BG }}
+              className="relative flex min-w-0 shrink-0 basis-full snap-start snap-always flex-col rounded-none border-l border-foreground/5 text-card-foreground"
+              style={{ background: SONG_LIST_BG }}
             >
-              <CarouselNavButton
-                direction="left"
-                onClick={() => scrollCarousel("left")}
-                ariaLabel={t("ui.bundleList.carouselPrev")}
-                strokeWidth={iconStrokeWidth}
-                disabled={!carouselScrollState.canLeft}
+              <div className="relative z-10 flex min-h-0 min-w-0 flex-1 items-stretch">
+                <SongListWithScroll {...sharedSongListProps} />
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="relative">
+            <div
+              ref={cardRef}
+              className="relative flex min-h-0 overflow-hidden rounded-none text-card-foreground backdrop-blur-lg transition-shadow duration-200"
+              style={{ height: coverSize, background: GLASS_BG }}
+            >
+              <Link
+                to={linkToManage ? "/bundles/$bundleId/manage" : "/bundles/$bundleId"}
+                params={{ bundleId: bundle.id }}
+                onClick={setReturnToBeforeBundleNav}
+                aria-label={bundle.title}
+                className="absolute inset-0 z-0"
               />
-              {renderExtraActions?.(bundle, true)}
+              <div className="pointer-events-none relative z-10 flex h-full min-h-0 w-full min-w-0">
+                <BundleCoverImage coverUrl={bundle.coverUrl} size={coverSize} />
+                <BundleCardMeta {...metaProps} />
+              </div>
+            </div>
+            <div
+              className={cn(
+                "pointer-events-none absolute top-0 right-0 bottom-0 z-25 w-36",
+                "opacity-0 transition-opacity duration-200 ease-out group-focus-within/bundle:opacity-100 group-hover/bundle:opacity-100",
+              )}
+              style={{
+                boxShadow: "inset -48px 0 32px 8px var(--glass-bg)",
+              }}
+              aria-hidden
+            />
+            <div
+              className={cn(
+                "absolute inset-y-0 right-4 z-30 flex h-full flex-col items-center justify-evenly overflow-hidden max-md:hidden",
+                "translate-x-4 opacity-0 group-focus-within/bundle:translate-x-0 group-focus-within/bundle:opacity-100 group-hover/bundle:translate-x-0 group-hover/bundle:opacity-100",
+                "motion-safe:transition-all motion-safe:duration-200 motion-safe:ease-out",
+              )}
+            >
+              {renderExtraActions?.(bundle, false)}
+              <CardDownloadButton bundleId={bundle.id} strokeWidth={iconStrokeWidth} />
               {effectiveVideoUrl && (
                 <CardVideoButton videoUrl={effectiveVideoUrl} strokeWidth={iconStrokeWidth} />
               )}
-              <CardDownloadButton bundleId={bundle.id} strokeWidth={iconStrokeWidth} />
-              <CarouselNavButton
-                direction="right"
-                onClick={() => scrollCarousel("right")}
-                ariaLabel={t("ui.bundleList.carouselNext")}
-                strokeWidth={iconStrokeWidth}
-                disabled={!carouselScrollState.canRight}
-              />
             </div>
-          )}
-        </m.div>
-      </LazyMotion>
-    );
-  },
-  (prev, next) => {
-    return (
-      prev.bundle.id === next.bundle.id &&
-      prev.playingSongId === next.playingSongId &&
-      prev.noLinkUserId === next.noLinkUserId &&
-      prev.linkToManage === next.linkToManage &&
-      prev.showDownloadCount === next.showDownloadCount &&
-      prev.dateSort === next.dateSort &&
-      prev.renderExtraActions === next.renderExtraActions
-    );
-  },
-);
+
+            <BundleCardSongPopover
+              hasSongs={hasSongs}
+              showHoverPopover={showHoverPopover}
+              popoverRef={popoverRef}
+              songListProps={sharedSongListProps}
+            />
+          </div>
+        )}
+        {isMobile && (
+          <div
+            className="flex items-center justify-evenly rounded-none border-t border-foreground/5 px-6 backdrop-blur-sm"
+            style={{ height: MOBILE_ACTION_BAR_HEIGHT, background: GLASS_BG }}
+          >
+            <CarouselNavButton
+              direction="left"
+              onClick={() => scrollCarousel("left")}
+              ariaLabel={t("ui.bundleList.carouselPrev")}
+              strokeWidth={iconStrokeWidth}
+              disabled={!carouselScrollState.canLeft}
+            />
+            {renderExtraActions?.(bundle, true)}
+            {effectiveVideoUrl && (
+              <CardVideoButton videoUrl={effectiveVideoUrl} strokeWidth={iconStrokeWidth} />
+            )}
+            <CardDownloadButton bundleId={bundle.id} strokeWidth={iconStrokeWidth} />
+            <CarouselNavButton
+              direction="right"
+              onClick={() => scrollCarousel("right")}
+              ariaLabel={t("ui.bundleList.carouselNext")}
+              strokeWidth={iconStrokeWidth}
+              disabled={!carouselScrollState.canRight}
+            />
+          </div>
+        )}
+      </m.div>
+    </LazyMotion>
+  );
+});

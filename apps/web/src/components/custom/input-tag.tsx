@@ -2,82 +2,56 @@
 
 import { X } from "lucide-react";
 import type React from "react";
-import { useCallback } from "react";
 
 import { cn } from "@/lib/utils";
 
-export interface InputTagsProps extends Omit<
-  React.ComponentProps<"input">,
-  "onChange" | "value" | "maxLength" | "pattern" | "autoCapitalize"
-> {
+export interface InputTagsProps extends Omit<React.ComponentProps<"input">, "value"> {
   value: string[];
-  onChange: (value: string[]) => void;
+  onAdd: (tags: string[]) => boolean;
+  onRemove: (tag: string) => void;
   inputGroup?: boolean;
-  /**
-   * Maximum length per individual tag.
-   */
-  maxLength?: number;
-  /**
-   * Maximum number of tags allowed.
-   */
-  maxTags?: number;
-  /**
-   * Auto-capitalization behavior for the underlying input.
-   */
-  autoCapitalize?: React.HTMLAttributes<HTMLInputElement>["autoCapitalize"];
-  /**
-   * Pattern applied to the underlying input element.
-   */
-  pattern?: string;
-  /**
-   * Forwarded ref for the underlying input.
-   */
-  ref?: React.Ref<HTMLInputElement>;
 }
 
 function InputTags({
   className,
   inputGroup,
-  onChange,
+  onAdd,
+  onRemove,
   value: tags,
-  maxLength,
-  maxTags,
-  autoCapitalize,
-  pattern,
-  ref,
   ...props
 }: Readonly<InputTagsProps>) {
-  const handleRemove = useCallback(
-    (tag: string) => {
-      onChange(tags.filter((t) => t !== tag));
-    },
-    [onChange, tags],
-  );
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    const { key, nativeEvent, currentTarget } = event;
+    // Older Safari can report the IME confirmation Enter after compositionend.
+    if (nativeEvent.isComposing || (key === "Enter" && nativeEvent.keyCode === 229)) {
+      return;
+    }
 
-  const handleKeyDown = useCallback(
-    (e: React.KeyboardEvent<HTMLInputElement>) => {
-      const { value } = e.currentTarget;
-      const values = value
-        .split(/[,;]+/u)
-        .map((v) => v.trim())
-        .filter(Boolean);
+    const { value } = currentTarget;
+    const lastTag = tags.at(-1);
+    if (key === "Backspace" && !value && lastTag !== undefined) {
+      event.preventDefault();
+      onRemove(lastTag);
+      return;
+    }
 
-      if (values.length) {
-        if ([",", ";", "Enter"].includes(e.key)) {
-          e.preventDefault();
-          const limitedValues = maxLength ? values.map((v) => v.slice(0, maxLength)) : values;
-          const merged = [...new Set([...tags, ...limitedValues])];
-          const next = typeof maxTags === "number" ? merged.slice(0, maxTags) : merged;
-          onChange(next);
-          e.currentTarget.value = "";
-        }
-      } else if (e.key === "Backspace" && tags.length) {
-        e.preventDefault();
-        onChange(tags.slice(0, -1));
-      }
-    },
-    [maxLength, maxTags, onChange, tags],
-  );
+    if (key !== "Enter" && key !== "," && key !== ";") {
+      return;
+    }
+
+    const pendingTags = value
+      .split(/[,;]+/u)
+      .map((tag) => tag.trim())
+      .filter(Boolean);
+    if (pendingTags.length === 0) {
+      return;
+    }
+
+    event.preventDefault();
+    if (onAdd(pendingTags)) {
+      currentTarget.value = "";
+    }
+  };
 
   return (
     <div
@@ -99,25 +73,21 @@ function InputTags({
             type="button"
             className="inline-flex rounded-full text-muted-foreground transition-colors hover:text-destructive focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:outline-none"
             aria-label={`Remove tag ${t}`}
-            onClick={() => handleRemove(t)}
+            onClick={() => onRemove(t)}
           >
             <X className="size-2.5 cursor-pointer" data-slot="icon" />
           </button>
         </span>
       ))}
       <input
-        ref={ref}
         data-slot={inputGroup ? "input-group-control" : undefined}
         className={cn(
           "h-8 min-w-0 flex-1 appearance-none border-0 bg-transparent px-1 py-0 text-sm font-medium text-foreground ring-0 transition-all duration-200 ease-out outline-none placeholder:text-zinc-500 placeholder:capitalize focus:outline-none dark:text-white",
           tags.length ? "w-0 placeholder:opacity-0" : "",
         )}
         type="text"
-        maxLength={maxLength}
-        autoCapitalize={autoCapitalize}
-        pattern={pattern}
-        onKeyDown={handleKeyDown}
         {...props}
+        onKeyDown={handleKeyDown}
       />
     </div>
   );

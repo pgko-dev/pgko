@@ -33,7 +33,12 @@ const router = createRouter({
   defaultNotFoundComponent: NotFound,
   defaultErrorComponent: ErrorComponent,
   defaultViewTransition: {
-    types: (info) => (document.visibilityState === "visible" && info.pathChanged ? [] : false),
+    types: ({ pathChanged }) =>
+      pathChanged &&
+      document.visibilityState === "visible" &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? []
+        : false,
   },
 });
 

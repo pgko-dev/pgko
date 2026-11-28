@@ -13,6 +13,13 @@ import {
 } from "@pgko.dev/i18n";
 import { languageResources } from "@pgko.dev/i18n/all";
 
+const localizedFontStyles = new Map<string, () => Promise<unknown>>([
+  ["zh-Hans", () => import("@fontsource-variable/noto-sans-sc/index.css")],
+  ["zh-Hant", () => import("@fontsource-variable/noto-sans-tc/index.css")],
+  ["ja", () => import("@fontsource-variable/noto-sans-jp/index.css")],
+  ["ko", () => import("@fontsource-variable/noto-sans-kr/index.css")],
+]);
+
 function detectBrowserLanguage(): SupportedLanguage | undefined {
   try {
     const locale = getUserLocale({ useFallbackLocale: false });
@@ -98,6 +105,9 @@ await i18n.use(initReactI18next).init({
 function updateDocumentLanguage(language: string) {
   document.documentElement.lang = language;
   document.documentElement.dir = i18n.dir(language);
+  void localizedFontStyles
+    .get(language)?.()
+    .catch(() => undefined);
 }
 
 updateDocumentLanguage(i18n.resolvedLanguage ?? initialLanguage);

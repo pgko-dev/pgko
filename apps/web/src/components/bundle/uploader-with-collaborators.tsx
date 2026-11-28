@@ -1,8 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { User } from "lucide-react";
 
-import { AutoScrollMarquee } from "@/components/auto-scroll-marquee";
-
 export type UploaderParty = {
   id: string;
   name: string;
@@ -48,21 +46,19 @@ function UploaderWithCollaboratorsCard({
   return (
     <div className="flex min-w-0 items-center gap-1.5 text-[13px] text-muted-foreground">
       <User className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
-      <span className="min-w-0 flex-1">
-        <AutoScrollMarquee>
-          {nameLink(uploadedBy)}
-          {collaborators.length > 0 ? (
-            <>
-              {" & "}
-              {collaborators.map((c, index) => (
-                <span key={c.id}>
-                  {nameLink(c)}
-                  {index < collaborators.length - 1 ? ", " : null}
-                </span>
-              ))}
-            </>
-          ) : null}
-        </AutoScrollMarquee>
+      <span className="min-w-0 flex-1 wrap-anywhere">
+        {nameLink(uploadedBy)}
+        {collaborators.length > 0 ? (
+          <>
+            {" & "}
+            {collaborators.map((c, index) => (
+              <span key={c.id}>
+                {nameLink(c)}
+                {index < collaborators.length - 1 ? ", " : null}
+              </span>
+            ))}
+          </>
+        ) : null}
       </span>
     </div>
   );
@@ -90,21 +86,19 @@ function UploaderWithCollaboratorsPage({
   return (
     <div className="flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
       <User className="size-4 shrink-0" aria-hidden />
-      <span className="min-w-0 flex-1">
-        <AutoScrollMarquee>
-          {nameLink(uploadedBy)}
-          {collaborators.length > 0 ? (
-            <>
-              {" & "}
-              {collaborators.map((c, index) => (
-                <span key={c.id}>
-                  {nameLink(c)}
-                  {index < collaborators.length - 1 ? ", " : null}
-                </span>
-              ))}
-            </>
-          ) : null}
-        </AutoScrollMarquee>
+      <span className="min-w-0 flex-1 wrap-anywhere">
+        {nameLink(uploadedBy)}
+        {collaborators.length > 0 ? (
+          <>
+            {" & "}
+            {collaborators.map((c, index) => (
+              <span key={c.id}>
+                {nameLink(c)}
+                {index < collaborators.length - 1 ? ", " : null}
+              </span>
+            ))}
+          </>
+        ) : null}
       </span>
     </div>
   );

@@ -50,7 +50,7 @@ function RouteComponent() {
     <div className="flex w-full max-w-105 flex-col gap-3">
       <Card className="w-full">
         <CardHeader>
-          <CardTitle>{t("ui.login.title")}</CardTitle>
+          <CardTitle as="h1">{t("ui.login.title")}</CardTitle>
         </CardHeader>
         <CardContent>
           <form

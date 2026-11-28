@@ -1,5 +1,6 @@
 import type { QueryClient } from "@tanstack/react-query";
-import { createRootRouteWithContext, Outlet } from "@tanstack/react-router";
+import { createRootRouteWithContext, Outlet, useRouter } from "@tanstack/react-router";
+import { useLayoutEffect, useRef } from "react";
 
 import { EnvironmentWatermark } from "@/components/environment-watermark.tsx";
 import { Navbar } from "@/components/navbar/index.tsx";
@@ -23,13 +24,26 @@ const Devtools = isProduction
   : (await import("../integrations/tanstack/devtools.tsx")).default;
 
 function RouteComponent() {
+  const router = useRouter();
+  const mainRef = useRef<HTMLElement>(null);
+
+  useLayoutEffect(
+    () =>
+      router.subscribe("onRendered", ({ fromLocation, toLocation, pathChanged }) => {
+        if (fromLocation && pathChanged && !toLocation.hash) {
+          mainRef.current?.focus({ preventScroll: true });
+        }
+      }),
+    [router],
+  );
+
   return (
     <>
       <Site>
         <Navbar />
         <PageTransitionProgress />
         <EnvironmentWatermark />
-        <Site.Main>
+        <Site.Main ref={mainRef}>
           <Outlet />
         </Site.Main>
       </Site>

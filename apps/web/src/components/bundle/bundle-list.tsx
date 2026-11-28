@@ -153,7 +153,7 @@ const BundleListVirtualized = memo(function BundleListVirtualized({
                     <BundleCard
                       key={bundle.id}
                       bundle={bundle}
-                      onPlayPreview={(song) => onPlayPreview(bundle.id, song)}
+                      onPlayPreview={onPlayPreview}
                       playingSongId={getPlayingSongIdForBundle(bundle.id)}
                       noLinkUserId={userId ?? noLinkUserId}
                       linkToManage={linkToManage && (isOwner || isCollaborator)}
