@@ -71,6 +71,8 @@ function packagesStartupError() {
   }
 
   using startup = new Database(startupPath, { create: false });
+  // Give other application launch checks time to release the startup lock.
+  startup.run("PRAGMA busy_timeout = 250");
   if (!tryLock(startup)) {
     return "Shared packages are still starting. Wait for dev:pkgs to report that they are ready.";
   }
