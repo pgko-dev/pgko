@@ -1,3 +1,4 @@
+import { useSelector } from "@tanstack/react-store";
 import { RotateCcw } from "lucide-react";
 import { useEffect, useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -7,7 +8,7 @@ import { tConfirmPasswordSchema, tOtpSchema, tRegisterPasswordSchema } from "@pg
 
 import { Button } from "@/components/ui/button";
 import { CardContent } from "@/components/ui/card";
-import { Field, FieldGroup, FieldSet } from "@/components/ui/field";
+import { Field, FieldError, FieldGroup, FieldSet } from "@/components/ui/field";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
@@ -46,6 +47,7 @@ export function Step2({
 }>) {
   const { t } = useTranslation();
   const otpInputId = useId();
+  const otpErrorId = `${otpInputId}-error`;
   const { mutateAsync: resendAsync, isPending: isResending } = useRequestPasswordReset();
   const { secondsLeft, isCoolingDown, restart: restartCooldown } = useResendCooldown();
 
@@ -74,7 +76,13 @@ export function Step2({
       await resetAsync({ email, otp: value.otp, password: value.password });
       onSuccess();
     },
+    onSubmitInvalid: ({ formApi }) => {
+      if (formApi.getFieldMeta("otp")?.errors.length) {
+        requestAnimationFrame(() => document.getElementById(otpInputId)?.focus());
+      }
+    },
   });
+  const didAttemptSubmit = useSelector(form.store, (state) => state.submissionAttempts > 0);
 
   let resendText = t("ui.forgotPassword.action.resend");
   if (isResending) {
@@ -103,20 +111,33 @@ export function Step2({
                   onChange: schemas.otp,
                 }}
               >
-                {(field) => (
-                  <InputOTP
-                    id={otpInputId}
-                    maxLength={OTP_LENGTH}
-                    value={field.state.value}
-                    onChange={(val) => field.handleChange(val)}
-                  >
-                    <InputOTPGroup>
-                      {Array.from({ length: OTP_LENGTH }, (_, i) => (
-                        <InputOTPSlot key={i} index={i} />
-                      ))}
-                    </InputOTPGroup>
-                  </InputOTP>
-                )}
+                {(field) => {
+                  const { errors, isBlurred, isValid } = field.state.meta;
+                  const isInvalid = !isValid && (isBlurred || didAttemptSubmit);
+
+                  return (
+                    <>
+                      <InputOTP
+                        id={otpInputId}
+                        name={field.name}
+                        required
+                        maxLength={OTP_LENGTH}
+                        value={field.state.value}
+                        onBlur={field.handleBlur}
+                        onChange={(value) => field.handleChange(value)}
+                        aria-invalid={isInvalid}
+                        aria-describedby={isInvalid ? otpErrorId : undefined}
+                      >
+                        <InputOTPGroup aria-hidden="true">
+                          {Array.from({ length: OTP_LENGTH }, (_, i) => (
+                            <InputOTPSlot key={i} index={i} />
+                          ))}
+                        </InputOTPGroup>
+                      </InputOTP>
+                      {isInvalid && <FieldError id={otpErrorId} errors={errors} />}
+                    </>
+                  );
+                }}
               </form.AppField>
               <div className="mt-1">
                 <Button

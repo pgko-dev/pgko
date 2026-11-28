@@ -238,6 +238,10 @@ export const ui = {
     },
   },
   field: {
+    action: {
+      showPassword: "パスワードを表示",
+      showConfirmPassword: "確認用パスワードを表示",
+    },
     label: {
       name: "ニックネーム",
       email: "メールアドレス",

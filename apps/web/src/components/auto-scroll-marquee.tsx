@@ -1,4 +1,4 @@
-import { useDebouncedCallback } from "@mantine/hooks";
+import { useDebouncedCallback, useReducedMotion } from "@mantine/hooks";
 import { useEffect, useRef, useState } from "react";
 import FastMarquee from "react-fast-marquee";
 
@@ -24,6 +24,8 @@ export function AutoScrollMarquee({
   const containerRef = useRef<HTMLDivElement>(null);
   const measureRef = useRef<HTMLDivElement>(null);
   const [shouldMarquee, setShouldMarquee] = useState(false);
+  const reduceMotion = useReducedMotion();
+  const animate = shouldMarquee && !reduceMotion;
 
   const checkOverflow = () => {
     if (containerRef.current && measureRef.current) {
@@ -48,30 +50,33 @@ export function AutoScrollMarquee({
         ref={measureRef}
         className="pointer-events-none absolute whitespace-nowrap opacity-0"
         aria-hidden
+        inert
         style={{ left: -9999 }}
       >
         {children}
       </div>
-      {shouldMarquee ? (
+      {animate && (
         <Marquee
           pauseOnHover={true}
           gradient={false}
           speed={30}
           className="flex h-full w-full min-w-0 items-center overflow-y-hidden"
         >
-          <div className="pr-8 whitespace-nowrap">{children}</div>
+          <div className="pr-8 whitespace-nowrap" aria-hidden>
+            {children}
+          </div>
         </Marquee>
-      ) : (
-        <div
-          className={cn(
-            "w-full min-w-0",
-            !disableTruncate && "truncate",
-            align === "center" && "flex h-full items-center justify-center text-center",
-          )}
-        >
-          {children}
-        </div>
       )}
+      <div
+        className={cn(
+          "w-full min-w-0",
+          !disableTruncate && "truncate",
+          align === "center" && "flex h-full items-center justify-center text-center",
+          animate && "sr-only",
+        )}
+      >
+        {children}
+      </div>
     </div>
   );
 }

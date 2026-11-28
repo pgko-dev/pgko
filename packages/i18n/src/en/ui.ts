@@ -240,6 +240,10 @@ export const ui = {
     },
   },
   field: {
+    action: {
+      showPassword: "Show password",
+      showConfirmPassword: "Show password confirmation",
+    },
     label: {
       name: "Nickname",
       email: "Email",

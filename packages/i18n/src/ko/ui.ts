@@ -239,6 +239,10 @@ export const ui = {
     },
   },
   field: {
+    action: {
+      showPassword: "비밀번호 표시",
+      showConfirmPassword: "확인용 비밀번호 표시",
+    },
     label: {
       name: "닉네임",
       email: "이메일",

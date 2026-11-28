@@ -1,6 +1,7 @@
 import { useToggle } from "@mantine/hooks";
 import { EyeIcon, EyeOffIcon, SquareAsterisk, SquareCheck } from "lucide-react";
 import type React from "react";
+import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -15,6 +16,7 @@ export function PasswordField({
 }: { confirmPassword?: boolean } & Readonly<
   Omit<React.ComponentProps<typeof InputField>, "inlineStart" | "inlineEnd" | "type">
 >) {
+  const { t } = useTranslation();
   const [showPassword, toggleShowPassword] = useToggle([false, true]);
 
   return (
@@ -29,6 +31,12 @@ export function PasswordField({
           variant="ghost"
           size="icon"
           className="size-7 text-muted-foreground"
+          aria-label={t(
+            confirmPassword
+              ? "ui.field.action.showConfirmPassword"
+              : "ui.field.action.showPassword",
+          )}
+          aria-pressed={showPassword}
           onClick={() => toggleShowPassword()}
         >
           {showPassword ? <EyeIcon aria-hidden="true" /> : <EyeOffIcon aria-hidden="true" />}

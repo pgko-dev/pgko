@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 
 import { SITE_NAME } from "@pgko.dev/config";
 
@@ -25,9 +25,17 @@ export function Site({ children }: Readonly<{ children?: ReactNode }>) {
 Site.Main = function SiteMain({
   children,
   className,
-}: Readonly<{ children?: ReactNode; className?: string }>) {
+  ref,
+}: Readonly<{ children?: ReactNode; className?: string; ref?: Ref<HTMLElement> }>) {
   return (
-    <main className={cn("w-full [view-transition-name:main-content]", className)}>{children}</main>
+    <main
+      ref={ref}
+      id="main-content"
+      tabIndex={-1}
+      className={cn("w-full [view-transition-name:main-content]", className)}
+    >
+      {children}
+    </main>
   );
 };
 
@@ -71,7 +79,7 @@ Site.Page = function SitePage({
         {hasHeader && (
           <header className="space-y-2">
             {title != null && title !== "" && (
-              <div className="text-3xl font-semibold tracking-tight">{title}</div>
+              <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
             )}
             {description != null && description !== "" && (
               <div className="text-muted-foreground">{description}</div>

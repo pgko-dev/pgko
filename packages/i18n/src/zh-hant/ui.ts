@@ -237,6 +237,10 @@ export const ui = {
     },
   },
   field: {
+    action: {
+      showPassword: "顯示密碼",
+      showConfirmPassword: "顯示確認密碼",
+    },
     label: {
       name: "暱稱",
       email: "電子郵件",

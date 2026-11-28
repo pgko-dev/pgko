@@ -20,7 +20,10 @@ export default defineConfig(({ mode }) => {
       devtools(),
       { enforce: "pre", ...mdx({ jsxImportSource: "react" }) },
       tanstackRouter({
-        autoCodeSplitting: false,
+        autoCodeSplitting: true,
+        codeSplittingOptions: {
+          splitBehavior: ({ routeId }) => (routeId === "/" ? [] : undefined),
+        },
         target: "react",
       }),
       react({ include: /\.(mdx|js|jsx|ts|tsx)$/ }),

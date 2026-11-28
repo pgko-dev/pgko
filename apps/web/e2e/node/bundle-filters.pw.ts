@@ -357,8 +357,9 @@ test("card scrollbar keeps dragging outside the popover and releases normally", 
 
   const viewport = card.locator('[data-slot="scroll-area-viewport"]');
   const thumb = card.locator('[data-slot="scroll-area-thumb"]');
+  const beatmaps = card.locator('[data-slot="bundle-card-beatmaps"]');
   await expect(thumb).toBeVisible();
-  await expect(card.locator("[inert]")).toHaveCount(0);
+  await expect(beatmaps).not.toHaveAttribute("inert");
   // Wait for the opening animation to expose the thumb to pointer hit testing.
   await thumb.hover();
   const trackBounds = (await card.locator('[data-slot="scroll-area"]').boundingBox())!;
@@ -379,7 +380,7 @@ test("card scrollbar keeps dragging outside the popover and releases normally", 
     await expect
       .poll(() => viewport.evaluate((element) => element.scrollTop))
       .toBeGreaterThan(insideScroll);
-    await expect(card.locator("[inert]")).toHaveCount(0);
+    await expect(beatmaps).not.toHaveAttribute("inert");
     const outsideScroll = await viewport.evaluate((element) => element.scrollTop);
     await page.mouse.move(outsideX, start.y + 30, { steps: 5 });
     await expect
@@ -389,10 +390,48 @@ test("card scrollbar keeps dragging outside the popover and releases normally", 
     await page.mouse.up();
   }
   const finalScroll = await viewport.evaluate((element) => element.scrollTop);
-  await expect(card.locator("[inert]")).toHaveCount(1);
+  await expect(beatmaps).toHaveAttribute("inert", "");
   await page.mouse.move(trigger.x, trigger.y);
-  await expect(card.locator("[inert]")).toHaveCount(0);
+  await expect(beatmaps).not.toHaveAttribute("inert");
   expect(await viewport.evaluate((element) => element.scrollTop)).toBeCloseTo(finalScroll);
+});
+
+test("updates a card when the same bundle ID returns new metadata", async ({ page }) => {
+  await page.route(/\/api\/bundles(?:\?|$)/, (route) => {
+    const query = new URL(route.request().url()).searchParams.get("q");
+    const title = query ? "Updated collection" : bundle.title;
+    return route.fulfill({
+      json: { bundles: [{ ...bundle, title, songs: [songs[0]] }], nextCursor: null },
+    });
+  });
+  await page.goto("/e2e/browser/bundle-filters.html");
+  const card = page.getByRole("group").filter({
+    has: page.getByRole("link", { name: bundle.title!, exact: true }),
+  });
+  await expect(card.locator("a").filter({ hasText: bundle.uploadedBy.name })).toHaveCount(1);
+
+  await page.getByRole("textbox", { name: "Search…" }).fill("Updated");
+  await expect(
+    page.getByRole("heading", { name: "Updated collection", exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: bundle.title!, exact: true })).toHaveCount(0);
+});
+
+test("back to top is inert when hidden and returns keyboard focus to the main content", async ({
+  page,
+}) => {
+  await mockBundleList(page);
+  await page.goto("/e2e/browser/bundle-filters.html");
+  await expect(page.getByRole("heading", { name: "Collection 0", exact: true })).toBeVisible();
+  const backToTop = page.locator('button[aria-label="Back to top"]');
+  await expect(backToTop).toHaveAttribute("inert", "");
+
+  await page.evaluate(() => window.scrollTo(0, 700));
+  await expect(backToTop).not.toHaveAttribute("inert");
+  await backToTop.press("Enter");
+  await expect(page.getByRole("main")).toBeFocused();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await expect(backToTop).toHaveAttribute("inert", "");
 });
 
 test("draft links retain their scope and describe creation order", async ({ page }) => {

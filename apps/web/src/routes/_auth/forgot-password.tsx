@@ -84,7 +84,7 @@ function RouteComponent() {
                 {t("ui.forgotPassword.action.back")}
               </Button>
             )}
-            <CardTitle>{t("ui.forgotPassword.title")}</CardTitle>
+            <CardTitle as="h1">{t("ui.forgotPassword.title")}</CardTitle>
           </CardHeader>
           <div className="relative">
             <AnimatePresence initial={false} mode="popLayout">

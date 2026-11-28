@@ -16,7 +16,7 @@ await i18n
 export function Harness({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <ThemeProvider defaultTheme="dark" storageKey="preview-test-theme">
-      <main className="mx-auto max-w-6xl space-y-5 p-4 sm:p-6">
+      <main id="main-content" tabIndex={-1} className="mx-auto max-w-6xl space-y-5 p-4 sm:p-6">
         <header className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-xl font-semibold">Beatmap preview lab</h1>
           <ThemeControls />
