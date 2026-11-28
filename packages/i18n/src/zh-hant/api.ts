@@ -37,6 +37,7 @@ export const api = {
         typeNotAccepted: "不支援該檔案類型，請上傳 ZIP 壓縮檔",
         noValidUgcFiles: "ZIP 中未找到有效的 UGC 譜面",
         processingFailed: "上傳處理失敗，請稍後再試",
+        unsupportedUgc: "譜包中包含不支援的 UGC 檔案，請使用官方 Margrete 重新匯出後再上傳。",
         noValidSongs: "未能成功處理任何 UGC 譜面",
         uploadFailed: "曲包上傳失敗，請重試",
         uploadCanceled: "上傳已取消",

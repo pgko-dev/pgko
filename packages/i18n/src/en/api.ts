@@ -38,6 +38,8 @@ export const api = {
         typeNotAccepted: "That file type is not supported. Upload a ZIP file.",
         noValidUgcFiles: "No valid UGC beatmaps were found in the ZIP archive.",
         processingFailed: "This upload could not be processed. Please try again later.",
+        unsupportedUgc:
+          "This song pack contains an unsupported UGC file. Please export it again using the official Margrete and upload it again.",
         noValidSongs: "No valid UGC beatmaps could be processed.",
         uploadFailed: "The song pack could not be uploaded. Please try again.",
         uploadCanceled: "The upload was canceled.",

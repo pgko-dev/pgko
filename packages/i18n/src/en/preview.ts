@@ -22,14 +22,13 @@ export const preview = {
   hitVolume: "Hit sounds",
   expand: "Expand / restore",
   credits: "Credits and licenses",
-  diagnostics: "Preview diagnostics ({{count}})",
-  line: "Line {{line}}",
+
   continueWithoutMusic: "Continue without music",
   playError: "Playback could not start. Press Play to try again.",
   errors: {
     pending: "Beatmap files are still being prepared. Please retry shortly.",
     unavailable: "This beatmap file is unavailable.",
-    invalid: "The beatmap could not be previewed. See the diagnostics below.",
+    invalid: "This beatmap cannot be previewed on the website yet.",
     revision: "This song pack has changed. Reopen the updated beatmap.",
     network: "Could not load the beatmap. Check your connection and retry.",
     timeout: "Loading the beatmap preview took too long. Please retry.",

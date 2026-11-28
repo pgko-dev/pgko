@@ -22,14 +22,13 @@ export const preview = {
   hitVolume: "打音",
   expand: "拡大／元に戻す",
   credits: "クレジットとライセンス",
-  diagnostics: "プレビュー診断（{{count}}）",
-  line: "{{line}} 行目",
+
   continueWithoutMusic: "音楽なしで続ける",
   playError: "再生を開始できませんでした。もう一度再生を押してください。",
   errors: {
     pending: "譜面ファイルを準備中です。しばらくしてから再試行してください。",
     unavailable: "この譜面ファイルは利用できません。",
-    invalid: "譜面をプレビューできません。下の診断を確認してください。",
+    invalid: "この譜面は現在ウェブ上でプレビューできません。",
     revision: "楽曲パックが更新されました。譜面を開き直してください。",
     network: "譜面を読み込めません。接続を確認して再試行してください。",
     timeout: "譜面プレビューの読み込みがタイムアウトしました。再試行してください。",

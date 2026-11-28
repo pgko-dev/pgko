@@ -1,5 +1,6 @@
 import * as v from "valibot";
 
+import type { UgcTextEncoding } from "./compatibility.js";
 import { type Ugc, type UgcHeader, UgcHeaderSchema, type UgcIssue } from "./types.js";
 
 const MAX_HEADER_BYTES = 1024 * 1024;
@@ -93,8 +94,9 @@ function hasReplacementChars(header: Partial<UgcHeader>): boolean {
 async function readHeaderLines(
   input: ReadableStream<Uint8Array<ArrayBuffer>>,
   processLine: (line: string) => boolean,
+  encoding: UgcTextEncoding,
 ): Promise<void> {
-  const decoder = new TextDecoder("utf-8", { fatal: false });
+  const decoder = new TextDecoder(encoding, { fatal: false });
   let bufferedText = "";
   let headerBytes = 0;
   const reader = input.getReader();
@@ -132,28 +134,35 @@ async function readHeaderLines(
   }
 }
 
-export async function parseUgc(input: ReadableStream<Uint8Array<ArrayBuffer>>): Promise<Ugc> {
+export async function parseUgc(
+  input: ReadableStream<Uint8Array<ArrayBuffer>>,
+  encoding: UgcTextEncoding = "utf-8",
+): Promise<Ugc> {
   const header: Partial<UgcHeader> = { comments: [] };
   let currentLineNumber = 0;
 
-  await readHeaderLines(input, (rawLine) => {
-    currentLineNumber += 1;
-    const line =
-      currentLineNumber === 1 && rawLine.codePointAt(0) === 0xfeff ? rawLine.slice(1) : rawLine;
+  await readHeaderLines(
+    input,
+    (rawLine) => {
+      currentLineNumber += 1;
+      const line =
+        currentLineNumber === 1 && rawLine.codePointAt(0) === 0xfeff ? rawLine.slice(1) : rawLine;
 
-    if (line.startsWith("@ENDHEAD")) {
-      return true;
-    }
-    if (!line.startsWith("@")) {
+      if (line.startsWith("@ENDHEAD")) {
+        return true;
+      }
+      if (!line.startsWith("@")) {
+        return false;
+      }
+
+      const parts = line.slice(1).split("\t");
+      const name = parts[0];
+      const values = parts.slice(1);
+      handleDirective(header, name, values);
       return false;
-    }
-
-    const parts = line.slice(1).split("\t");
-    const name = parts[0];
-    const values = parts.slice(1);
-    handleDirective(header, name, values);
-    return false;
-  });
+    },
+    encoding,
+  );
 
   const result = v.safeParse(UgcHeaderSchema, header);
   if (!result.success) {

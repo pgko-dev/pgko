@@ -11,7 +11,6 @@ import {
   type LoadedBeatmap,
 } from "@/lib/preview/loader";
 
-import { PreviewDiagnostics } from "./diagnostics";
 import { PreviewPlaceholder } from "./placeholder";
 import type { PreviewPlayer } from "./player";
 
@@ -126,10 +125,8 @@ export default function Preview({
       message={t(`ui.preview.errors.${error.code}`)}
       state="error"
       onClose={onClose}
-      onRetry={() => setAttempt((value) => value + 1)}
+      onRetry={error.code === "invalid" ? undefined : () => setAttempt((value) => value + 1)}
       fitContainer={fitContainer}
-    >
-      {error.diagnostics.length ? <PreviewDiagnostics diagnostics={error.diagnostics} /> : null}
-    </PreviewPlaceholder>
+    />
   );
 }

@@ -22,14 +22,13 @@ export const preview = {
   hitVolume: "打击音",
   expand: "展开／还原",
   credits: "鸣谢与许可",
-  diagnostics: "预览诊断（{{count}}）",
-  line: "第 {{line}} 行",
+
   continueWithoutMusic: "无音乐继续播放",
   playError: "无法开始播放，请再次点击播放。",
   errors: {
     pending: "谱面文件仍在准备中，请稍后重试。",
     unavailable: "此谱面文件不可用。",
-    invalid: "无法预览此谱面，请查看下方诊断。",
+    invalid: "此谱面暂不支持网页预览。",
     revision: "曲包已更新，请重新打开谱面。",
     network: "无法加载谱面，请检查网络后重试。",
     timeout: "谱面预览加载超时，请重试。",
