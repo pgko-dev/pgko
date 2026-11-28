@@ -8,8 +8,10 @@ Complete the [workspace setup](../../README.md#prerequisites), then run from the
 
 ```sh
 cp apps/worker/.dev.vars.example apps/worker/.dev.vars
-bun run dev:worker
+bun run dev:pkgs
 ```
+
+Once the shared packages are ready, run `bun run dev:worker` in another terminal.
 
 Set `API_ORIGIN` in `.dev.vars` to the API origin.
 
