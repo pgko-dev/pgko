@@ -1,6 +1,3 @@
-import { isAxiosError } from "axios";
-import * as v from "valibot";
-
 import {
   BundleUploadSessionResponseSchema,
   type BundleDetail,
@@ -8,6 +5,7 @@ import {
 } from "@pgko.dev/schema";
 
 import { apiClient } from "./api";
+import { ApiError, isTransientUploadError } from "./api-error";
 
 const INITIAL_POLL_INTERVAL_MS = 2000;
 const STEADY_POLL_INTERVAL_MS = 5000;
@@ -33,18 +31,11 @@ export function waitForUploadPoll(delayMs: number, signal?: AbortSignal): Promis
 }
 
 function retryDelay(error: unknown, failures: number, now: number): number | null {
-  if (!isAxiosError(error) || error.code === "ERR_CANCELED") {
-    return null;
-  }
-
-  const status = error.response?.status;
-  if (status !== undefined && status !== 408 && status !== 429 && status < 500) {
-    return null;
-  }
+  if (!isTransientUploadError(error)) return null;
 
   const backoff = Math.min(MAX_RETRY_DELAY_MS, INITIAL_POLL_INTERVAL_MS * 2 ** (failures - 1));
-  const retryAfter = error.response?.headers["retry-after"];
-  if (typeof retryAfter !== "string" && typeof retryAfter !== "number") {
+  const retryAfter = error instanceof ApiError ? error.headers.get("retry-after") : null;
+  if (retryAfter === null) {
     return backoff;
   }
 
@@ -61,11 +52,14 @@ interface PollDependencies {
 
 const pollingDependencies: PollDependencies = {
   async load(sessionId, signal) {
-    const response = await apiClient.get(`/api/bundles/upload-sessions/${sessionId}`, {
-      signal,
-      timeout: STATUS_REQUEST_TIMEOUT_MS,
-    });
-    return v.parse(BundleUploadSessionResponseSchema, response.data);
+    const timeout = AbortSignal.timeout(STATUS_REQUEST_TIMEOUT_MS);
+    return apiClient.get(
+      `/api/bundles/upload-sessions/${sessionId}`,
+      BundleUploadSessionResponseSchema,
+      {
+        signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+      },
+    );
   },
   wait: waitForUploadPoll,
   now: Date.now,

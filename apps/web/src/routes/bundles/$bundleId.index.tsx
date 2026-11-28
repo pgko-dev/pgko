@@ -1,11 +1,11 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import type { AxiosError } from "axios";
 import { useMemo } from "react";
 
 import { sortSongs } from "@pgko.dev/common";
 
 import { BundleDetailContent, BundleDetailSkeleton } from "@/components/bundle";
 import { bundlePublicQueryOptions, useBundlePublic } from "@/hooks/query/use-bundle-public";
+import { ApiError } from "@/lib/api-error";
 import { validateBundleBeatmapSearch } from "@/lib/bundle-beatmap-search";
 
 export const Route = createFileRoute("/bundles/$bundleId/")({
@@ -17,8 +17,7 @@ export const Route = createFileRoute("/bundles/$bundleId/")({
         staleTime: "static",
       });
     } catch (error) {
-      const axiosError = error as AxiosError;
-      if ([404, 410].includes(axiosError?.response?.status ?? 0)) {
+      if (error instanceof ApiError && (error.status === 404 || error.status === 410)) {
         throw notFound();
       }
       throw error;

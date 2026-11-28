@@ -47,7 +47,6 @@
     "@tanstack/react-store": "catalog:",
     "@tanstack/react-virtual": "catalog:",
     "@tanstack/router-plugin": "catalog:",
-    "axios": "catalog:",
     "class-variance-authority": "catalog:",
     "cnfast": "catalog:",
     "dayjs": "catalog:",

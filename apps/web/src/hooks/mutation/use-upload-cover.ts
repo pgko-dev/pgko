@@ -1,5 +1,4 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import * as v from "valibot";
 
 import { BundleGetResponseSchema } from "@pgko.dev/schema";
 
@@ -15,10 +14,9 @@ export function useUploadCover(bundleId: string) {
     mutationFn: async (file: File) => {
       const formData = new FormData();
       formData.append("cover", file);
-      const response = await apiClient.put(`/api/bundles/manage/${bundleId}/cover`, formData, {
-        headers: { "Content-Type": "multipart/form-data" },
+      return apiClient.put(`/api/bundles/manage/${bundleId}/cover`, BundleGetResponseSchema, {
+        body: formData,
       });
-      return v.parse(BundleGetResponseSchema, response.data);
     },
     onSuccess: (data) => {
       queryClient.setQueryData(QUERY_KEYS.bundlePrivate(bundleId), data);
@@ -32,10 +30,8 @@ export function useDeleteCover(bundleId: string) {
 
   return useMutation({
     mutationKey: [MUTATION_KEYS.deleteCover, bundleId],
-    mutationFn: async () => {
-      const response = await apiClient.delete(`/api/bundles/manage/${bundleId}/cover`);
-      return v.parse(BundleGetResponseSchema, response.data);
-    },
+    mutationFn: () =>
+      apiClient.delete(`/api/bundles/manage/${bundleId}/cover`, BundleGetResponseSchema),
     onSuccess: (data) => {
       queryClient.setQueryData(QUERY_KEYS.bundlePrivate(bundleId), data);
     },

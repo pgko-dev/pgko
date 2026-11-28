@@ -1,5 +1,4 @@
 import { useMutation } from "@tanstack/react-query";
-import * as v from "valibot";
 
 import { UserSlugAvailableResponseSchema } from "@pgko.dev/schema";
 
@@ -19,8 +18,10 @@ export function useSlugCheck(originalSlug: string) {
       if (slug === originalSlug) return "unchanged";
 
       try {
-        const response = await apiClient.get(`/api/user/${encodeURIComponent(slug)}/available`);
-        const data = v.parse(UserSlugAvailableResponseSchema, response.data);
+        const data = await apiClient.get(
+          `/api/user/${encodeURIComponent(slug)}/available`,
+          UserSlugAvailableResponseSchema,
+        );
         return data.available ? "available" : "taken";
       } catch (error) {
         console.error(error);

@@ -1,5 +1,4 @@
 import { useQuery } from "@tanstack/react-query";
-import * as v from "valibot";
 
 import { ConfigResponseSchema } from "@pgko.dev/schema";
 
@@ -10,9 +9,6 @@ export const useServerConfig = () => {
   return useQuery({
     queryKey: QUERY_KEYS.serverConfig,
     staleTime: 1000 * 60 * 60, // 1 hour
-    queryFn: async () => {
-      const response = await apiClient.get("/api/config");
-      return v.parse(ConfigResponseSchema, response.data);
-    },
+    queryFn: ({ signal }) => apiClient.get("/api/config", ConfigResponseSchema, { signal }),
   });
 };

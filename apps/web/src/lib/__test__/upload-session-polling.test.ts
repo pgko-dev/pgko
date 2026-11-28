@@ -1,23 +1,19 @@
 import { expect, test } from "bun:test";
 
-import { AxiosError, AxiosHeaders } from "axios";
-
 import type { BundleDetail, BundleUploadSessionResponse } from "@pgko.dev/schema";
 
+import { ApiError } from "../api-error";
 import { pollUploadSession, waitForUploadPoll } from "../upload-session-polling";
 
 const bundle = { id: "completed-bundle" } as BundleDetail;
 const processing = { status: "processing" } as BundleUploadSessionResponse;
 const completed = { status: "completed", bundle } as BundleUploadSessionResponse;
 
-function httpError(status: number, retryAfter?: string): AxiosError {
-  return new AxiosError("temporarily unavailable", undefined, undefined, undefined, {
-    status,
-    statusText: "error",
-    data: null,
-    config: { headers: new AxiosHeaders() },
-    headers: retryAfter ? { "retry-after": retryAfter } : {},
-  });
+function httpError(status: number, retryAfter?: string): ApiError {
+  return new ApiError(
+    new Response(null, { status, headers: retryAfter ? { "retry-after": retryAfter } : {} }),
+    null,
+  );
 }
 
 test("polling slows from two seconds to five seconds while processing continues", async () => {
@@ -78,7 +74,7 @@ test("permanent errors stop immediately and repeated transient errors have a fin
     },
   };
   await expect(pollUploadSession("session", undefined, dependencies)).rejects.toMatchObject({
-    response: { status: 404 },
+    status: 404,
   });
   expect(reads).toBe(1);
   expect(waits).toBe(0);
@@ -89,7 +85,7 @@ test("permanent errors stop immediately and repeated transient errors have a fin
     throw httpError(503);
   };
   await expect(pollUploadSession("session", undefined, dependencies)).rejects.toMatchObject({
-    response: { status: 503 },
+    status: 503,
   });
   expect(reads).toBe(6);
   expect(waits).toBe(5);

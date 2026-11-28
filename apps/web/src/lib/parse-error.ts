@@ -1,23 +1,15 @@
-import { AxiosError } from "axios";
 import i18n from "i18next";
 import { toast } from "sonner";
 import * as v from "valibot";
 
 import type { TranslationKey } from "@pgko.dev/i18n";
 
+import { ApiError } from "./api-error";
+
 interface ValidationError {
   value?: {
     errors?: Array<{ message?: unknown }>;
   };
-}
-
-interface AxiosLikeError {
-  response?: {
-    data?: unknown;
-  };
-  cause?: unknown;
-  error?: unknown;
-  isAxiosError?: boolean;
 }
 
 const TRANSLATION_PREFIX = "t:";
@@ -69,18 +61,6 @@ const addKeys = (keys: TranslationKey[], parsed: TranslationKey[] | null) => {
   }
 };
 
-const isAxiosLikeError = (error: unknown): error is AxiosError | AxiosLikeError => {
-  if (error instanceof AxiosError) {
-    return true;
-  }
-
-  if (!isRecord(error)) {
-    return false;
-  }
-
-  return error.isAxiosError === true || "response" in error;
-};
-
 const extractFromResponsePayload = (data: unknown): TranslationKey[] => {
   const keys: TranslationKey[] = [];
 
@@ -109,9 +89,6 @@ const extractFromResponsePayload = (data: unknown): TranslationKey[] => {
 
   return keys;
 };
-
-const extractFromAxiosError = (error: AxiosError | AxiosLikeError): TranslationKey[] =>
-  extractFromResponsePayload(error.response?.data);
 
 const extractFromValidationError = (error: ValidationError): TranslationKey[] => {
   const keys: TranslationKey[] = [];
@@ -170,8 +147,8 @@ const extractFromNestedError = (error: unknown, depth: number): TranslationKey[]
 const extractTranslationKeysInternal = (error: unknown, depth = 0): TranslationKey[] => {
   let keys: TranslationKey[] = [];
 
-  if (isAxiosLikeError(error)) {
-    keys = extractFromAxiosError(error);
+  if (error instanceof ApiError) {
+    keys = extractFromResponsePayload(error.body);
   } else if (isRecord(error) && "value" in error) {
     keys = extractFromValidationError(error as ValidationError);
   }
