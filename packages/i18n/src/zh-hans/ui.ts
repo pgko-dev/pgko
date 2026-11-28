@@ -254,7 +254,6 @@ export const ui = {
   profilePage: {
     bundlesUploaded_one: "{{count}} 个曲包",
     bundlesUploaded_other: "{{count}} 个曲包",
-    descriptionSettings: "管理你的账户设置",
     notFound: "用户不存在",
     notFoundDescription: "该用户不存在，或可能已被删除",
     memberShort: "{{date}} 加入",
@@ -276,7 +275,6 @@ export const ui = {
   },
   collaborations: {
     title: "合作",
-    description: "管理你参与合作的曲包",
     accept: "接受",
     decline: "拒绝",
     acceptSuccess: "你已成为合作成员",
@@ -321,7 +319,6 @@ export const ui = {
   },
   usersPage: {
     title: "谱师",
-    description: "探索谱面创作者",
     searchPlaceholder: "搜索…",
     sortActivity: "最近活跃",
     sortBundles: "曲包数",
