@@ -2,7 +2,6 @@ import { ArrowDownWideNarrow, ArrowUpWideNarrow, Search, X } from "lucide-react"
 import { type ReactNode, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 
-import { AsyncRefreshIndicator } from "@/components/async-refresh-indicator";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -33,7 +32,6 @@ interface BundleListFiltersProps {
   searchPlaceholder?: string;
   extraFilters?: ReactNode;
   draftsOnly?: boolean;
-  isRefreshing?: boolean;
 }
 
 export function BundleListFilters({
@@ -47,7 +45,6 @@ export function BundleListFilters({
   searchPlaceholder,
   extraFilters,
   draftsOnly,
-  isRefreshing = false,
 }: Readonly<BundleListFiltersProps>) {
   const { t } = useTranslation();
   const placeholder = searchPlaceholder ?? t("ui.bundleList.searchPlaceholder");
@@ -70,12 +67,7 @@ export function BundleListFilters({
           onChange={(e) => onSearchChange(e.target.value)}
           placeholder={placeholder}
           aria-label={placeholder}
-          className="pr-16 pl-8"
-        />
-        <AsyncRefreshIndicator
-          pending={isRefreshing}
-          label={t("ui.loading")}
-          className="absolute top-1/2 right-8 -translate-y-1/2"
+          className="pr-8 pl-8"
         />
         {search && (
           <Button

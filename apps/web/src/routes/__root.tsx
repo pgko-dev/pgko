@@ -41,11 +41,12 @@ function RouteComponent() {
     <>
       <Site>
         <Navbar />
-        <PageTransitionProgress />
-        <EnvironmentWatermark />
-        <Site.Main ref={mainRef}>
-          <Outlet />
-        </Site.Main>
+        <PageTransitionProgress>
+          <EnvironmentWatermark />
+          <Site.Main ref={mainRef}>
+            <Outlet />
+          </Site.Main>
+        </PageTransitionProgress>
       </Site>
       <Devtools />
     </>

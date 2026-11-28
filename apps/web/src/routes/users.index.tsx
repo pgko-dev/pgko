@@ -1,4 +1,3 @@
-import { useDebouncedValue } from "@mantine/hooks";
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowDownWideNarrow, ArrowUpWideNarrow, Search, X } from "lucide-react";
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -6,7 +5,6 @@ import { useTranslation } from "react-i18next";
 
 import type { UserListSort } from "@pgko.dev/schema";
 
-import { AsyncRefreshIndicator } from "@/components/async-refresh-indicator";
 import { Site } from "@/components/site";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -22,12 +20,13 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { CreatorCard, CreatorCardSkeleton } from "@/components/users/creator-card";
 import { useUserList } from "@/hooks/query/use-user-list";
+import { useDebouncedSearch } from "@/hooks/use-debounced-search";
+import { usePageProgress } from "@/hooks/use-page-progress";
 
 export const Route = createFileRoute("/users/")({
   component: RouteComponent,
 });
 
-const DEBOUNCE_MS = 350;
 const MIN_SEARCH_LENGTH = 2;
 const SORT_OPTIONS: UserListSort[] = ["activity", "bundles", "name"];
 const SORT_LABEL_KEY = {
@@ -43,7 +42,7 @@ function RouteComponent() {
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<UserListSort>("activity");
   const [order, setOrder] = useState<SortOrder>("desc");
-  const [debouncedSearch] = useDebouncedValue(search, DEBOUNCE_MS);
+  const debouncedSearch = useDebouncedSearch(search);
 
   const trimmedSearch = debouncedSearch.trim();
   const isSearching = trimmedSearch.length >= MIN_SEARCH_LENGTH;
@@ -53,8 +52,18 @@ function RouteComponent() {
     [isSearching, trimmedSearch, sort, order],
   );
 
-  const { data, isLoading, isError, isFetching, hasNextPage, isFetchingNextPage, fetchNextPage } =
-    useUserList(filters);
+  const {
+    data,
+    isLoading,
+    isError,
+    isFetching,
+    isPlaceholderData,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+  } = useUserList(filters);
+
+  usePageProgress(isPlaceholderData && isFetching && !isFetchingNextPage);
 
   const items = useMemo(() => data?.pages.flatMap((page) => page.items) ?? [], [data]);
 
@@ -180,10 +189,6 @@ function RouteComponent() {
               </SelectGroup>
             </SelectContent>
           </Select>
-          <AsyncRefreshIndicator
-            pending={isFetching && !isLoading && !isFetchingNextPage}
-            label={t("ui.loading")}
-          />
         </div>
       </div>
 
