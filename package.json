@@ -8,6 +8,7 @@
   "type": "module",
   "scripts": {
     "dev": "bun scripts/dev.ts web",
+    "dev:pkgs": "bun scripts/dev-packages.ts",
     "dev:web": "bun scripts/dev.ts web",
     "dev:worker": "bun scripts/dev.ts worker",
     "dev:openapi": "bun run build:packages && bun run --cwd apps/openapi build && bun run --cwd apps/openapi preview",

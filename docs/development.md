@@ -12,7 +12,7 @@ External dependency versions belong in the root `package.json` catalog. Workspac
 bun install --ignore-scripts
 ```
 
-Runtime package exports point at `dist/`. The root `dev` and `dev:worker` scripts build shared packages first, watch them, and start the selected application. When running an application directly, build packages first:
+Runtime package exports point at `dist/`. Start `bun run dev:pkgs` and leave it running in its own terminal. Once it reports that the shared packages are ready, start `bun run dev:web` or `bun run dev:worker` in another terminal. For a one-off package build, run:
 
 ```sh
 bun run build:packages
