@@ -21,8 +21,10 @@ Run from this repository's root:
 git lfs pull
 bun ci --ignore-scripts
 cp apps/web/.env.development.example apps/web/.env.development.local
-bun run dev
+bun run dev:pkgs
 ```
+
+Keep the package watcher open. Once the shared packages are ready, run `bun run dev:web` in another terminal.
 
 Open [localhost:3001](http://localhost:3001). For local API access, start the API on port 3000.
 
@@ -30,8 +32,9 @@ Open [localhost:3001](http://localhost:3001). For local API access, start the AP
 
 | Command                  | Purpose                                                        |
 | ------------------------ | -------------------------------------------------------------- |
-| `bun run dev`            | Watch shared packages and start the frontend                   |
-| `bun run dev:worker`     | Watch shared packages and start the Worker                     |
+| `bun run dev:pkgs`       | Build and watch shared packages                                |
+| `bun run dev:web`        | Start the frontend once the package watcher is ready           |
+| `bun run dev:worker`     | Start the Worker once the package watcher is ready             |
 | `bun run dev:openapi`    | Build and preview the API reference                            |
 | `bun run build`          | Build all packages and applications                            |
 | `bun run check`          | Check dependencies, types, lint, formatting, tests, and builds |

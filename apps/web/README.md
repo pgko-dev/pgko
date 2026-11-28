@@ -8,8 +8,10 @@ Complete the [workspace setup](../../README.md#prerequisites), then run from the
 
 ```sh
 cp apps/web/.env.development.example apps/web/.env.development.local
-bun run dev:web
+bun run dev:pkgs
 ```
+
+Once the shared packages are ready, run `bun run dev:web` in another terminal.
 
 Open [localhost:3001](http://localhost:3001). Leave `PUBLIC_API_URL` empty to use the local API on port 3000, or set it to another API origin. All `PUBLIC_*` values are visible in the browser.
 

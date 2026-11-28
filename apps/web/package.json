@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "bunx vite build",
-    "dev": "bunx vite",
+    "dev": "bun ../../scripts/dev.ts web",
     "test": "bun test --parallel",
     "test:coverage": "bun test --parallel --coverage --coverage-reporter=lcov",
     "tsc": "tsc -b && tsc -p e2e/tsconfig.browser.json && tsc -p e2e/tsconfig.node.json && tsc -p bench/ugc-render/tsconfig.json",
