@@ -1,14 +1,13 @@
 import { expect, test } from "bun:test";
 
-import { AxiosError } from "axios";
-
+import { ApiNetworkError } from "../api-error";
 import { retryUploadRequest } from "../upload-request";
 
 test("upload control retries stop on abort, terminal errors and exhausted attempts", async () => {
   let attempts = 0;
   const networkFailure = () => {
     attempts++;
-    return Promise.reject(new AxiosError("network", "ERR_NETWORK"));
+    return Promise.reject(new ApiNetworkError("network"));
   };
   await expect(retryUploadRequest(networkFailure)).rejects.toThrow("network");
   expect(attempts).toBe(3);

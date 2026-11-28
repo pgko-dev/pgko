@@ -1,5 +1,3 @@
-import * as v from "valibot";
-
 import {
   BundleUploadSessionResponseSchema,
   CreateBundleUploadSessionResponseSchema,
@@ -205,22 +203,21 @@ export async function uploadMultipartBundle(
     onPhaseChange?.("uploading");
     onProgress?.(0);
     const idempotencyKey = crypto.randomUUID();
-    const createResponse = await retryUploadRequest(
+    const created = await retryUploadRequest(
       () =>
-        apiClient.post(
-          "/api/bundles/upload-sessions",
-          {
+        apiClient.post("/api/bundles/upload-sessions", CreateBundleUploadSessionResponseSchema, {
+          body: {
             kind,
             currentBundleId,
             fileName: file.name,
             contentType: file.type || "application/zip",
             fileBytes: file.size,
           },
-          { headers: { "Idempotency-Key": idempotencyKey }, signal },
-        ),
+          headers: { "Idempotency-Key": idempotencyKey },
+          signal,
+        }),
       signal,
     );
-    const created = v.parse(CreateBundleUploadSessionResponseSchema, createResponse.data);
     sessionId = created.sessionId;
     if (created.status !== "uploading") {
       processingStarted = true;
@@ -236,16 +233,15 @@ export async function uploadMultipartBundle(
       onProgress,
     );
     processingStarted = true;
-    const completeResponse = await retryUploadRequest(
+    const completed = await retryUploadRequest(
       () =>
         apiClient.post(
           `/api/bundles/upload-sessions/${sessionId}/complete`,
-          { parts: completedParts },
-          { signal },
+          BundleUploadSessionResponseSchema,
+          { body: { parts: completedParts }, signal },
         ),
       signal,
     );
-    const completed = v.parse(BundleUploadSessionResponseSchema, completeResponse.data);
     onProgress?.(100);
     onPhaseChange?.("processing");
     if (completed.status === "completed" && completed.bundle) return completed.bundle;

@@ -1,6 +1,5 @@
 import { useDebouncedValue } from "@mantine/hooks";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import * as v from "valibot";
 
 import { BundleTagSuggestionsResponseSchema } from "@pgko.dev/schema";
 
@@ -14,13 +13,11 @@ export function useBundleTagSuggestions(input: string) {
     queryKey: QUERY_KEYS.bundleTagSuggestions(query),
     initialPageParam: undefined as string | undefined,
     staleTime: 30_000,
-    queryFn: async ({ pageParam, signal }) => {
-      const response = await apiClient.get("/api/bundles/tag-suggestions", {
+    queryFn: ({ pageParam, signal }) =>
+      apiClient.get("/api/bundles/tag-suggestions", BundleTagSuggestionsResponseSchema, {
         params: { q: query, limit: 20, cursor: pageParam },
         signal,
-      });
-      return v.parse(BundleTagSuggestionsResponseSchema, response.data);
-    },
+      }),
     getNextPageParam: (page) => page.nextCursor ?? undefined,
   });
 

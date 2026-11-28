@@ -1,5 +1,3 @@
-import * as v from "valibot";
-
 import { BundleFilesResponseSchema, type BundleFilesResponse } from "@pgko.dev/schema";
 import type { ChartDiagnostic, ChartLayout, PreparedChart, UgcChart } from "@pgko.dev/ugc-render";
 
@@ -70,9 +68,12 @@ export class PreviewLoader {
       this.cached.clear();
       this.scope = scope;
     }
-    const response = await apiClient.get(`/api/bundles/${bundleId}/files`, { signal });
+    const manifest = await apiClient.get(
+      `/api/bundles/${bundleId}/files`,
+      BundleFilesResponseSchema,
+      { signal },
+    );
     signal.throwIfAborted();
-    const manifest = v.parse(BundleFilesResponseSchema, response.data);
     if (manifest.revision !== revision) {
       this.cached.clear();
       throw new PreviewLoadError("revision");

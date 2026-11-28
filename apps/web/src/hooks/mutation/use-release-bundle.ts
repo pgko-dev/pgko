@@ -2,7 +2,6 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import i18n from "i18next";
 import { useRef } from "react";
 import { toast } from "sonner";
-import * as v from "valibot";
 
 import { CommonSuccessSchema } from "@pgko.dev/schema";
 
@@ -16,10 +15,8 @@ export function useReleaseBundle(bundleId: string) {
 
   return useMutation({
     mutationKey: [MUTATION_KEYS.releaseBundle, bundleId],
-    mutationFn: async () => {
-      const response = await apiClient.put(`/api/bundles/manage/${bundleId}/release`, {});
-      return v.parse(CommonSuccessSchema, response.data);
-    },
+    mutationFn: () =>
+      apiClient.put(`/api/bundles/manage/${bundleId}/release`, CommonSuccessSchema, { body: {} }),
     onMutate: (_variables) => {
       toastIdRef.current = toast.info(i18n.t("ui.uploadDetail.status.releasing"), {
         duration: Infinity,

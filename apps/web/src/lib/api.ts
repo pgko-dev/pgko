@@ -1,18 +1,8 @@
-import axios from "axios";
-
 import { env } from "@/env.ts";
 
-import { installCsrfInterceptors } from "./api-csrf";
+import { createApiClient } from "./api-client";
 
-export const apiClient = axios.create({
-  baseURL: env.PUBLIC_API_URL,
-  withCredentials: true,
-  headers: {
-    "Content-Type": "application/json",
-  },
-});
-
-installCsrfInterceptors(apiClient);
+export const apiClient = createApiClient(env.PUBLIC_API_URL);
 
 function resolveApiOrigin(raw: string | undefined): string | undefined {
   const s = raw?.trim();

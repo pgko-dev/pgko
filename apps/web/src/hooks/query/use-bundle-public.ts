@@ -1,5 +1,4 @@
 import { queryOptions, useQuery } from "@tanstack/react-query";
-import * as v from "valibot";
 
 import { BundlePublicDetailSchema } from "@pgko.dev/schema";
 
@@ -10,10 +9,8 @@ export const bundlePublicQueryOptions = (bundleId?: string) =>
   queryOptions({
     queryKey: QUERY_KEYS.bundlePublic(bundleId),
     staleTime: 1000 * 60 * 5, // 5 minutes
-    queryFn: async () => {
-      const response = await apiClient.get(`/api/bundles/${bundleId}`);
-      return v.parse(BundlePublicDetailSchema, response.data);
-    },
+    queryFn: ({ signal }) =>
+      apiClient.get(`/api/bundles/${bundleId}`, BundlePublicDetailSchema, { signal }),
     enabled: !!bundleId,
   });
 

@@ -1,5 +1,4 @@
 import { useMutation } from "@tanstack/react-query";
-import * as v from "valibot";
 
 import { CommonSuccessSchema } from "@pgko.dev/schema";
 
@@ -20,12 +19,13 @@ export function useResetPassword() {
       otp: string;
       password: string;
     }) => {
-      const response = await apiClient.put("/api/auth/reset/password", {
-        email,
-        otp,
-        password,
+      return apiClient.put("/api/auth/reset/password", CommonSuccessSchema, {
+        body: {
+          email,
+          otp,
+          password,
+        },
       });
-      return v.parse(CommonSuccessSchema, response.data);
     },
     onError: handleApiError,
   });

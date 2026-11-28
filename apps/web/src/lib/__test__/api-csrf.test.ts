@@ -2,30 +2,18 @@
 
 import { describe, expect, it } from "bun:test";
 
-import axios, {
-  AxiosError,
-  AxiosHeaders,
-  type AxiosResponse,
-  type InternalAxiosRequestConfig,
-} from "axios";
-
 import { Common } from "@pgko.dev/config";
 
-import { installCsrfInterceptors } from "../api-csrf";
+import { createApiClient } from "../api-client";
 
-function response(
-  config: InternalAxiosRequestConfig,
-  token?: string,
-  status = 200,
-  message?: string,
-): AxiosResponse {
-  return {
-    config,
-    status,
-    statusText: String(status),
-    headers: new AxiosHeaders(token ? { [Common.CsrfToken]: token } : {}),
-    data: { message },
-  };
+function response(token?: string, status = 200, message?: string): Response {
+  return Response.json(
+    { message },
+    {
+      status,
+      headers: token ? { [Common.CsrfToken]: token } : {},
+    },
+  );
 }
 
 describe("API CSRF recovery", () => {
@@ -34,41 +22,27 @@ describe("API CSRF recovery", () => {
     let browserCookie = "initial-token";
     const tokens: unknown[] = [];
     let writes = 0;
-    const client = axios.create({
-      adapter: async (config) => {
-        if (config.method === "get") {
-          reads++;
-          return response(config, browserCookie);
-        }
-        tokens.push(config.headers[Common.CsrfToken]);
-        if (tokens.length === 1) {
-          // The rejection describes an earlier cookie. Another in-flight response
-          // reaches the browser and stores a new cookie before Axios sees the 403.
-          browserCookie = "latest-browser-cookie";
-          throw new AxiosError(
-            "Forbidden",
-            "ERR_BAD_REQUEST",
-            config,
-            undefined,
-            response(config, "superseded-replacement", 403, "api.error.auth.csrfInvalid"),
-          );
-        }
-        if (config.headers[Common.CsrfToken] !== browserCookie) {
-          throw new AxiosError(
-            "Forbidden",
-            "ERR_BAD_REQUEST",
-            config,
-            undefined,
-            response(config, browserCookie, 403, "api.error.auth.csrfInvalid"),
-          );
-        }
-        writes++;
-        return response(config, browserCookie);
-      },
+    const client = createApiClient("https://api.example.test", async (url, init) => {
+      const request = new Request(url, init);
+      if (request.method === "GET") {
+        reads++;
+        return response(browserCookie);
+      }
+      tokens.push(request.headers.get(Common.CsrfToken));
+      if (tokens.length === 1) {
+        // The rejection describes an earlier cookie. Another in-flight response
+        // reaches the browser and stores a new cookie before the client handles the 403.
+        browserCookie = "latest-browser-cookie";
+        return response("superseded-replacement", 403, "api.error.auth.csrfInvalid");
+      }
+      if (request.headers.get(Common.CsrfToken) !== browserCookie) {
+        return response(browserCookie, 403, "api.error.auth.csrfInvalid");
+      }
+      writes++;
+      return response(browserCookie);
     });
-    installCsrfInterceptors(client);
 
-    await client.post("/api/example", { value: 42 });
+    await client.post("/api/example", undefined, { body: { value: 42 } });
 
     expect(tokens).toEqual(["initial-token", "latest-browser-cookie"]);
     expect(reads).toBe(2);
@@ -78,28 +52,20 @@ describe("API CSRF recovery", () => {
   it("replays a rejected mutation with the replacement token and preserves its body", async () => {
     const tokens: unknown[] = [];
     const bodies: unknown[] = [];
-    const client = axios.create({
-      adapter: async (config) => {
-        if (config.method === "get") {
-          return response(config, tokens.length ? "fresh-token" : "stale-token");
-        }
-        tokens.push(config.headers[Common.CsrfToken]);
-        bodies.push(config.data);
-        if (tokens.length === 1) {
-          throw new AxiosError(
-            "Forbidden",
-            "ERR_BAD_REQUEST",
-            config,
-            undefined,
-            response(config, "fresh-token", 403, "api.error.auth.csrfInvalid"),
-          );
-        }
-        return response(config, "fresh-token");
-      },
+    const client = createApiClient("https://api.example.test", async (url, init) => {
+      const request = new Request(url, init);
+      if (request.method === "GET") {
+        return response(tokens.length ? "fresh-token" : "stale-token");
+      }
+      tokens.push(request.headers.get(Common.CsrfToken));
+      bodies.push(await request.text());
+      if (tokens.length === 1) {
+        return response("fresh-token", 403, "api.error.auth.csrfInvalid");
+      }
+      return response("fresh-token");
     });
-    installCsrfInterceptors(client);
 
-    await client.post("/api/example", { value: 42 });
+    await client.post("/api/example", undefined, { body: { value: 42 } });
 
     expect(tokens).toEqual(["stale-token", "fresh-token"]);
     expect(bodies).toEqual(['{"value":42}', '{"value":42}']);
@@ -107,22 +73,14 @@ describe("API CSRF recovery", () => {
 
   it("stops after one retry when the cookie remains unavailable", async () => {
     let mutations = 0;
-    const client = axios.create({
-      adapter: async (config) => {
-        if (config.method === "get") return response(config, "initial-token");
-        mutations++;
-        throw new AxiosError(
-          "Forbidden",
-          "ERR_BAD_REQUEST",
-          config,
-          undefined,
-          response(config, `token-${mutations}`, 403, "api.error.auth.csrfInvalid"),
-        );
-      },
+    const client = createApiClient("https://api.example.test", async (url, init) => {
+      const request = new Request(url, init);
+      if (request.method === "GET") return response("initial-token");
+      mutations++;
+      return response(`token-${mutations}`, 403, "api.error.auth.csrfInvalid");
     });
-    installCsrfInterceptors(client);
 
-    await expect(client.post("/api/example")).rejects.toThrow("Forbidden");
+    await expect(client.post("/api/example")).rejects.toThrow("HTTP 403");
     expect(mutations).toBe(2);
   });
 
@@ -133,22 +91,14 @@ describe("API CSRF recovery", () => {
   ] as const) {
     it(`does not replay status ${status}, message ${message}, token ${token}`, async () => {
       let mutations = 0;
-      const client = axios.create({
-        adapter: async (config) => {
-          if (config.method === "get") return response(config, "initial-token");
-          mutations++;
-          throw new AxiosError(
-            "Rejected",
-            "ERR_BAD_REQUEST",
-            config,
-            undefined,
-            response(config, token, status, message),
-          );
-        },
+      const client = createApiClient("https://api.example.test", async (url, init) => {
+        const request = new Request(url, init);
+        if (request.method === "GET") return response("initial-token");
+        mutations++;
+        return response(token, status, message);
       });
-      installCsrfInterceptors(client);
 
-      await expect(client.post("/api/example")).rejects.toThrow("Rejected");
+      await expect(client.post("/api/example")).rejects.toThrow(`HTTP ${status}`);
       expect(mutations).toBe(1);
     });
   }
@@ -156,17 +106,15 @@ describe("API CSRF recovery", () => {
   it("shares initialization across concurrent mutations", async () => {
     let reads = 0;
     const tokens: unknown[] = [];
-    const client = axios.create({
-      adapter: async (config) => {
-        if (config.method === "get") {
-          reads++;
-          return response(config, "shared-token");
-        }
-        tokens.push(config.headers[Common.CsrfToken]);
-        return response(config, "shared-token");
-      },
+    const client = createApiClient("https://api.example.test", async (url, init) => {
+      const request = new Request(url, init);
+      if (request.method === "GET") {
+        reads++;
+        return response("shared-token");
+      }
+      tokens.push(request.headers.get(Common.CsrfToken));
+      return response("shared-token");
     });
-    installCsrfInterceptors(client);
 
     await Promise.all([client.post("/api/first"), client.post("/api/second")]);
     expect(reads).toBe(1);
@@ -178,30 +126,22 @@ describe("API CSRF recovery", () => {
     let writes = 0;
     const refreshing = Promise.withResolvers<void>();
     const release = Promise.withResolvers<void>();
-    const client = axios.create({
-      adapter: async (config) => {
-        if (config.method === "get") {
-          reads++;
-          if (reads === 1) return response(config, "initial-token");
-          expect(config.headers["Cache-Control"]).toBe("no-cache, no-store");
-          refreshing.resolve();
-          await release.promise;
-          return response(config, "current-cookie");
-        }
-        if (config.headers[Common.CsrfToken] !== "current-cookie") {
-          throw new AxiosError(
-            "Forbidden",
-            "ERR_BAD_REQUEST",
-            config,
-            undefined,
-            response(config, "old-replacement", 403, "api.error.auth.csrfInvalid"),
-          );
-        }
-        writes++;
-        return response(config, "current-cookie");
-      },
+    const client = createApiClient("https://api.example.test", async (url, init) => {
+      const request = new Request(url, init);
+      if (request.method === "GET") {
+        reads++;
+        if (reads === 1) return response("initial-token");
+        expect(request.headers.get("Cache-Control")).toBe("no-cache, no-store");
+        refreshing.resolve();
+        await release.promise;
+        return response("current-cookie");
+      }
+      if (request.headers.get(Common.CsrfToken) !== "current-cookie") {
+        return response("old-replacement", 403, "api.error.auth.csrfInvalid");
+      }
+      writes++;
+      return response("current-cookie");
     });
-    installCsrfInterceptors(client);
 
     const requests = Promise.all([client.post("/api/first"), client.post("/api/second")]);
     await refreshing.promise;
@@ -216,26 +156,18 @@ describe("API CSRF recovery", () => {
     it(`does not retry if the refresh ${refreshFails ? "fails" : "omits the token"}`, async () => {
       let reads = 0;
       let mutations = 0;
-      const client = axios.create({
-        adapter: async (config) => {
-          if (config.method === "get") {
-            if (++reads === 1) return response(config, "initial-token");
-            if (refreshFails) throw new Error("Refresh unavailable");
-            return response(config);
-          }
-          mutations++;
-          throw new AxiosError(
-            "Original CSRF rejection",
-            "ERR_BAD_REQUEST",
-            config,
-            undefined,
-            response(config, "old-replacement", 403, "api.error.auth.csrfInvalid"),
-          );
-        },
+      const client = createApiClient("https://api.example.test", async (url, init) => {
+        const request = new Request(url, init);
+        if (request.method === "GET") {
+          if (++reads === 1) return response("initial-token");
+          if (refreshFails) throw new Error("Refresh unavailable");
+          return response();
+        }
+        mutations++;
+        return response("old-replacement", 403, "api.error.auth.csrfInvalid");
       });
-      installCsrfInterceptors(client);
 
-      await expect(client.post("/api/example")).rejects.toThrow("Original CSRF rejection");
+      await expect(client.post("/api/example")).rejects.toThrow("HTTP 403");
       expect(reads).toBe(2);
       expect(mutations).toBe(1);
     });

@@ -1,15 +1,10 @@
-import axios from "axios";
-
+import { ApiError, isTransientUploadError } from "./api-error";
 import { waitForUploadPoll } from "./upload-session-polling";
 
 function retryDelay(error: unknown, attempt: number): number {
-  if (!axios.isAxiosError(error)) throw error;
+  if (!isTransientUploadError(error) || attempt >= 2) throw error;
 
-  const status = error.response?.status;
-  const retryable = status === undefined || status === 408 || status === 429 || status >= 500;
-  if (!retryable || attempt >= 2) throw error;
-
-  const retryAfter = Number(error.response?.headers["retry-after"]);
+  const retryAfter = error instanceof ApiError ? Number(error.headers.get("retry-after")) : 0;
   const delay =
     Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : 250 * 2 ** attempt;
   return Math.min(delay, 30_000);
