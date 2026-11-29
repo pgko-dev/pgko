@@ -6,6 +6,8 @@ Application workflows deploy from `main`: pushes that pass [`check.yml`](../.git
 
 [`deploy-web.yml`](../.github/workflows/deploy-web.yml) deploys `apps/web/dist` to Cloudflare Pages. Run **Deploy web** manually from `main`.
 
+To check the deployed build times, read the `version` field from `GET /version.json` on the web origin and `GET /api/config` on the API origin.
+
 Configure the `production` environment:
 
 | Setting                                                 | Purpose                                   |

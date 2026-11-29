@@ -12,7 +12,6 @@ function parseSampleRate(value: unknown): number | undefined {
 }
 
 const clientEnvironment: ClientEnvironment = {
-  PUBLIC_BUILD_TIME: import.meta.env.PUBLIC_BUILD_TIME,
   PUBLIC_API_URL: import.meta.env.PUBLIC_API_URL,
 
   PUBLIC_COOKIE_DOMAIN: import.meta.env.PUBLIC_COOKIE_DOMAIN,
