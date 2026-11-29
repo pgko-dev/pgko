@@ -16,9 +16,6 @@ export const ui = {
     changelogHeading: "更新履歴",
     todoHeading: "今後の予定",
     designCreditPrefix: "デザイン参考：",
-    versionHeading: "バージョン",
-    buildWebLabel: "WEB",
-    buildApiLabel: "API",
   },
   confirmDialog: {
     warningTitle: "警告",

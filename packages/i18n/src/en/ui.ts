@@ -16,9 +16,6 @@ export const ui = {
     changelogHeading: "Changelog",
     todoHeading: "TODO",
     designCreditPrefix: "Design inspired by ",
-    versionHeading: "Version",
-    buildWebLabel: "WEB",
-    buildApiLabel: "API",
   },
   confirmDialog: {
     warningTitle: "Warning",
