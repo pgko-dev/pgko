@@ -14,10 +14,10 @@ import {
 import { languageResources } from "@pgko.dev/i18n/all";
 
 const localizedFontStyles = new Map<string, () => Promise<unknown>>([
-  ["zh-Hans", () => import("@fontsource-variable/noto-sans-sc/index.css")],
-  ["zh-Hant", () => import("@fontsource-variable/noto-sans-tc/index.css")],
-  ["ja", () => import("@fontsource-variable/noto-sans-jp/index.css")],
-  ["ko", () => import("@fontsource-variable/noto-sans-kr/index.css")],
+  ["zh-Hans", () => import("../fonts/zh-Hans.css")],
+  ["zh-Hant", () => import("../fonts/zh-Hant.css")],
+  ["ja", () => import("../fonts/ja.css")],
+  ["ko", () => import("../fonts/ko.css")],
 ]);
 
 function detectBrowserLanguage(): SupportedLanguage | undefined {

@@ -31,11 +31,12 @@
       "version": "1.0.0",
       "dependencies": {
         "@base-ui/react": "catalog:",
-        "@fontsource-variable/noto-sans": "catalog:",
-        "@fontsource-variable/noto-sans-jp": "catalog:",
-        "@fontsource-variable/noto-sans-kr": "catalog:",
-        "@fontsource-variable/noto-sans-sc": "catalog:",
-        "@fontsource-variable/noto-sans-tc": "catalog:",
+        "@fontsource-variable/ibm-plex-sans": "catalog:",
+        "@ibm/plex-mono-variable": "catalog:",
+        "@ibm/plex-sans-jp": "catalog:",
+        "@ibm/plex-sans-kr": "catalog:",
+        "@ibm/plex-sans-sc": "catalog:",
+        "@ibm/plex-sans-tc": "catalog:",
         "@mantine/hooks": "catalog:",
         "@pgko.dev/common": "workspace:*",
         "@pgko.dev/config": "workspace:*",
@@ -205,11 +206,12 @@
   "catalog": {
     "@apidevtools/swagger-parser": "13.1.0",
     "@base-ui/react": "^1.9.0",
-    "@fontsource-variable/noto-sans": "^5.3.0",
-    "@fontsource-variable/noto-sans-jp": "^5.3.1",
-    "@fontsource-variable/noto-sans-kr": "^5.3.1",
-    "@fontsource-variable/noto-sans-sc": "^5.3.1",
-    "@fontsource-variable/noto-sans-tc": "^5.3.1",
+    "@fontsource-variable/ibm-plex-sans": "^5.3.0",
+    "@ibm/plex-mono-variable": "^1.0.0",
+    "@ibm/plex-sans-jp": "^3.0.0",
+    "@ibm/plex-sans-kr": "^1.1.0",
+    "@ibm/plex-sans-sc": "^1.1.0",
+    "@ibm/plex-sans-tc": "^1.1.1",
     "@mantine/hooks": "^9.8.3",
     "@mdx-js/rollup": "^3.1.1",
     "@playwright/test": "1.65.1",
@@ -480,15 +482,7 @@
 
     "@floating-ui/vue": ["@floating-ui/vue@2.0.1", "", { "dependencies": { "@floating-ui/dom": "^1.8.0", "@floating-ui/utils": "^0.2.12" }, "peerDependencies": { "vue": ">=3.3.0" } }, "sha512-043dyEKD9TDSfz080YH2vobubgg+NIo/9Fw4RAl7sEMpD8Am1DNrrSTl/GpMBjyGHoD/FbJY2QLawY+HSQsEIA=="],
 
-    "@fontsource-variable/noto-sans": ["@fontsource-variable/noto-sans@5.3.0", "", {}, "sha512-e3ZuxzY9AL2psXPZlhwhnYrHUHv6PMoyK9MQ7croF0CUgURLqu9EMjW7q2FgVLwij1tjLsIHQrnwQ8aUcg4BiA=="],
-
-    "@fontsource-variable/noto-sans-jp": ["@fontsource-variable/noto-sans-jp@5.3.1", "", {}, "sha512-/anGvJFc5y36f8DJ+3TSh2+KAvaRLA9PaLUMvneeY5s4j8m+8X4F3lE/sjTuG9YI5BX4sykvCk4TuJMG7ecMRQ=="],
-
-    "@fontsource-variable/noto-sans-kr": ["@fontsource-variable/noto-sans-kr@5.3.1", "", {}, "sha512-f5aty6Qgk2LVU5TjCtXHxiYHqUWYW8f75ll0Chn8ucCqoOlIomcACUwf1V47yUt6wTdWZiGr3dcbQk+zlOspMA=="],
-
-    "@fontsource-variable/noto-sans-sc": ["@fontsource-variable/noto-sans-sc@5.3.1", "", {}, "sha512-UB96JJ17HyD5ehEU7Em0hDdh7fvTMB4B4Hzmq5c4QaNwwSLqTrdM2S+coySeBqCkXwh0DxqXT0b0wMrmzorFpQ=="],
-
-    "@fontsource-variable/noto-sans-tc": ["@fontsource-variable/noto-sans-tc@5.3.1", "", {}, "sha512-gueh+AySNkihE+HvizXLHltxt5/xVFSvw6ISnKTlpb/lG5QQm6u/KwuempTJ/jDYMST3xwiERYTTyseoJ/Kxew=="],
+    "@fontsource-variable/ibm-plex-sans": ["@fontsource-variable/ibm-plex-sans@5.3.0", "", {}, "sha512-agG8tXFEo0hD9+J7npa4vbbWult52eMLVaQ6WQRlhs/iCAojrMAoejru85W9HTVXHfyUj96KM7gp/KGAS87XaQ=="],
 
     "@headlessui/tailwindcss": ["@headlessui/tailwindcss@0.2.2", "", { "peerDependencies": { "tailwindcss": "^3.0 || ^4.0" } }, "sha512-xNe42KjdyA4kfUKLLPGzME9zkH7Q3rOZ5huFihWNWOQFxnItxPB3/67yBI8/qBfY8nwBRx5GHn4VprsoluVMGw=="],
 
@@ -503,6 +497,18 @@
     "@humanwhocodes/module-importer": ["@humanwhocodes/module-importer@1.0.1", "", {}, "sha512-bxveV4V8v5Yb4ncFTT3rPSgZBOpCkjfK0y4oVVVJwIuDVBRMDXrPyXRL988i5ap9m9bnyEEjWfm5WkBmtffLfA=="],
 
     "@humanwhocodes/retry": ["@humanwhocodes/retry@0.4.3", "", {}, "sha512-bV0Tgo9K4hfPCek+aMAn81RppFKv2ySDQeMoSZuvTASywNTnVJCArCZE2FWqpvIatKu7VMRLWlR1EazvVhDyhQ=="],
+
+    "@ibm/plex-mono-variable": ["@ibm/plex-mono-variable@1.0.0", "", { "dependencies": { "@ibm/telemetry-js": "^1.6.1" }, "hasInstallScript": true }, "sha512-p8Sar7McgXp7wN6YJ7Qx+bIuY4Ce7QHXMUMvZf+6l4Ukma9l7cb7fFeaG0tf7OqGpzTFnVB3AmPuSsx7ayYHSw=="],
+
+    "@ibm/plex-sans-jp": ["@ibm/plex-sans-jp@3.0.0", "", { "dependencies": { "@ibm/telemetry-js": "^1.6.1" }, "hasInstallScript": true }, "sha512-/v46f2qWBwOg0U/At3R9yVIWrHZKYHM0ByCz2lnNk60VqTHATcCHUT9djTmYBlRwaepybLzDsvx2DtxpHpIPvA=="],
+
+    "@ibm/plex-sans-kr": ["@ibm/plex-sans-kr@1.1.0", "", { "dependencies": { "@ibm/telemetry-js": "^1.6.1" }, "hasInstallScript": true }, "sha512-oGwlBC7BYvcvOvs7d8SoumXJwNO3rjbplteyeYI7zgQmEWI+4qLdRhI/zBUO4Ioo55YymSMiMtRPqAAPZBrJqA=="],
+
+    "@ibm/plex-sans-sc": ["@ibm/plex-sans-sc@1.1.0", "", { "dependencies": { "@ibm/telemetry-js": "^1.8.0" }, "hasInstallScript": true }, "sha512-IkhORwgw/CrsUss7uW9Rj6KKSsGQoIyIaNWjjju/7sV7SYS3yk0c/DgZN/leIG3Co5lN/X4Or/sQaL+SdvmSIg=="],
+
+    "@ibm/plex-sans-tc": ["@ibm/plex-sans-tc@1.1.1", "", { "dependencies": { "@ibm/telemetry-js": "^1.6.1" }, "hasInstallScript": true }, "sha512-pM4DfRkKL4Vqrew/GDrqfXe1sqAcLuYR49Xks0yCAVQHhoMna0yJ5sV3KfC542h455oAK3XrH9CtSd0sfq+u9Q=="],
+
+    "@ibm/telemetry-js": ["@ibm/telemetry-js@1.12.0", "", { "bin": { "ibmtelemetry": "dist/collect.js" } }, "sha512-tNgmk2k8loNDTnPInlu7yMP9YOCr9UMwSnXN7SCEsGIV8xHfTawhXlDnp1PV0Lbv+2GoLQKSgkShlJeGPi4jTg=="],
 
     "@img/colour": ["@img/colour@1.1.0", "", {}, "sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ=="],
 

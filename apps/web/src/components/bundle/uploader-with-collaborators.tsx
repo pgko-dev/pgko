@@ -1,5 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { User } from "lucide-react";
+import { useTranslation } from "react-i18next";
+
+import { Button } from "@/components/ui/button";
+import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
+import { cn } from "@/lib/utils";
 
 export type UploaderParty = {
   id: string;
@@ -22,21 +27,21 @@ function UploaderWithCollaboratorsCard({
   collaborators = [],
   noLinkUserId,
 }: RowBodyProps) {
-  const isNoLink = (party: UploaderParty) => noLinkUserId != null && party.id === noLinkUserId;
+  const { t } = useTranslation();
+  const collaboratorsLabel = t("ui.manage.collaborators.title");
+  const collaboratorCount = `+${collaborators.length}`;
 
-  const nameLink = (party: UploaderParty) => {
-    const id = jointId(party);
-    if (isNoLink(party)) {
-      return <span>{party.name}</span>;
+  const nameLink = (party: UploaderParty, className?: string) => {
+    if (party.id === noLinkUserId) {
+      return <span className={className}>{party.name}</span>;
     }
+
     return (
       <Link
         to="/users/$jointId"
-        params={{ jointId: id }}
-        className="pointer-events-auto relative z-20 text-primary hover:underline"
-        onClick={(e) => {
-          e.stopPropagation();
-        }}
+        params={{ jointId: jointId(party) }}
+        className={cn("pointer-events-auto text-primary hover:underline", className)}
+        onClick={(event) => event.stopPropagation()}
       >
         {party.name}
       </Link>
@@ -44,22 +49,32 @@ function UploaderWithCollaboratorsCard({
   };
 
   return (
-    <div className="flex min-w-0 items-center gap-1.5 text-[13px] text-muted-foreground">
-      <User className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
-      <span className="min-w-0 flex-1 wrap-anywhere">
-        {nameLink(uploadedBy)}
-        {collaborators.length > 0 ? (
-          <>
-            {" & "}
-            {collaborators.map((c, index) => (
-              <span key={c.id}>
-                {nameLink(c)}
-                {index < collaborators.length - 1 ? ", " : null}
-              </span>
-            ))}
-          </>
-        ) : null}
-      </span>
+    <div className="flex min-w-0 items-center gap-1.5 text-[13px] text-muted-foreground md:mr-12">
+      <User className="size-3.5 shrink-0" aria-hidden />
+      {nameLink(uploadedBy, "min-w-0 truncate")}
+      {collaborators.length > 0 && (
+        <Popover>
+          <PopoverTrigger
+            render={<Button variant="secondary" size="xs" />}
+            className="pointer-events-auto min-w-6 tabular-nums"
+            aria-label={`${collaboratorCount} ${collaboratorsLabel}`}
+            onClick={(event) => event.stopPropagation()}
+          >
+            {collaboratorCount}
+          </PopoverTrigger>
+          <PopoverContent
+            align="start"
+            className="max-h-[min(16rem,var(--available-height))] w-56 max-w-(--available-width) overflow-y-auto"
+          >
+            <PopoverTitle>{collaboratorsLabel}</PopoverTitle>
+            <ul className="space-y-1 wrap-anywhere">
+              {collaborators.map((party) => (
+                <li key={party.id}>{nameLink(party)}</li>
+              ))}
+            </ul>
+          </PopoverContent>
+        </Popover>
+      )}
     </div>
   );
 }
