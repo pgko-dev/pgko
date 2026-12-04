@@ -177,6 +177,12 @@
   --typeset-flow: 1.25em;
 }
 
+@utility badge-label {
+  /* Center Plex's visible glyphs within small badges without shifting their icons. */
+  position: relative;
+  inset-block-start: 0.04em;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

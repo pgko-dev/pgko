@@ -168,7 +168,7 @@ function CollaborationRequestRow({
         <Link
           to="/users/$jointId"
           params={{ jointId: request.toUser.slug ?? request.toUser.id }}
-          className="text-primary hover:underline"
+          className="badge-label text-primary hover:underline"
         >
           <AutoScrollMarquee className="max-w-[250px] min-w-0">
             {request.toUser.name}
@@ -242,7 +242,7 @@ function CollaboratorsListSection({
         <span className="text-muted-foreground">{icon}</span>
         <p className="text-sm font-medium">{t(titleKey)}</p>
         <Badge variant={badgeVariant} className="h-4 min-w-4 px-1 text-[10px]">
-          {requests.length}
+          <span className="badge-label">{requests.length}</span>
         </Badge>
       </div>
       <ul className="flex flex-wrap gap-1.5 text-sm text-muted-foreground">

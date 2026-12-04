@@ -42,7 +42,7 @@ export function DifficultyBadge({
       style={{ ...getDifficultyBadgeStyle(difficulty, size), ...style }}
       {...props}
     >
-      {children}
+      <span className="badge-label max-w-full min-w-0 truncate">{children}</span>
     </span>
   );
 }

@@ -108,7 +108,9 @@ function BundleDetails({ data }: Readonly<{ data: BundlePublicDetail }>) {
               <time dateTime={reuploadedAt.toISOString()}>
                 {t("ui.bundlePage.reuploadedAt", { date: reuploadedAt.toLocaleDateString() })}
               </time>
-              <Badge variant="secondary">v{data.revision}</Badge>
+              <Badge variant="secondary">
+                <span className="badge-label">v{data.revision}</span>
+              </Badge>
             </div>
           ) : null}
           <div className="flex items-center gap-2 text-muted-foreground">
@@ -124,7 +126,7 @@ function BundleDetails({ data }: Readonly<{ data: BundlePublicDetail }>) {
             <div className="flex flex-wrap gap-2">
               {data.tags.map((tag) => (
                 <Badge key={tag} variant="secondary">
-                  {tag}
+                  <span className="badge-label">{tag}</span>
                 </Badge>
               ))}
             </div>

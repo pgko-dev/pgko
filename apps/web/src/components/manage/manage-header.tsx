@@ -89,12 +89,12 @@ export function ManageHeader() {
                   {data.status === "released" ? (
                     <>
                       <Globe className="size-3.5 shrink-0" aria-hidden />
-                      {t("ui.uploadDetail.badge.released")}
+                      <span className="badge-label">{t("ui.uploadDetail.badge.released")}</span>
                     </>
                   ) : (
                     <>
                       <FileEdit className="size-3.5 shrink-0" aria-hidden />
-                      {t("ui.uploadDetail.badge.draft")}
+                      <span className="badge-label">{t("ui.uploadDetail.badge.draft")}</span>
                     </>
                   )}
                 </Badge>
