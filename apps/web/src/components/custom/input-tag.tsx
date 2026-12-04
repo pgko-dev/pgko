@@ -68,7 +68,7 @@ function InputTags({
           key={t}
           className="inline-flex items-center gap-1 rounded-full border border-border/50 bg-foreground/[0.06] px-1.5 py-0.5 text-xs font-medium text-foreground transition-colors hover:bg-foreground/[0.1] dark:border-border/40 dark:bg-white/[0.08] dark:hover:bg-white/[0.12]"
         >
-          <span>{t}</span>
+          <span className="badge-label">{t}</span>
           <button
             type="button"
             className="inline-flex rounded-full text-muted-foreground transition-colors hover:text-destructive focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:outline-none"

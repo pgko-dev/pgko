@@ -198,7 +198,7 @@ function OwnerVisibilityBadge({
       className="h-auto w-fit shrink-0 gap-1 px-1.5 py-0.5 text-[10px] leading-tight font-semibold"
     >
       <Icon className="size-3 shrink-0" aria-hidden />
-      {label}
+      <span className="badge-label">{label}</span>
     </Badge>
   );
 }
@@ -283,14 +283,12 @@ const BundleCardMeta = memo(function BundleCardMeta({
                 <time dateTime={displayDate.toISOString()}>{displayDate.toLocaleDateString()}</time>
               </span>
               {showVersion && bundle.revision != null ? (
-                <span className="inline-flex shrink-0 -translate-y-px">
-                  <Badge
-                    variant="outline"
-                    className="h-auto px-1.5 py-0 text-[10px] leading-tight font-semibold"
-                  >
-                    v{bundle.revision}
-                  </Badge>
-                </span>
+                <Badge
+                  variant="outline"
+                  className="h-auto px-1.5 py-0 text-[10px] leading-tight font-semibold"
+                >
+                  <span className="badge-label">v{bundle.revision}</span>
+                </Badge>
               ) : null}
             </div>
           )}
