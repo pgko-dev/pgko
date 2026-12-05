@@ -8,6 +8,7 @@ import {
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
+import { formatDifficultyLevel } from "@pgko.dev/common";
 import type { SongSummary } from "@pgko.dev/schema";
 
 import { DifficultyBadge } from "@/components/difficulty-badge";
@@ -70,8 +71,8 @@ export function BundleBeatmapToolbar({
             <span className="min-w-0 truncate">{selected?.title ?? pickerLabel}</span>
             <span className="flex shrink-0 items-center gap-2">
               {selected ? (
-                <DifficultyBadge difficulty={selected.difficulty} size="chip">
-                  {selected.level}
+                <DifficultyBadge difficulty={selected.difficulty}>
+                  {formatDifficultyLevel(selected.difficulty, selected.level)}
                 </DifficultyBadge>
               ) : null}
               <ChevronsUpDown aria-hidden="true" />

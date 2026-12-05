@@ -4,6 +4,7 @@ import { type ReactNode, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import * as v from "valibot";
 
+import { getDifficultyAppearance } from "@pgko.dev/common";
 import { BundleRules } from "@pgko.dev/config";
 import { BundleFilterRules, tBundleTagsSchema, type BundleListQuery } from "@pgko.dev/schema";
 
@@ -11,7 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
-import { DIFFICULTY_COLORS } from "@/lib/difficulty";
+import { difficultyColorStyle } from "@/lib/difficulty";
 import { cn } from "@/lib/utils";
 
 import { TagSuggestionInput } from "./tag-suggestion-input";
@@ -20,18 +21,9 @@ export type BundleFilterValues = Pick<BundleListQuery, "diff" | "level" | "tag">
 type Level = NonNullable<BundleFilterValues["level"]>[number];
 
 const VISIBLE_LEVEL_CHIPS = 4;
-const WORLDS_END_LABEL = "WORLD’S END";
+const WORLDS_END_LABEL = getDifficultyAppearance(BundleFilterRules.worldsEndDifficulty).name;
 const CENTERED_LEVEL_TOGGLE =
   "relative justify-center [&>svg]:absolute [&>svg]:end-1 [&>svg]:top-0.5 [&>svg]:size-2.5!";
-
-const DIFFICULTY_NAMES: Record<number, string> = {
-  0: "BASIC",
-  1: "ADVANCED",
-  2: "EXPERT",
-  3: "MASTER",
-  5: "ULTIMA",
-  [BundleFilterRules.worldsEndDifficulty]: WORLDS_END_LABEL,
-};
 
 function FilterPopover({
   label,
@@ -180,36 +172,35 @@ export function BundleFilterOptions({
             icon={<Layers />}
           >
             <div className="grid grid-cols-2 gap-1.5">
-              {BundleFilterRules.difficulties.map((difficulty) => (
-                <FilterToggle
-                  key={difficulty}
-                  label={
-                    <span className="flex items-center gap-1.5">
-                      <span
-                        aria-hidden
-                        className={cn(
-                          "size-2 shrink-0 border border-current",
-                          difficulty === BundleFilterRules.worldsEndDifficulty
-                            ? "bg-white"
-                            : "bg-current",
-                        )}
-                        style={{ color: DIFFICULTY_COLORS[difficulty] }}
-                      />
-                      {DIFFICULTY_NAMES[difficulty]}
-                    </span>
-                  }
-                  className="px-2"
-                  selected={selectedDifficulties.has(difficulty)}
-                  onToggle={() =>
-                    onChange({
-                      ...value,
-                      diff: selectedDifficulties.has(difficulty)
-                        ? difficulties.filter((item) => item !== difficulty)
-                        : [...difficulties, difficulty],
-                    })
-                  }
-                />
-              ))}
+              {BundleFilterRules.difficulties.map((difficulty) => {
+                const appearance = getDifficultyAppearance(difficulty);
+
+                return (
+                  <FilterToggle
+                    key={difficulty}
+                    label={
+                      <span className="flex items-center gap-1.5">
+                        <span
+                          aria-hidden
+                          className="size-2 shrink-0 border border-current bg-current difficulty-color"
+                          style={difficultyColorStyle(appearance)}
+                        />
+                        {appearance.name}
+                      </span>
+                    }
+                    className="px-2"
+                    selected={selectedDifficulties.has(difficulty)}
+                    onToggle={() =>
+                      onChange({
+                        ...value,
+                        diff: selectedDifficulties.has(difficulty)
+                          ? difficulties.filter((item) => item !== difficulty)
+                          : [...difficulties, difficulty],
+                      })
+                    }
+                  />
+                );
+              })}
             </div>
           </FilterPopover>
           <FilterPopover
@@ -296,7 +287,7 @@ export function BundleFilterOptions({
           {difficulties.map((difficulty) => (
             <FilterChip
               key={`difficulty-${difficulty}`}
-              label={DIFFICULTY_NAMES[difficulty]!}
+              label={getDifficultyAppearance(difficulty).name}
               onRemove={() =>
                 onChange({ ...value, diff: difficulties.filter((item) => item !== difficulty) })
               }

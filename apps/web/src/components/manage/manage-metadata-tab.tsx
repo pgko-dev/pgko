@@ -43,7 +43,7 @@ import {
   AutocompleteList,
 } from "@/components/custom/autocomplete";
 import InputTags from "@/components/custom/input-tag";
-import { DifficultyLevelInline } from "@/components/difficulty-level-display";
+import { DifficultyLevelChip } from "@/components/difficulty-level-display";
 import { ImageCropper } from "@/components/img-crop";
 import { ProcessResultRow } from "@/components/manage/process-result-row";
 import { RemoteImage } from "@/components/remote-image";
@@ -98,16 +98,7 @@ function RepresentativeVideoOptionRow({
 }>) {
   return (
     <div className="flex min-w-0 items-center gap-1.5">
-      <div className="w-14 shrink-0">
-        <AutoScrollMarquee className="flex" align="center">
-          <DifficultyLevelInline
-            difficulty={song.difficulty}
-            level={song.level}
-            constant={song.constant}
-            weAttribute={song.weAttribute}
-          />
-        </AutoScrollMarquee>
-      </div>
+      <DifficultyLevelChip {...song} alignColumns />
       <AutoScrollMarquee className={labelClassName} align="start">
         {label}
       </AutoScrollMarquee>

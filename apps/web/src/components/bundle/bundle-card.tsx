@@ -18,12 +18,13 @@ import * as m from "motion/react-m";
 import { memo, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { isDraftLikeBundleStatus, sortSongs } from "@pgko.dev/common";
+import { formatDifficultyLevel, isDraftLikeBundleStatus, sortSongs } from "@pgko.dev/common";
 import type { BundleListItem, BundleListSong } from "@pgko.dev/schema";
 
 import { AutoScrollMarquee } from "@/components/auto-scroll-marquee";
 import { UploaderWithCollaboratorsRow } from "@/components/bundle/uploader-with-collaborators";
-import { DifficultyBadge, DIFFICULTY_LEVEL_PILL_WIDTH } from "@/components/difficulty-badge";
+import { DifficultyBadge } from "@/components/difficulty-badge";
+import { DifficultyLevelChip } from "@/components/difficulty-level-display";
 import { RemoteImage } from "@/components/remote-image";
 import { Badge } from "@/components/ui/badge";
 import { ScrollAreaRoot, ScrollAreaViewport, ScrollBar } from "@/components/ui/scroll-area";
@@ -41,7 +42,7 @@ const POPOVER_VISIBLE_ROWS = 5;
 const POPOVER_ANIMATION_DURATION = 0.15;
 
 const GLASS_BG = "var(--glass-bg)";
-const SONG_LIST_BG = "color-mix(in oklab, var(--glass-bg), var(--card) 65%)";
+const SONG_LIST_BG = "var(--card)";
 
 function formatTimeLeft(expiresAt: Date): string {
   const now = Date.now();
@@ -52,18 +53,6 @@ function formatTimeLeft(expiresAt: Date): string {
   const m = totalM % 60;
   if (h > 0) return `${h}h ${m}m`;
   return `${m}m`;
-}
-
-// ─── Difficulty helpers ────────────────────────────────────────────────────────
-
-function MiniDifficultyBadge({ song }: Readonly<{ song: BundleListSong }>) {
-  const isWorldsEnd = song.difficulty === 4;
-
-  return (
-    <DifficultyBadge difficulty={song.difficulty} size="mini">
-      {isWorldsEnd ? (song.weAttribute ?? " ") : `${song.level}`}
-    </DifficultyBadge>
-  );
 }
 
 // ─── Shared visual primitives ──────────────────────────────────────────────────
@@ -315,17 +304,10 @@ const BundleCardMeta = memo(function BundleCardMeta({
               <span className="inline-flex items-center gap-1">
                 {songs.map((song) => {
                   const difficulty = song.difficulty ?? 0;
-                  const isWorldsEnd = difficulty === 4;
-                  let label: string | null;
-                  if (isWorldsEnd) {
-                    label = song.level && song.level.trim() !== "" ? `${song.level}★` : "★";
-                  } else {
-                    label = song.level;
-                  }
 
                   return (
-                    <DifficultyBadge key={song.id} difficulty={difficulty} size="chip">
-                      {label}
+                    <DifficultyBadge key={song.id} difficulty={difficulty}>
+                      {formatDifficultyLevel(difficulty, song.level)}
                     </DifficultyBadge>
                   );
                 })}
@@ -374,17 +356,7 @@ function SongListItem({
       className="group/song flex w-full min-w-0 shrink-0 items-center gap-1.5 rounded-none px-1 py-0.5 text-xs transition-colors duration-150 hover:bg-foreground/5 has-[:focus-visible]:bg-foreground/5"
       style={{ height: POPOVER_ROW_HEIGHT }}
     >
-      <MiniDifficultyBadge song={song} />
-      <span
-        className={cn(
-          DIFFICULTY_LEVEL_PILL_WIDTH,
-          "shrink-0 overflow-hidden text-center text-[11px] text-muted-foreground tabular-nums",
-        )}
-      >
-        <AutoScrollMarquee className="w-full">
-          {song.difficulty === 4 ? `${song.level}★` : song.constant.toFixed(1)}
-        </AutoScrollMarquee>
-      </span>
+      <DifficultyLevelChip {...song} alignColumns />
       {previewBundleId ? (
         <Link
           to="/bundles/$bundleId"
@@ -666,7 +638,7 @@ function BundleCardSongPopover({
       inert={showHoverPopover ? undefined : true}
       className={cn(
         "pointer-events-none absolute top-full -right-0.5 -left-0.5 z-30 origin-top overflow-hidden rounded-none",
-        "border-x-2 border-t border-b-2 border-foreground/8 border-t-foreground/5 text-card-foreground backdrop-blur-xl",
+        "border-x-2 border-t border-b-2 border-foreground/8 border-t-foreground/5 text-card-foreground",
         "group-hover/bundle:border-x-foreground/15 group-hover/bundle:border-b-foreground/15 dark:border-x-foreground/10 dark:border-b-foreground/10 dark:group-hover/bundle:border-x-foreground/20 dark:group-hover/bundle:border-b-foreground/20",
         showHoverPopover && "pointer-events-auto",
       )}

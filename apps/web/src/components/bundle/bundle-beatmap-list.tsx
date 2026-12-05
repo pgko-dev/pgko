@@ -2,6 +2,7 @@ import { Headphones, Pause, Search, Video, X } from "lucide-react";
 import { useLayoutEffect, useRef, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 
+import { formatDifficultyLevel, getDifficultyAppearance } from "@pgko.dev/common";
 import type { SongSummary } from "@pgko.dev/schema";
 
 import { DifficultyLevelChip } from "@/components/difficulty-level-display";
@@ -104,7 +105,7 @@ export function BundleBeatmapList({
                 <Button
                   variant="ghost"
                   className="h-auto min-w-0 flex-1 justify-start gap-2.5 rounded-none px-2 py-3 text-left text-foreground hover:bg-transparent dark:hover:bg-transparent"
-                  aria-label={`${t("ui.preview.open")}: ${song.title} · ${song.level} · ${song.designer ?? ""}`}
+                  aria-label={`${t("ui.preview.open")}: ${song.title} · ${getDifficultyAppearance(song.difficulty).name} ${formatDifficultyLevel(song.difficulty, song.level)} · ${song.designer ?? ""}`}
                   aria-pressed={selectedId === song.id}
                   title={[song.title, song.artist, song.designer].filter(Boolean).join(" · ")}
                   onClick={() => onSelect(song)}

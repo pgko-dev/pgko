@@ -53,20 +53,6 @@
   --scrollbar-size: 0.5rem;
   --scrollbar-thumb: oklch(0.556 0 0 / 0.42);
   --scrollbar-thumb-hover: oklch(0.42 0 0 / 0.68);
-  --diff-basic: #22ad39;
-  --diff-advanced: #f39800;
-  --diff-expert: #f12929;
-  --diff-master: #ae0cd2;
-  --diff-ultima: #700020;
-  --diff-we: #1a1a1a;
-  --diff-basic-label: #17692a;
-  --diff-advanced-label: #795100;
-  --diff-expert-label: #a61924;
-  --diff-master-label: #7f139d;
-  --diff-ultima-label: var(--diff-ultima);
-  --diff-bright-foreground: #0c0b09;
-  --diff-master-foreground: #ffffff;
-  --diff-we-text: #ffffff;
 }
 
 :root.light {
@@ -115,19 +101,6 @@
   --glass-bg: color-mix(in srgb, var(--card) 88%, transparent);
   --scrollbar-thumb: oklch(0.708 0 0 / 0.48);
   --scrollbar-thumb-hover: oklch(0.82 0 0 / 0.72);
-  --diff-basic: #2ed64a;
-  --diff-advanced: #ffb030;
-  --diff-expert: #ff4545;
-  --diff-master: #cc30f0;
-  --diff-ultima: #a0003a;
-  --diff-we: #ffffff;
-  --diff-basic-label: #62e784;
-  --diff-advanced-label: #ffc264;
-  --diff-expert-label: #ff8181;
-  --diff-master-label: #e59bf9;
-  --diff-ultima-label: #f18498;
-  --diff-master-foreground: var(--diff-bright-foreground);
-  --diff-we-text: #1a1a1a;
 }
 
 @media (forced-colors: active) {
@@ -217,6 +190,26 @@
   /* Center Plex's visible glyphs within small badges without shifting their icons. */
   position: relative;
   inset-block-start: 0.04em;
+}
+
+@utility difficulty-color {
+  color: var(--difficulty-light);
+
+  @variant dark {
+    color: var(--difficulty-dark);
+  }
+}
+
+@utility difficulty-badge {
+  background-color: var(--card);
+  background-color: color-mix(in srgb, currentColor 10%, var(--card));
+  border-color: currentColor;
+  border-color: color-mix(in srgb, currentColor 55%, var(--card));
+
+  @media (forced-colors: active) {
+    background-color: Canvas;
+    border-color: CanvasText;
+  }
 }
 
 @layer base {

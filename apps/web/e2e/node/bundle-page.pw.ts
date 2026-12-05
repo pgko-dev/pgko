@@ -195,7 +195,7 @@ test("collapse and picker preserve playback; beatmap changes reset it and coordi
     await expect(seek).toHaveValue(position);
   }
   await expect(
-    page.getByRole("button", { name: "Select a beatmap Beatmap 01 13+", exact: true }),
+    page.getByRole("button", { name: "Select a beatmap Beatmap 01 MASTER 13+", exact: true }),
   ).toBeVisible();
   await showList(page);
   await row(page, 2).click();
