@@ -16,7 +16,7 @@ export function DifficultyBadge({
       title={appearance.name}
     >
       <span className="sr-only">{appearance.name} </span>
-      <span className="badge-label min-w-0 truncate">{children}</span>
+      <span className="badge-label max-w-full min-w-0 truncate">{children}</span>
     </span>
   );
 }
