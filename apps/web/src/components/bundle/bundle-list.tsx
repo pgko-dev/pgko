@@ -156,6 +156,7 @@ const BundleListVirtualized = memo(function BundleListVirtualized({
                       onPlayPreview={onPlayPreview}
                       playingSongId={getPlayingSongIdForBundle(bundle.id)}
                       noLinkUserId={userId ?? noLinkUserId}
+                      profileUserId={userId}
                       linkToManage={linkToManage && (isOwner || isCollaborator)}
                       showDownloadCount={showDownloadCount}
                       dateSort={
