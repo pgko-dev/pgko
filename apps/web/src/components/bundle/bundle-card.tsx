@@ -207,6 +207,7 @@ const BundleCardMeta = memo(function BundleCardMeta({
   bundle,
   displayDate,
   noLinkUserId,
+  profileUserId,
   showVersion = false,
   showDownloadCount = false,
   isOwner = false,
@@ -215,6 +216,7 @@ const BundleCardMeta = memo(function BundleCardMeta({
   bundle: BundleListItem;
   displayDate: Date | null;
   noLinkUserId?: string;
+  profileUserId?: string;
   showVersion?: boolean;
   showDownloadCount?: boolean;
   isOwner?: boolean;
@@ -267,6 +269,7 @@ const BundleCardMeta = memo(function BundleCardMeta({
             uploadedBy={bundle.uploadedBy}
             collaborators={bundle.collaborators ?? []}
             noLinkUserId={noLinkUserId}
+            profileUserId={profileUserId}
           />
         </div>
 
@@ -695,6 +698,7 @@ export const BundleCard = memo(function BundleCard({
   onPlayPreview,
   playingSongId = null,
   noLinkUserId,
+  profileUserId,
   linkToManage = false,
   showDownloadCount = false,
   dateSort = "releasedAt",
@@ -704,6 +708,7 @@ export const BundleCard = memo(function BundleCard({
   onPlayPreview?: (bundleId: string, song: BundleListSong) => void;
   playingSongId?: string | null;
   noLinkUserId?: string;
+  profileUserId?: string;
   linkToManage?: boolean;
   showDownloadCount?: boolean;
   dateSort?: "reuploadedAt" | "releasedAt";
@@ -801,12 +806,22 @@ export const BundleCard = memo(function BundleCard({
       bundle,
       displayDate,
       noLinkUserId,
+      profileUserId,
       showDownloadCount,
       showVersion: dateSort === "reuploadedAt",
       isOwner,
       songs: sortedSongs,
     }),
-    [bundle, displayDate, noLinkUserId, dateSort, showDownloadCount, isOwner, sortedSongs],
+    [
+      bundle,
+      displayDate,
+      noLinkUserId,
+      profileUserId,
+      dateSort,
+      showDownloadCount,
+      isOwner,
+      sortedSongs,
+    ],
   );
 
   return (
