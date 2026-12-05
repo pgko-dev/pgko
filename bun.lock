@@ -32,6 +32,12 @@
       "dependencies": {
         "@base-ui/react": "catalog:",
         "@fontsource-variable/ibm-plex-sans": "catalog:",
+        "@fontsource-variable/noto-sans": "catalog:",
+        "@fontsource-variable/noto-sans-jp": "catalog:",
+        "@fontsource-variable/noto-sans-kr": "catalog:",
+        "@fontsource-variable/noto-sans-sc": "catalog:",
+        "@fontsource-variable/noto-sans-tc": "catalog:",
+        "@ibm/plex-math": "catalog:",
         "@ibm/plex-mono-variable": "catalog:",
         "@ibm/plex-sans-jp": "catalog:",
         "@ibm/plex-sans-kr": "catalog:",
@@ -207,6 +213,12 @@
     "@apidevtools/swagger-parser": "13.1.0",
     "@base-ui/react": "^1.9.0",
     "@fontsource-variable/ibm-plex-sans": "^5.3.0",
+    "@fontsource-variable/noto-sans": "^5.3.0",
+    "@fontsource-variable/noto-sans-jp": "^5.3.1",
+    "@fontsource-variable/noto-sans-kr": "^5.3.1",
+    "@fontsource-variable/noto-sans-sc": "^5.3.1",
+    "@fontsource-variable/noto-sans-tc": "^5.3.1",
+    "@ibm/plex-math": "^1.1.0",
     "@ibm/plex-mono-variable": "^1.0.0",
     "@ibm/plex-sans-jp": "^3.0.0",
     "@ibm/plex-sans-kr": "^1.1.0",
@@ -484,6 +496,16 @@
 
     "@fontsource-variable/ibm-plex-sans": ["@fontsource-variable/ibm-plex-sans@5.3.0", "", {}, "sha512-agG8tXFEo0hD9+J7npa4vbbWult52eMLVaQ6WQRlhs/iCAojrMAoejru85W9HTVXHfyUj96KM7gp/KGAS87XaQ=="],
 
+    "@fontsource-variable/noto-sans": ["@fontsource-variable/noto-sans@5.3.0", "", {}, "sha512-e3ZuxzY9AL2psXPZlhwhnYrHUHv6PMoyK9MQ7croF0CUgURLqu9EMjW7q2FgVLwij1tjLsIHQrnwQ8aUcg4BiA=="],
+
+    "@fontsource-variable/noto-sans-jp": ["@fontsource-variable/noto-sans-jp@5.3.1", "", {}, "sha512-/anGvJFc5y36f8DJ+3TSh2+KAvaRLA9PaLUMvneeY5s4j8m+8X4F3lE/sjTuG9YI5BX4sykvCk4TuJMG7ecMRQ=="],
+
+    "@fontsource-variable/noto-sans-kr": ["@fontsource-variable/noto-sans-kr@5.3.1", "", {}, "sha512-f5aty6Qgk2LVU5TjCtXHxiYHqUWYW8f75ll0Chn8ucCqoOlIomcACUwf1V47yUt6wTdWZiGr3dcbQk+zlOspMA=="],
+
+    "@fontsource-variable/noto-sans-sc": ["@fontsource-variable/noto-sans-sc@5.3.1", "", {}, "sha512-UB96JJ17HyD5ehEU7Em0hDdh7fvTMB4B4Hzmq5c4QaNwwSLqTrdM2S+coySeBqCkXwh0DxqXT0b0wMrmzorFpQ=="],
+
+    "@fontsource-variable/noto-sans-tc": ["@fontsource-variable/noto-sans-tc@5.3.1", "", {}, "sha512-gueh+AySNkihE+HvizXLHltxt5/xVFSvw6ISnKTlpb/lG5QQm6u/KwuempTJ/jDYMST3xwiERYTTyseoJ/Kxew=="],
+
     "@headlessui/tailwindcss": ["@headlessui/tailwindcss@0.2.2", "", { "peerDependencies": { "tailwindcss": "^3.0 || ^4.0" } }, "sha512-xNe42KjdyA4kfUKLLPGzME9zkH7Q3rOZ5huFihWNWOQFxnItxPB3/67yBI8/qBfY8nwBRx5GHn4VprsoluVMGw=="],
 
     "@headlessui/vue": ["@headlessui/vue@1.7.23", "", { "dependencies": { "@tanstack/vue-virtual": "^3.0.0-beta.60" }, "peerDependencies": { "vue": "^3.2.0" } }, "sha512-JzdCNqurrtuu0YW6QaDtR2PIYCKPUWq28csDyMvN4zmGccmE7lz40Is6hc3LA4HFeCI7sekZ/PQMTNmn9I/4Wg=="],
@@ -497,6 +519,8 @@
     "@humanwhocodes/module-importer": ["@humanwhocodes/module-importer@1.0.1", "", {}, "sha512-bxveV4V8v5Yb4ncFTT3rPSgZBOpCkjfK0y4oVVVJwIuDVBRMDXrPyXRL988i5ap9m9bnyEEjWfm5WkBmtffLfA=="],
 
     "@humanwhocodes/retry": ["@humanwhocodes/retry@0.4.3", "", {}, "sha512-bV0Tgo9K4hfPCek+aMAn81RppFKv2ySDQeMoSZuvTASywNTnVJCArCZE2FWqpvIatKu7VMRLWlR1EazvVhDyhQ=="],
+
+    "@ibm/plex-math": ["@ibm/plex-math@1.1.0", "", { "dependencies": { "@ibm/telemetry-js": "^1.6.1" }, "hasInstallScript": true }, "sha512-MfJKbsCUFzAn7W8gaqElPcFYh/RcHdYWolydhGLdYV4qw9MeVM9fogDwBWWMlYDnaHBaFCLYwf20gXSEh2sfmQ=="],
 
     "@ibm/plex-mono-variable": ["@ibm/plex-mono-variable@1.0.0", "", { "dependencies": { "@ibm/telemetry-js": "^1.6.1" }, "hasInstallScript": true }, "sha512-p8Sar7McgXp7wN6YJ7Qx+bIuY4Ce7QHXMUMvZf+6l4Ukma9l7cb7fFeaG0tf7OqGpzTFnVB3AmPuSsx7ayYHSw=="],
 

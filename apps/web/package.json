@@ -22,6 +22,12 @@
   "dependencies": {
     "@base-ui/react": "catalog:",
     "@fontsource-variable/ibm-plex-sans": "catalog:",
+    "@fontsource-variable/noto-sans": "catalog:",
+    "@fontsource-variable/noto-sans-jp": "catalog:",
+    "@fontsource-variable/noto-sans-kr": "catalog:",
+    "@fontsource-variable/noto-sans-sc": "catalog:",
+    "@fontsource-variable/noto-sans-tc": "catalog:",
+    "@ibm/plex-math": "catalog:",
     "@ibm/plex-mono-variable": "catalog:",
     "@ibm/plex-sans-jp": "catalog:",
     "@ibm/plex-sans-kr": "catalog:",

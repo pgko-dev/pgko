@@ -112,3 +112,6 @@ function updateDocumentLanguage(language: string) {
 
 updateDocumentLanguage(i18n.resolvedLanguage ?? initialLanguage);
 i18n.on("languageChanged", updateDocumentLanguage);
+
+// The fallback fonts can also be used by content outside the interface language.
+void import("../fonts/noto-cjk.css").catch(() => undefined);
