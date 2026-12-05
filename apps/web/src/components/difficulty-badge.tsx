@@ -1,47 +1,21 @@
-import type { ComponentProps, CSSProperties, ReactNode } from "react";
+import { getDifficultyAppearance } from "@pgko.dev/common";
 
-import { getDifficultyBadgeStyle, type DifficultyBadgeSize } from "@/lib/difficulty";
-import { cn } from "@/lib/utils";
-
-/** Fixed width shared by all level pills (mini, chip). */
-export const DIFFICULTY_LEVEL_PILL_WIDTH = "w-8";
-
-const sizeClassName = {
-  /** Bundle card song popover: fixed-width solid badge. */
-  mini: cn(
-    DIFFICULTY_LEVEL_PILL_WIDTH,
-    "grid h-3 shrink-0 place-items-center overflow-hidden px-1 text-center text-[10px] leading-[12px] font-semibold tabular-nums",
-  ),
-  /** Bundle card level strip, song panel, etc.: fixed-width tinted chip. */
-  chip: cn(
-    DIFFICULTY_LEVEL_PILL_WIDTH,
-    "inline-flex shrink-0 items-center justify-center overflow-hidden px-1 py-px text-center text-[11px] leading-none font-semibold tabular-nums",
-  ),
-} as const satisfies Record<DifficultyBadgeSize, string>;
-
-export type { DifficultyBadgeSize };
-
-export type DifficultyBadgeProps = Omit<ComponentProps<"span">, "children" | "style"> & {
-  difficulty: number;
-  size: DifficultyBadgeSize;
-  children: ReactNode;
-  style?: CSSProperties;
-};
+import { difficultyColorStyle } from "@/lib/difficulty";
 
 export function DifficultyBadge({
   difficulty,
-  size,
-  className,
-  style,
   children,
-  ...props
-}: DifficultyBadgeProps) {
+}: Readonly<{ difficulty: number; children: string }>) {
+  const appearance = getDifficultyAppearance(difficulty);
+
   return (
     <span
-      className={cn(sizeClassName[size], className)}
-      style={{ ...getDifficultyBadgeStyle(difficulty, size), ...style }}
-      {...props}
+      className="difficulty-badge inline-flex max-w-24 min-w-8 items-center justify-center border px-1 text-xs leading-4 font-semibold whitespace-nowrap tabular-nums difficulty-colors"
+      data-difficulty-style={appearance.badgeStyle}
+      style={difficultyColorStyle(appearance)}
+      title={appearance.name}
     >
+      <span className="sr-only">{appearance.name} </span>
       <span className="badge-label max-w-full min-w-0 truncate">{children}</span>
     </span>
   );

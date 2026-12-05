@@ -63,7 +63,7 @@ async function setup(
 }
 
 async function showList(page: Page) {
-  const picker = page.getByRole("button", { name: "Select a beatmap", exact: true });
+  const picker = page.getByRole("button", { name: /^Select a beatmap\b/ });
   if (await picker.isVisible()) {
     if ((await picker.getAttribute("aria-expanded")) === "false") await picker.click();
     await expect(picker).toHaveAttribute("aria-expanded", "true");
@@ -144,7 +144,8 @@ test("split page keeps controls visible while browsing, searching and switching 
   if (!info.project.use.isMobile) {
     const bounds = (await controls.boundingBox())!;
     expect(bounds.y + bounds.height).toBeLessThanOrEqual(page.viewportSize()!.height);
-    const list = page.getByRole("region", { name: "Beatmaps (24)" });
+    await expect(page.getByRole("heading", { name: "Beatmaps", exact: true })).toBeVisible();
+    const list = page.getByRole("region", { name: "Beatmaps", exact: true });
     await list.evaluate((element) => {
       element.scrollTop = 700;
     });
@@ -193,6 +194,9 @@ test("collapse and picker preserve playback; beatmap changes reset it and coordi
     await expect(page.getByRole("searchbox")).toHaveCount(0);
     await expect(seek).toHaveValue(position);
   }
+  await expect(
+    page.getByRole("button", { name: "Select a beatmap Beatmap 01 MASTER 13+", exact: true }),
+  ).toBeVisible();
   await showList(page);
   await row(page, 2).click();
   await expect(page.getByRole("heading", { name: "Beatmap 02 - Second artist" })).toBeVisible();

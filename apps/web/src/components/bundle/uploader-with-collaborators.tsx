@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
-const CARD_LINK_CLASS = "pointer-events-auto text-primary hover:underline";
+const CARD_LINK_CLASS = "pointer-events-auto text-link underline-offset-4 hover:underline";
 const COLLABORATOR_ROW_CLASS = "flex min-h-8 items-center gap-2 px-2 py-1.5";
 
 export type UploaderParty = {
@@ -157,7 +157,11 @@ function UploaderWithCollaboratorsPage({
       return <span>{party.name}</span>;
     }
     return (
-      <Link to="/users/$jointId" params={{ jointId: id }} className="text-primary hover:underline">
+      <Link
+        to="/users/$jointId"
+        params={{ jointId: id }}
+        className="text-link underline-offset-4 hover:underline"
+      >
         {party.name}
       </Link>
     );

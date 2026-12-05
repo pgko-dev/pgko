@@ -107,7 +107,7 @@ function RouteComponent() {
             <Link
               to="/register"
               search={authSearch}
-              className="text-primary !no-underline hover:!underline"
+              className="text-link underline underline-offset-4 hover:decoration-2"
             >
               {t("ui.login.hint.registerCta")}
             </Link>
@@ -116,7 +116,7 @@ function RouteComponent() {
             <Link
               to="/forgot-password"
               search={authSearch}
-              className="text-primary !no-underline hover:!underline"
+              className="text-link underline underline-offset-4 hover:decoration-2"
             >
               {t("ui.login.hint.forgotPassword")}
             </Link>

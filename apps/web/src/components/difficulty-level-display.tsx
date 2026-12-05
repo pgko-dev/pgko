@@ -1,69 +1,37 @@
+import { formatDifficultyLevel } from "@pgko.dev/common";
+import { BundleFilterRules } from "@pgko.dev/schema";
+
 import { DifficultyBadge } from "@/components/difficulty-badge";
-import { DifficultyTextDisplay } from "@/components/difficulty-text-display";
+import { cn } from "@/lib/utils";
 
-/** Tinted single-line level text for narrow cells (e.g. representative video picker). */
-export function DifficultyLevelInline({
-  difficulty,
-  level,
-  constant,
-  weAttribute,
-}: Readonly<{
-  difficulty: number;
-  level: string;
-  constant: number;
-  weAttribute: string | null;
-}>) {
-  if (difficulty === 4) {
-    const content = (
-      <>
-        {weAttribute ? <span>{weAttribute}</span> : null}
-        {weAttribute ? " " : null}
-        <span role="img" aria-label={`${level} stars`}>
-          {level}★
-        </span>
-      </>
-    );
-    return (
-      <DifficultyTextDisplay difficulty={4} tone="on-surface" className="whitespace-nowrap">
-        {content}
-      </DifficultyTextDisplay>
-    );
-  }
-
-  return (
-    <DifficultyTextDisplay difficulty={difficulty} tone="on-surface" className="whitespace-nowrap">
-      <span>
-        {level} ({constant.toFixed(1)})
-      </span>
-    </DifficultyTextDisplay>
-  );
-}
-
-/** Level chip + tinted constant (or WE chip + stars). */
 export function DifficultyLevelChip({
   difficulty,
   level,
   constant,
   weAttribute,
+  alignColumns = false,
 }: Readonly<{
   difficulty: number;
   level: string;
   constant: number;
   weAttribute: string | null;
+  alignColumns?: boolean;
 }>) {
-  let levelStr = level;
-  let constantStr = constant.toFixed(1);
-  if (difficulty === 4) {
-    levelStr = weAttribute?.trim() || "WE";
-    constantStr = `${level}★`;
-  }
+  const worldsEnd = difficulty === BundleFilterRules.worldsEndDifficulty;
 
   return (
-    <span className="inline-flex max-w-full min-w-0 items-center gap-1.5">
-      <DifficultyBadge difficulty={difficulty} size="chip">
-        {levelStr}
+    <span
+      className={cn(
+        "inline-grid grid-flow-col items-center gap-1.5",
+        alignColumns && "shrink-0 grid-cols-[2.25rem_2rem] text-center",
+      )}
+    >
+      <DifficultyBadge difficulty={difficulty}>
+        {worldsEnd ? (weAttribute?.trim() ?? "") : level}
       </DifficultyBadge>
-      <DifficultyTextDisplay difficulty={difficulty}>{constantStr}</DifficultyTextDisplay>
+      <span className="text-xs font-medium whitespace-nowrap text-muted-foreground tabular-nums">
+        {worldsEnd ? formatDifficultyLevel(difficulty, level) : constant.toFixed(1)}
+      </span>
     </span>
   );
 }

@@ -123,7 +123,7 @@ function RouteComponent() {
               <Link
                 to="/login"
                 search={{ redirect: undefined }}
-                className="text-primary !no-underline hover:!underline"
+                className="text-link underline underline-offset-4 hover:decoration-2"
               >
                 {t("ui.forgotPassword.hint.backToLogin")}
               </Link>

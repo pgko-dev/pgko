@@ -17,7 +17,7 @@ const NAV_GAP = 4; // gap-1
 const ACTIONS_GAP = 8; // gap-2
 
 const navLinkClass =
-  "inline-flex h-9 items-center rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
+  "inline-flex h-9 items-center rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=page]:bg-brand-subtle aria-[current=page]:font-semibold aria-[current=page]:text-foreground hover:aria-[current=page]:bg-brand-subtle";
 
 const NO_OVERFLOW: NavOverflow = {
   browse: false,
@@ -150,6 +150,7 @@ function useNavOverflow(isAuthenticated: boolean, language: string) {
     recompute();
     const observer = new ResizeObserver(recompute);
     observer.observe(row);
+    observer.observe(measure);
     return () => observer.disconnect();
   }, [isAuthenticated, language]);
 
@@ -187,6 +188,7 @@ function NavbarAccountActions({
         <Button
           nativeButton={false}
           render={<Link to="/bundles/upload" />}
+          variant="brand"
           size="lg"
           aria-label={t("ui.nav.upload")}
         >
@@ -215,6 +217,7 @@ export const Navbar = ({ className, ...props }: Readonly<React.HTMLAttributes<HT
   const matchRoute = useMatchRoute();
   const { rowRef, measureRef, overflow } = useNavOverflow(Boolean(user), i18n.language);
 
+  const isBrowseActive = Boolean(matchRoute({ to: "/", fuzzy: false }));
   const profileMatch = matchRoute({ to: "/users/$jointId", fuzzy: false });
   const viewedProfileId = profileMatch ? (profileMatch as { jointId: string }).jointId : undefined;
   const { isOwnProfile, isCreatorsActive } = getProfileNavState(
@@ -245,14 +248,26 @@ export const Navbar = ({ className, ...props }: Readonly<React.HTMLAttributes<HT
           <LogoButton />
         </div>
         <div className="flex items-center gap-1">
-          <span data-measure="browse" className={navLinkClass}>
+          <span
+            data-measure="browse"
+            aria-current={isBrowseActive ? "page" : undefined}
+            className={navLinkClass}
+          >
             {t("ui.nav.browse")}
           </span>
-          <span data-measure="creators" className={navLinkClass}>
+          <span
+            data-measure="creators"
+            aria-current={isCreatorsActive ? "page" : undefined}
+            className={navLinkClass}
+          >
             {t("ui.nav.creators")}
           </span>
           {user ? (
-            <span data-measure="profile" className={navLinkClass}>
+            <span
+              data-measure="profile"
+              aria-current={isOwnProfile ? "page" : undefined}
+              className={navLinkClass}
+            >
               {t("ui.nav.userPossessive")}
             </span>
           ) : null}
@@ -277,7 +292,7 @@ export const Navbar = ({ className, ...props }: Readonly<React.HTMLAttributes<HT
         <div className="flex items-center gap-2">
           <span data-measure="action">
             {user ? (
-              <Button type="button" size="lg" tabIndex={-1}>
+              <Button type="button" variant="brand" size="lg" tabIndex={-1}>
                 <Upload aria-hidden="true" />
                 {t("ui.nav.upload")}
               </Button>
@@ -308,12 +323,7 @@ export const Navbar = ({ className, ...props }: Readonly<React.HTMLAttributes<HT
 
           <nav aria-label={t("ui.nav.menu")} className="flex min-w-0 items-center gap-1">
             {!overflow.browse ? (
-              <Link
-                to="/"
-                activeOptions={{ exact: true }}
-                activeProps={{ className: "bg-muted text-foreground" }}
-                className={navLinkClass}
-              >
+              <Link to="/" activeOptions={{ exact: true }} className={navLinkClass}>
                 {t("ui.nav.browse")}
               </Link>
             ) : null}
@@ -322,7 +332,7 @@ export const Navbar = ({ className, ...props }: Readonly<React.HTMLAttributes<HT
                 to="/users"
                 activeOptions={{ exact: true }}
                 aria-current={isCreatorsActive ? "page" : undefined}
-                className={cn(navLinkClass, isCreatorsActive && "bg-muted text-foreground")}
+                className={navLinkClass}
               >
                 {t("ui.nav.creators")}
               </Link>
@@ -333,7 +343,7 @@ export const Navbar = ({ className, ...props }: Readonly<React.HTMLAttributes<HT
                 params={{ jointId: profileId }}
                 activeOptions={{ exact: true }}
                 aria-current={isOwnProfile ? "page" : undefined}
-                className={cn(navLinkClass, isOwnProfile && "bg-muted text-foreground")}
+                className={navLinkClass}
               >
                 {t("ui.nav.userPossessive")}
               </Link>

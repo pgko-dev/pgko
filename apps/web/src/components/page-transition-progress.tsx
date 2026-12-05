@@ -72,7 +72,7 @@ function ProgressBar({ hasPendingWork }: Readonly<{ hasPendingWork: boolean }>) 
       >
         <div
           className={cn(
-            "h-full origin-left bg-secondary shadow-[0_0_8px_color-mix(in_oklab,var(--primary)_65%,transparent)]",
+            "h-full origin-left bg-brand-indicator shadow-[0_0_8px_color-mix(in_oklab,var(--brand)_65%,transparent)]",
             isVisible && isLoading && "animate-page-transition-progress",
             isVisible && !isLoading && "scale-x-100 transition-transform duration-200 ease-out",
           )}

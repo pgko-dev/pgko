@@ -43,7 +43,7 @@ import {
   AutocompleteList,
 } from "@/components/custom/autocomplete";
 import InputTags from "@/components/custom/input-tag";
-import { DifficultyLevelInline } from "@/components/difficulty-level-display";
+import { DifficultyLevelChip } from "@/components/difficulty-level-display";
 import { ImageCropper } from "@/components/img-crop";
 import { ProcessResultRow } from "@/components/manage/process-result-row";
 import { RemoteImage } from "@/components/remote-image";
@@ -98,16 +98,7 @@ function RepresentativeVideoOptionRow({
 }>) {
   return (
     <div className="flex min-w-0 items-center gap-1.5">
-      <div className="w-14 shrink-0">
-        <AutoScrollMarquee className="flex" align="center">
-          <DifficultyLevelInline
-            difficulty={song.difficulty}
-            level={song.level}
-            constant={song.constant}
-            weAttribute={song.weAttribute}
-          />
-        </AutoScrollMarquee>
-      </div>
+      <DifficultyLevelChip {...song} alignColumns />
       <AutoScrollMarquee className={labelClassName} align="start">
         {label}
       </AutoScrollMarquee>
@@ -168,7 +159,7 @@ function CollaborationRequestRow({
         <Link
           to="/users/$jointId"
           params={{ jointId: request.toUser.slug ?? request.toUser.id }}
-          className="badge-label text-primary hover:underline"
+          className="badge-label text-link underline-offset-4 hover:underline"
         >
           <AutoScrollMarquee className="max-w-[250px] min-w-0">
             {request.toUser.name}
@@ -870,6 +861,7 @@ function ManageMetadataActions() {
       <Button
         type="submit"
         form={form.formId}
+        variant="brand"
         disabled={isBusy || (isReleased && isDefaultValue)}
         aria-label={actionLabel}
       >

@@ -8,8 +8,10 @@ import {
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
+import { formatDifficultyLevel } from "@pgko.dev/common";
 import type { SongSummary } from "@pgko.dev/schema";
 
+import { DifficultyBadge } from "@/components/difficulty-badge";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
 
@@ -38,6 +40,8 @@ export function BundleBeatmapToolbar({
 }>) {
   const { t } = useTranslation();
   const toggleLabel = t(showList ? "ui.bundlePage.hideList" : "ui.bundlePage.showList");
+  const pickerLabel = t("ui.bundlePage.selectBeatmap");
+
   return (
     <div className="flex shrink-0 items-center gap-2">
       {desktop ? (
@@ -54,28 +58,31 @@ export function BundleBeatmapToolbar({
       ) : null}
       {showList ? (
         <h3 className="min-w-0 flex-1 text-sm font-semibold">
-          {t("ui.bundlePage.songsSectionTitle", { count })}
+          {t("ui.bundlePage.beatmapListTitle")}
         </h3>
       ) : (
         <Popover open={pickerOpen} onOpenChange={onPickerOpenChange}>
           <PopoverTrigger
-            aria-label={t("ui.bundlePage.selectBeatmap")}
             render={
               <Button variant="outline" className="min-w-0 flex-1 justify-between sm:max-w-sm" />
             }
           >
-            <span className="truncate">
-              {selected
-                ? `${selected.title} · ${selected.level}`
-                : t("ui.bundlePage.selectBeatmap")}
+            {selected ? <span className="sr-only">{pickerLabel}</span> : null}
+            <span className="min-w-0 truncate">{selected?.title ?? pickerLabel}</span>
+            <span className="flex shrink-0 items-center gap-2">
+              {selected ? (
+                <DifficultyBadge difficulty={selected.difficulty}>
+                  {formatDifficultyLevel(selected.difficulty, selected.level)}
+                </DifficultyBadge>
+              ) : null}
+              <ChevronsUpDown aria-hidden="true" />
             </span>
-            <ChevronsUpDown />
           </PopoverTrigger>
           <PopoverContent
             align="start"
             className="h-[min(30rem,65dvh)] w-[min(24rem,calc(100vw-2rem))] gap-0 overflow-hidden p-0"
           >
-            <PopoverTitle className="sr-only">{t("ui.bundlePage.selectBeatmap")}</PopoverTitle>
+            <PopoverTitle className="sr-only">{pickerLabel}</PopoverTitle>
             {children}
           </PopoverContent>
         </Popover>
