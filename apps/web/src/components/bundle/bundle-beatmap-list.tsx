@@ -84,7 +84,7 @@ export function BundleBeatmapList({
         <ScrollAreaViewport
           ref={viewport}
           role="region"
-          aria-label={t("ui.bundlePage.songsSectionTitle", { count: songs.length })}
+          aria-label={t("ui.bundlePage.beatmapListTitle")}
           className="absolute inset-0 overscroll-contain"
           onScroll={(event) => {
             scrollPosition.current = event.currentTarget.scrollTop;

@@ -293,6 +293,7 @@ export const ui = {
   bundlePage: {
     details: "詳細",
     beatmapBrowser: "譜面ブラウザー",
+    beatmapListTitle: "譜面",
     searchBeatmaps: "曲名・アーティスト・譜面作者",
     noMatchingBeatmaps: "該当する譜面がありません。",
     noBeatmaps: "譜面がありません。",

@@ -292,6 +292,7 @@ export const ui = {
   bundlePage: {
     details: "詳情",
     beatmapBrowser: "譜面瀏覽",
+    beatmapListTitle: "譜面",
     searchBeatmaps: "曲名、藝術家或譜師",
     noMatchingBeatmaps: "沒有符合的譜面。",
     noBeatmaps: "暫無譜面。",

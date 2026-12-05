@@ -292,6 +292,7 @@ export const ui = {
   bundlePage: {
     details: "详情",
     beatmapBrowser: "谱面浏览",
+    beatmapListTitle: "谱面",
     searchBeatmaps: "曲名、艺术家或谱师",
     noMatchingBeatmaps: "没有匹配的谱面。",
     noBeatmaps: "暂无谱面。",

@@ -295,6 +295,7 @@ export const ui = {
   bundlePage: {
     details: "Details",
     beatmapBrowser: "Beatmap browser",
+    beatmapListTitle: "Beatmaps",
     searchBeatmaps: "Title, artist or designer",
     noMatchingBeatmaps: "No matching beatmaps.",
     noBeatmaps: "No beatmaps.",

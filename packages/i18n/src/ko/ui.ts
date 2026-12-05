@@ -294,6 +294,7 @@ export const ui = {
   bundlePage: {
     details: "상세 정보",
     beatmapBrowser: "채보 탐색",
+    beatmapListTitle: "채보",
     searchBeatmaps: "곡명, 아티스트 또는 채보 제작자",
     noMatchingBeatmaps: "일치하는 채보가 없습니다.",
     noBeatmaps: "채보가 없습니다.",
