@@ -74,7 +74,7 @@
     "@tanstack/react-router-devtools": "^1.167.4",
     "@tanstack/react-store": "^0.11.4",
     "@tanstack/react-virtual": "^3.14.28",
-    "@tanstack/router-plugin": "^1.169.0",
+    "@tanstack/router-plugin": "^1.170.0",
     "@types/bun": "^1.4.5",
     "@types/mdx": "^2.0.14",
     "@types/react": "^19.3.3",
