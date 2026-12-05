@@ -182,7 +182,7 @@ export function BundleFilterOptions({
                       <span className="flex items-center gap-1.5">
                         <span
                           aria-hidden
-                          className="size-2 shrink-0 border border-current bg-current difficulty-color"
+                          className="size-2 shrink-0 border difficulty-marker difficulty-colors"
                           style={difficultyColorStyle(appearance)}
                         />
                         {appearance.name}

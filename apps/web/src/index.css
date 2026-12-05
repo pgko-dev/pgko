@@ -211,25 +211,49 @@
   inset-block-start: 0.04em;
 }
 
-@utility difficulty-color {
-  color: var(--difficulty-light);
+@utility difficulty-colors {
+  --difficulty-color: var(--difficulty-light);
+  --difficulty-badge-fill: var(--difficulty-light-fill);
+  --difficulty-badge-image: var(--difficulty-light-image);
+  --difficulty-badge-edge: var(--difficulty-light-edge);
+  --difficulty-badge-text: var(--difficulty-light-text);
 
   @variant dark {
-    color: var(--difficulty-dark);
+    --difficulty-color: var(--difficulty-dark);
+    --difficulty-badge-fill: var(--difficulty-dark-fill);
+    --difficulty-badge-image: var(--difficulty-dark-image);
+    --difficulty-badge-edge: var(--difficulty-dark-edge);
+    --difficulty-badge-text: var(--difficulty-dark-text);
+  }
+}
+
+@utility difficulty-marker {
+  background-color: var(--difficulty-badge-fill, var(--difficulty-color));
+  background-image: var(--difficulty-badge-image, none);
+  border-color: var(--difficulty-badge-edge, var(--difficulty-color));
+
+  @media (forced-colors: active) {
+    background: Canvas;
+    border-color: CanvasText;
   }
 }
 
 @utility difficulty-badge {
-  --difficulty-color: var(--difficulty-light);
   min-height: calc(1rem + 2px);
   color: var(--difficulty-badge-text, var(--difficulty-color));
-  background-color: var(--card);
-  background-color: color-mix(in srgb, var(--difficulty-color) 10%, var(--card));
-  border-color: var(--difficulty-color);
-  border-color: color-mix(in srgb, var(--difficulty-color) 55%, var(--card));
+  background-color: var(--difficulty-badge-fill, var(--card));
+  background-image: var(--difficulty-badge-image, none);
+  border-color: var(--difficulty-badge-edge, var(--difficulty-color));
 
-  @variant dark {
-    --difficulty-color: var(--difficulty-dark);
+  @supports (color: color-mix(in srgb, white, black)) {
+    background-color: var(
+      --difficulty-badge-fill,
+      color-mix(in srgb, var(--difficulty-color) 10%, var(--card))
+    );
+    border-color: var(
+      --difficulty-badge-edge,
+      color-mix(in srgb, var(--difficulty-color) 55%, var(--card))
+    );
   }
 
   @supports (text-box: trim-both cap alphabetic) {
@@ -241,37 +265,10 @@
     }
   }
 
-  &[data-difficulty-style="ultima"] {
-    --difficulty-badge-text: #f8f4f6;
-    background-color: #180c10;
-    background-image: linear-gradient(125deg in srgb, #180c10, #300e18 48%, #100c0e);
-    border-color: #fc305c;
-  }
-
-  &[data-difficulty-style="worlds-end"] {
-    --difficulty-badge-text: #17333d;
-    background-color: var(--card);
-    background-image: linear-gradient(
-      125deg in srgb,
-      color-mix(in srgb, #74e4f2 30%, var(--card)),
-      color-mix(in srgb, #f6a6e4 30%, var(--card)) 34%,
-      color-mix(in srgb, #ffec92 30%, var(--card)) 68%,
-      color-mix(in srgb, #88eeae 30%, var(--card))
-    );
-    border-color: var(--difficulty-color);
-
-    @variant dark {
-      --difficulty-badge-text: #f4faff;
-    }
-  }
-
   @media (forced-colors: active) {
-    &,
-    &[data-difficulty-style] {
-      color: CanvasText;
-      background: Canvas;
-      border-color: CanvasText;
-    }
+    color: CanvasText;
+    background: Canvas;
+    border-color: CanvasText;
   }
 }
 
