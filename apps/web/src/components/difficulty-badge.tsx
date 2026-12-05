@@ -10,7 +10,8 @@ export function DifficultyBadge({
 
   return (
     <span
-      className="inline-flex max-w-24 min-w-8 items-center justify-center border difficulty-badge px-1 text-xs leading-4 font-semibold whitespace-nowrap difficulty-color tabular-nums"
+      className="inline-flex max-w-24 min-w-8 items-center justify-center border difficulty-badge px-1 text-xs leading-4 font-semibold whitespace-nowrap tabular-nums"
+      data-difficulty-style={appearance.badgeStyle}
       style={difficultyColorStyle(appearance)}
       title={appearance.name}
     >

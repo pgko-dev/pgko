@@ -220,14 +220,58 @@
 }
 
 @utility difficulty-badge {
+  --difficulty-color: var(--difficulty-light);
+  min-height: calc(1rem + 2px);
+  color: var(--difficulty-badge-text, var(--difficulty-color));
   background-color: var(--card);
-  background-color: color-mix(in srgb, currentColor 10%, var(--card));
-  border-color: currentColor;
-  border-color: color-mix(in srgb, currentColor 55%, var(--card));
+  background-color: color-mix(in srgb, var(--difficulty-color) 10%, var(--card));
+  border-color: var(--difficulty-color);
+  border-color: color-mix(in srgb, var(--difficulty-color) 55%, var(--card));
+
+  @variant dark {
+    --difficulty-color: var(--difficulty-dark);
+  }
+
+  @supports (text-box: trim-both cap alphabetic) {
+    & > .badge-label {
+      inset-block-start: auto;
+      /* Leave room for glyphs that extend beyond the cap-height box. */
+      padding-block: 0.167em;
+      text-box: trim-both cap alphabetic;
+    }
+  }
+
+  &[data-difficulty-style="ultima"] {
+    --difficulty-badge-text: #f8f4f6;
+    background-color: #180c10;
+    background-image: linear-gradient(125deg in srgb, #180c10, #300e18 48%, #100c0e);
+    border-color: #fc305c;
+  }
+
+  &[data-difficulty-style="worlds-end"] {
+    --difficulty-badge-text: #17333d;
+    background-color: var(--card);
+    background-image: linear-gradient(
+      125deg in srgb,
+      color-mix(in srgb, #74e4f2 30%, var(--card)),
+      color-mix(in srgb, #f6a6e4 30%, var(--card)) 34%,
+      color-mix(in srgb, #ffec92 30%, var(--card)) 68%,
+      color-mix(in srgb, #88eeae 30%, var(--card))
+    );
+    border-color: var(--difficulty-color);
+
+    @variant dark {
+      --difficulty-badge-text: #f4faff;
+    }
+  }
 
   @media (forced-colors: active) {
-    background-color: Canvas;
-    border-color: CanvasText;
+    &,
+    &[data-difficulty-style] {
+      color: CanvasText;
+      background: Canvas;
+      border-color: CanvasText;
+    }
   }
 }
 
