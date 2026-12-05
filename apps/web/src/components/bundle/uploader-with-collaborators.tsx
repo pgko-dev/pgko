@@ -40,7 +40,10 @@ function UploaderWithCollaboratorsCard({
       <Link
         to="/users/$jointId"
         params={{ jointId: jointId(party) }}
-        className={cn("pointer-events-auto text-primary hover:underline", className)}
+        className={cn(
+          "pointer-events-auto text-link underline-offset-4 hover:underline",
+          className,
+        )}
         onClick={(event) => event.stopPropagation()}
       >
         {party.name}
@@ -92,7 +95,11 @@ function UploaderWithCollaboratorsPage({
       return <span>{party.name}</span>;
     }
     return (
-      <Link to="/users/$jointId" params={{ jointId: id }} className="text-primary hover:underline">
+      <Link
+        to="/users/$jointId"
+        params={{ jointId: id }}
+        className="text-link underline-offset-4 hover:underline"
+      >
         {party.name}
       </Link>
     );

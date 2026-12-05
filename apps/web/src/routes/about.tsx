@@ -41,7 +41,7 @@ function About() {
               href="https://github.com/pgko-dev/pgko/issues"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-primary underline underline-offset-4"
+              className="text-link underline underline-offset-4 hover:decoration-2"
             >
               pgko-dev/pgko/issues
             </a>

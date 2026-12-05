@@ -95,8 +95,10 @@ export function BundleBeatmapList({
               <li
                 key={song.id}
                 className={cn(
-                  "flex items-center gap-1 border-l-2 border-transparent pr-2 transition-colors hover:has-[>button:hover]:bg-muted dark:hover:has-[>button:hover]:bg-muted/50",
-                  selectedId === song.id && "border-l-primary bg-accent",
+                  "flex items-center gap-1 border-l-2 pr-2 transition-colors",
+                  selectedId === song.id
+                    ? "border-l-brand-indicator bg-brand-subtle"
+                    : "border-transparent hover:has-[>button:hover]:bg-muted dark:hover:has-[>button:hover]:bg-muted/50",
                 )}
               >
                 <Button

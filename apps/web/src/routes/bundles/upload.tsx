@@ -28,7 +28,10 @@ function RouteComponent() {
             i18nKey="ui.uploadPage.guidelinesNotice"
             components={{
               guidelines: (
-                <Link to="/tos" className="text-primary !no-underline hover:!underline" />
+                <Link
+                  to="/tos"
+                  className="text-link underline underline-offset-4 hover:decoration-2"
+                />
               ),
             }}
           />

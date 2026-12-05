@@ -68,7 +68,7 @@ export function BundleDetailHeader({
       </div>
       <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto">
         <BundleDetails data={data} />
-        <a href={downloadUrl} className={buttonVariants()}>
+        <a href={downloadUrl} className={buttonVariants({ variant: "brand" })}>
           <Download className="size-4" />
           {t("ui.bundlePage.download")}
         </a>
