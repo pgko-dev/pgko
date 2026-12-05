@@ -7,9 +7,11 @@ import * as v from "valibot";
 import { BundleRules } from "@pgko.dev/config";
 import { BundleFilterRules, tBundleTagsSchema, type BundleListQuery } from "@pgko.dev/schema";
 
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
+import { DIFFICULTY_COLORS } from "@/lib/difficulty";
 import { cn } from "@/lib/utils";
 
 import { TagSuggestionInput } from "./tag-suggestion-input";
@@ -18,6 +20,9 @@ export type BundleFilterValues = Pick<BundleListQuery, "diff" | "level" | "tag">
 type Level = NonNullable<BundleFilterValues["level"]>[number];
 
 const VISIBLE_LEVEL_CHIPS = 4;
+const WORLDS_END_LABEL = "WORLD’S END";
+const CENTERED_LEVEL_TOGGLE =
+  "relative justify-center [&>svg]:absolute [&>svg]:end-1 [&>svg]:top-0.5 [&>svg]:size-2.5!";
 
 const DIFFICULTY_NAMES: Record<number, string> = {
   0: "BASIC",
@@ -25,24 +30,28 @@ const DIFFICULTY_NAMES: Record<number, string> = {
   2: "EXPERT",
   3: "MASTER",
   5: "ULTIMA",
-  [BundleFilterRules.worldsEndDifficulty]: "WORLD’S END",
+  [BundleFilterRules.worldsEndDifficulty]: WORLDS_END_LABEL,
 };
 
 function FilterPopover({
   label,
-  active,
+  selectedCount,
+  showCount = true,
   icon,
   children,
   contentClassName,
   trigger,
 }: Readonly<{
   label: string;
-  active: boolean;
+  selectedCount: number;
+  showCount?: boolean;
   icon?: ReactNode;
   children: ReactNode;
   contentClassName?: string;
   trigger?: { id: string; handle: PopoverPrimitive.Handle<unknown> };
 }>) {
+  const active = selectedCount > 0;
+
   return (
     <Popover handle={trigger?.handle}>
       <PopoverTrigger
@@ -51,6 +60,14 @@ function FilterPopover({
       >
         {icon}
         {label}
+        {showCount && active && (
+          <Badge
+            aria-hidden
+            className="h-3 min-w-3 px-0.5 py-0 text-[0.625rem] leading-none tabular-nums"
+          >
+            {selectedCount}
+          </Badge>
+        )}
         <ChevronDown className="text-muted-foreground" />
       </PopoverTrigger>
       <PopoverContent
@@ -70,7 +87,7 @@ function FilterToggle({
   onToggle,
   className,
 }: Readonly<{
-  label: string;
+  label: ReactNode;
   selected: boolean;
   onToggle: () => void;
   className?: string;
@@ -78,7 +95,11 @@ function FilterToggle({
   return (
     <Button
       size="sm"
-      className={cn("justify-between", className)}
+      className={cn(
+        "h-8 justify-between focus-visible:ring-foreground/55 pointer-coarse:h-11",
+        selected ? "border-ring/75" : "border-border bg-muted/35 hover:border-ring/60",
+        className,
+      )}
       variant={selected ? "secondary" : "ghost"}
       aria-pressed={selected}
       onClick={onToggle}
@@ -129,7 +150,7 @@ export function BundleFilterOptions({
   const levelLabel = t("ui.bundleList.filters.level");
   const specialLevelLabels = {
     other: t("ui.bundleList.filters.levelOther"),
-    "worlds-end": "World’s End",
+    "worlds-end": WORLDS_END_LABEL,
   };
   const getLevelLabel = (level: Level) =>
     level === "other" || level === "worlds-end" ? specialLevelLabels[level] : level;
@@ -155,14 +176,29 @@ export function BundleFilterOptions({
         >
           <FilterPopover
             label={t("ui.bundleList.filters.difficulty")}
-            active={difficulties.length > 0}
+            selectedCount={difficulties.length}
             icon={<Layers />}
           >
             <div className="grid grid-cols-2 gap-1.5">
               {BundleFilterRules.difficulties.map((difficulty) => (
                 <FilterToggle
                   key={difficulty}
-                  label={DIFFICULTY_NAMES[difficulty]!}
+                  label={
+                    <span className="flex items-center gap-1.5">
+                      <span
+                        aria-hidden
+                        className={cn(
+                          "size-2 shrink-0 border border-current",
+                          difficulty === BundleFilterRules.worldsEndDifficulty
+                            ? "bg-white"
+                            : "bg-current",
+                        )}
+                        style={{ color: DIFFICULTY_COLORS[difficulty] }}
+                      />
+                      {DIFFICULTY_NAMES[difficulty]}
+                    </span>
+                  }
+                  className="px-2"
                   selected={selectedDifficulties.has(difficulty)}
                   onToggle={() =>
                     onChange({
@@ -178,29 +214,29 @@ export function BundleFilterOptions({
           </FilterPopover>
           <FilterPopover
             label={levelLabel}
-            active={levels.length > 0}
+            selectedCount={levels.length}
             icon={<ListOrdered />}
             trigger={{ id: levelTriggerId, handle: levelPopover }}
             contentClassName="max-h-(--available-height) overflow-y-auto overscroll-contain"
           >
-            <div className="grid grid-cols-5 gap-1">
+            <div className="grid grid-cols-5 gap-1.5">
               {BundleFilterRules.numberedLevels.map((level) => (
                 <FilterToggle
                   key={level}
                   label={level}
-                  className="relative h-8 justify-center px-1 tabular-nums pointer-coarse:h-9 [&>svg]:absolute [&>svg]:end-1 [&>svg]:top-0.5 [&>svg]:size-2.5!"
+                  className={cn(CENTERED_LEVEL_TOGGLE, "px-1 tabular-nums")}
                   selected={selectedLevels.has(level)}
                   onToggle={() => toggleLevel(level)}
                 />
               ))}
             </div>
             <Separator />
-            <div className="grid grid-cols-2 gap-1">
+            <div className="grid grid-cols-2 gap-1.5">
               {BundleFilterRules.specialLevels.map((level) => (
                 <FilterToggle
                   key={level}
                   label={specialLevelLabels[level]}
-                  className="h-8 pointer-coarse:h-9"
+                  className={CENTERED_LEVEL_TOGGLE}
                   selected={selectedLevels.has(level)}
                   onToggle={() => toggleLevel(level)}
                 />
@@ -209,7 +245,8 @@ export function BundleFilterOptions({
           </FilterPopover>
           <FilterPopover
             label={t("ui.bundleList.filters.tags")}
-            active={tags.length > 0}
+            selectedCount={tags.length}
+            showCount={false}
             icon={<Tag />}
             contentClassName="gap-0 p-0"
           >
