@@ -27,7 +27,7 @@ export function DifficultyLevelChip({
       )}
     >
       <DifficultyBadge difficulty={difficulty}>
-        {worldsEnd ? weAttribute?.trim() || "WE" : level}
+        {worldsEnd ? (weAttribute?.trim() ?? "") : level}
       </DifficultyBadge>
       <span className="text-xs font-medium whitespace-nowrap text-muted-foreground tabular-nums">
         {worldsEnd ? formatDifficultyLevel(difficulty, level) : constant.toFixed(1)}
