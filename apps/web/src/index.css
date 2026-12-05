@@ -227,37 +227,36 @@
   }
 }
 
-@utility difficulty-marker {
-  background-color: var(--difficulty-badge-fill, var(--difficulty-color));
-  background-image: var(--difficulty-badge-image, none);
-  border-color: var(--difficulty-badge-edge, var(--difficulty-color));
-
-  @media (forced-colors: active) {
-    background: Canvas;
-    border-color: CanvasText;
+@layer utilities {
+  .difficulty-marker {
+    background-color: var(--difficulty-badge-fill, var(--difficulty-color));
+    background-image: var(--difficulty-badge-image, none);
+    border-color: var(--difficulty-badge-edge, var(--difficulty-color));
   }
-}
 
-@utility difficulty-badge {
-  min-height: calc(1rem + 2px);
-  color: var(--difficulty-badge-text, var(--difficulty-color));
-  background-color: var(--difficulty-badge-fill, var(--card));
-  background-image: var(--difficulty-badge-image, none);
-  border-color: var(--difficulty-badge-edge, var(--difficulty-color));
+  .difficulty-badge {
+    min-height: calc(1rem + 2px);
+    color: var(--difficulty-badge-text, var(--difficulty-color));
+    background-color: var(--difficulty-badge-fill, var(--card));
+    background-image: var(--difficulty-badge-image, none);
+    border-color: var(--difficulty-badge-edge, var(--difficulty-color));
+  }
 
   @supports (color: color-mix(in srgb, white, black)) {
-    background-color: var(
-      --difficulty-badge-fill,
-      color-mix(in srgb, var(--difficulty-color) 10%, var(--card))
-    );
-    border-color: var(
-      --difficulty-badge-edge,
-      color-mix(in srgb, var(--difficulty-color) 55%, var(--card))
-    );
+    .difficulty-badge {
+      background-color: var(
+        --difficulty-badge-fill,
+        color-mix(in srgb, var(--difficulty-color) 10%, var(--card))
+      );
+      border-color: var(
+        --difficulty-badge-edge,
+        color-mix(in srgb, var(--difficulty-color) 55%, var(--card))
+      );
+    }
   }
 
   @supports (text-box: trim-both cap alphabetic) {
-    & > .badge-label {
+    .difficulty-badge > .badge-label {
       inset-block-start: auto;
       /* Leave room for glyphs that extend beyond the cap-height box. */
       padding-block: 0.167em;
@@ -266,9 +265,15 @@
   }
 
   @media (forced-colors: active) {
-    color: CanvasText;
-    background: Canvas;
-    border-color: CanvasText;
+    .difficulty-marker,
+    .difficulty-badge {
+      background: Canvas;
+      border-color: CanvasText;
+    }
+
+    .difficulty-badge {
+      color: CanvasText;
+    }
   }
 }
 
