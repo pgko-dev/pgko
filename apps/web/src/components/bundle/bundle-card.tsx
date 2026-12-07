@@ -581,20 +581,7 @@ function useBundleCardPopover(isMobile: boolean, hasSongs: boolean) {
   const showHoverPopover =
     !isMobile && hasSongs && (isHoverRegionActive || isPopoverHover || isScrollbarDragging);
 
-  const handleMouseMove = useCallback(
-    (event: React.MouseEvent<HTMLDivElement>) => {
-      if (isMobile) return;
-      pointerRef.current = {
-        clientX: event.clientX,
-        clientY: event.clientY,
-        wrapper: event.currentTarget,
-      };
-      scheduleHoverPointer();
-    },
-    [isMobile, scheduleHoverPointer],
-  );
-
-  const handleMouseLeave = useCallback(() => {
+  const clearHoverPointer = useCallback(() => {
     cancelHoverRaf();
     pointerRef.current = null;
     if (isMobile) return;
@@ -602,12 +589,32 @@ function useBundleCardPopover(isMobile: boolean, hasSongs: boolean) {
     setIsPopoverHover(false);
   }, [isMobile, cancelHoverRaf]);
 
+  const handleMouseMove = useCallback(
+    (event: React.MouseEvent<HTMLDivElement>) => {
+      if (isMobile) return;
+
+      // React also bubbles events from popovers rendered outside the card's DOM.
+      if (!(event.target instanceof Node) || !event.currentTarget.contains(event.target)) {
+        clearHoverPointer();
+        return;
+      }
+
+      pointerRef.current = {
+        clientX: event.clientX,
+        clientY: event.clientY,
+        wrapper: event.currentTarget,
+      };
+      scheduleHoverPointer();
+    },
+    [isMobile, clearHoverPointer, scheduleHoverPointer],
+  );
+
   return {
     popoverRef,
     cardRef,
     showHoverPopover,
     handleMouseMove,
-    handleMouseLeave,
+    clearHoverPointer,
     setIsScrollbarDragging,
   };
 }
@@ -745,7 +752,7 @@ export const BundleCard = memo(function BundleCard({
     cardRef,
     showHoverPopover,
     handleMouseMove,
-    handleMouseLeave,
+    clearHoverPointer,
     setIsScrollbarDragging,
   } = useBundleCardPopover(isMobile, hasSongs);
 
@@ -805,7 +812,7 @@ export const BundleCard = memo(function BundleCard({
           showHoverPopover && "z-41",
         )}
         onMouseMove={handleMouseMove}
-        onMouseLeave={handleMouseLeave}
+        onMouseLeave={clearHoverPointer}
       >
         {isMobile ? (
           <div

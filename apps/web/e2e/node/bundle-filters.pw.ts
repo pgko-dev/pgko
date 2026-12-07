@@ -544,6 +544,45 @@ for (const returnMethod of ["page", "browser"] as const) {
   });
 }
 
+test("the collaborators popup shields the card's beatmap preview from hover", async ({
+  page,
+}, info) => {
+  test.skip(Boolean(info.project.use.isMobile), "The beatmap preview needs a mouse pointer.");
+  const collaborators = Array.from({ length: 9 }, (_, index) => ({
+    id: `collaborator-${index + 1}`,
+    name: `Collaborator ${index + 1}`,
+  }));
+  await page.route(/\/api\/bundles(?:\?|$)/, (route) =>
+    route.fulfill({ json: { bundles: [{ ...bundle, collaborators, songs }], nextCursor: null } }),
+  );
+
+  await page.goto("/e2e/browser/bundle-filters.html");
+  const card = page.getByRole("group").filter({
+    has: page.getByRole("link", { name: bundle.title!, exact: true }),
+  });
+  const beatmaps = card.locator('[data-slot="bundle-card-beatmaps"]');
+  const trigger = card.getByRole("button", { name: "+9 Collaborators" });
+  await trigger.click();
+
+  const popup = page.getByRole("dialog", { name: "Collaborators" });
+  await expect(popup).toBeVisible();
+  const bounds = (await card.boundingBox())!;
+  const previewTrigger = { x: bounds.x + 12, y: bounds.y + bounds.height - 8 };
+  await page.mouse.move(previewTrigger.x, previewTrigger.y);
+  await expect(beatmaps).not.toHaveAttribute("inert");
+
+  const collaborator = popup.getByRole("link", { name: "Collaborator 4", exact: true });
+  await collaborator.hover({ position: { x: 12, y: 16 } });
+  await expect(beatmaps).toHaveAttribute("inert", "");
+  await expect(beatmaps).toHaveCSS("opacity", "0");
+  await expect(collaborator).toHaveAttribute("href", "/users/collaborator-4");
+
+  await page.keyboard.press("Escape");
+  await expect(popup).toBeHidden();
+  await page.mouse.move(previewTrigger.x, previewTrigger.y);
+  await expect(beatmaps).not.toHaveAttribute("inert");
+});
+
 test("card scrollbar keeps dragging outside the popover and releases normally", async ({
   page,
 }, info) => {
