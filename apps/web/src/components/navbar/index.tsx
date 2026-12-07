@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import { Site } from "@/components/site";
 import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { useAuth } from "@/hooks/auth";
 import { useRandomBundle } from "@/hooks/mutation/use-random-bundle";
 import { cn } from "@/lib/utils";
@@ -176,6 +177,21 @@ function getProfileNavState(
   };
 }
 
+function NavbarUploadLink({ label }: Readonly<{ label: string }>) {
+  return (
+    <Link
+      to="/bundles/upload"
+      className={cn(
+        buttonVariants({ variant: "outline", size: "lg" }),
+        "gap-2 px-3.5 has-data-[icon=inline-start]:pl-3",
+      )}
+    >
+      <Upload data-icon="inline-start" aria-hidden="true" />
+      {label}
+    </Link>
+  );
+}
+
 function NavbarAccountActions({
   isAuthenticated,
   overflow,
@@ -184,18 +200,7 @@ function NavbarAccountActions({
 
   return (
     <div className="flex shrink-0 items-center gap-2">
-      {!overflow.action && isAuthenticated ? (
-        <Button
-          nativeButton={false}
-          render={<Link to="/bundles/upload" />}
-          variant="brand"
-          size="lg"
-          aria-label={t("ui.nav.upload")}
-        >
-          <Upload aria-hidden="true" />
-          {t("ui.nav.upload")}
-        </Button>
-      ) : null}
+      {!overflow.action && isAuthenticated ? <NavbarUploadLink label={t("ui.nav.upload")} /> : null}
       {!overflow.action && !isAuthenticated ? (
         <Button
           nativeButton={false}
@@ -292,10 +297,7 @@ export const Navbar = ({ className, ...props }: Readonly<React.HTMLAttributes<HT
         <div className="flex items-center gap-2">
           <span data-measure="action">
             {user ? (
-              <Button type="button" variant="brand" size="lg" tabIndex={-1}>
-                <Upload aria-hidden="true" />
-                {t("ui.nav.upload")}
-              </Button>
+              <NavbarUploadLink label={t("ui.nav.upload")} />
             ) : (
               <Button type="button" variant="outline" size="lg" tabIndex={-1}>
                 {t("ui.nav.signIn")}
