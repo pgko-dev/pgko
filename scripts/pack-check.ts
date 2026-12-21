@@ -57,7 +57,7 @@ try {
     const unpacked = join(temp, name);
 
     await mkdir(unpacked);
-    await run(["tar", "-xzf", tarball, "-C", unpacked]);
+    await new Bun.Archive(Bun.file(tarball), { format: "tar" }).extract(unpacked);
 
     const pkgDir = join(unpacked, "package");
     const raw = await readFile(join(pkgDir, "package.json"), "utf8");
