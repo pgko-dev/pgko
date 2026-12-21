@@ -1,6 +1,6 @@
 import * as v from "valibot";
 
-import { BundleListQuerySchema } from "@pgko.dev/schema";
+import { BundleFilterRules, BundleListQuerySchema } from "@pgko.dev/schema";
 
 export const BUNDLE_SORT_FIELDS = [
   "reuploadedAt",
@@ -39,14 +39,23 @@ export type BundleListSearch = v.InferOutput<typeof bundleListSearchSchema>;
 export type BundleSortField = NonNullable<BundleListSearch["sort"]>;
 export type BundleSortOrder = NonNullable<BundleListSearch["order"]>;
 
+function normalizeChartFilters<T extends BundleListSearch>(search: T): T {
+  const worldsEnd = BundleFilterRules.worldsEndDifficulty;
+  // Older links could select WORLD’S END as a level as well as a difficulty.
+  if (search.diff?.includes(worldsEnd) || search.level?.includes("worlds-end")) {
+    return { ...search, diff: [worldsEnd], level: undefined };
+  }
+  return search;
+}
+
 export function validateBundleListSearch(search: Record<string, unknown>) {
-  return v.parse(bundleListSearchSchema, search);
+  return normalizeChartFilters(v.parse(bundleListSearchSchema, search));
 }
 
 export function validateProfileBundleSearch(search: Record<string, unknown>) {
-  return v.parse(profileBundleSearchSchema, search);
+  return normalizeChartFilters(v.parse(profileBundleSearchSchema, search));
 }
 
 export function validateCollaborationBundleSearch(search: Record<string, unknown>) {
-  return v.parse(collaborationBundleSearchSchema, search);
+  return normalizeChartFilters(v.parse(collaborationBundleSearchSchema, search));
 }
