@@ -3,6 +3,9 @@ import type { BundlePublicDetail, SongSummary } from "@pgko.dev/schema";
 export const bundleId = "00000000-0000-4000-8000-000000000001";
 export const songs: SongSummary[] = Array.from({ length: 24 }, (_, index) => ({
   id: `00000000-0000-4000-8000-${String(index + 2).padStart(12, "0")}`,
+  chartKey: `00000000-0000-4000-8000-${String(index + 2).padStart(12, "0")}`,
+  playSongId: 800000 + index,
+  contentHash: "c".repeat(64),
   ugcPath: `fixture-${index + 1}.ugc`,
   songId: `fixture-${index + 1}`,
   title: `Beatmap ${String(index + 1).padStart(2, "0")}`,

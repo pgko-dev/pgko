@@ -43,11 +43,18 @@ export const ProcessResultSchema = v.object({
 });
 export type ProcessResult = v.InferOutput<typeof ProcessResultSchema>;
 
-export const SongSummarySchema = v.object({
-  id: v.string(),
-  ugcPath: v.string(),
+export const Blake3Schema = v.pipe(v.string(), v.regex(/^[a-f0-9]{64}$/));
 
-  songId: v.string(),
+const chartVersion = {
+  chartKey: uuidString(),
+  contentHash: v.nullable(Blake3Schema),
+  playSongId: v.nullable(v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(2000000000))),
+};
+
+export const ChartMetadataSchema = v.object({
+  id: v.string(),
+  ...chartVersion,
+  songId: v.nullable(v.string()),
   title: v.string(),
   artist: v.string(),
   difficulty: v.number(),
@@ -56,7 +63,12 @@ export const SongSummarySchema = v.object({
   weAttribute: v.nullable(v.string()),
   bpm: v.nullable(v.number()),
   designer: v.string(),
+});
+export type ChartMetadata = v.InferOutput<typeof ChartMetadataSchema>;
 
+export const SongSummarySchema = v.object({
+  ...ChartMetadataSchema.entries,
+  ugcPath: v.string(),
   assetReferences: v.nullable(AssetReferencesSchema),
   jacketUrl: v.nullish(v.string()),
   previewUrl: v.nullish(v.string()),
@@ -323,6 +335,7 @@ export const ReplaceBundleBodySchema = v.object({
 export type ReplaceBundleBody = v.InferOutput<typeof ReplaceBundleBodySchema>;
 
 export const BundleListSongSchema = v.object({
+  ...chartVersion,
   id: v.string(),
   title: v.string(),
   artist: v.string(),

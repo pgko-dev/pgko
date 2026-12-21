@@ -3249,7 +3249,7 @@
         "tags": [
           "Bundles"
         ],
-        "description": "List public bundles anonymously. Profile listings include public and profile-only uploads and accepted collaborations. Use /api/bundles/manage for your own uploads, drafts and collaboration inbox.",
+        "description": "List public bundles anonymously. Profile listings include public and profile-only uploads and accepted collaborations. Use /api/bundles/manage for your own uploads, drafts and collaboration inbox. Match installed songs by (bundle id, chartKey) and compare non-null contentHash values per chart, independently of revision.",
         "responses": {
           "200": {
             "description": "",
@@ -3402,6 +3402,33 @@
                             "items": {
                               "type": "object",
                               "properties": {
+                                "chartKey": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "contentHash": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "pattern": "^[a-f0-9]{64}$"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "playSongId": {
+                                  "anyOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 2000000000
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
                                 "id": {
                                   "type": "string"
                                 },
@@ -3452,6 +3479,9 @@
                                 }
                               },
                               "required": [
+                                "chartKey",
+                                "contentHash",
+                                "playSongId",
                                 "id",
                                 "title",
                                 "artist",
@@ -3978,6 +4008,33 @@
                             "items": {
                               "type": "object",
                               "properties": {
+                                "chartKey": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "contentHash": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "pattern": "^[a-f0-9]{64}$"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "playSongId": {
+                                  "anyOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 2000000000
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
                                 "id": {
                                   "type": "string"
                                 },
@@ -4028,6 +4085,9 @@
                                 }
                               },
                               "required": [
+                                "chartKey",
+                                "contentHash",
+                                "playSongId",
                                 "id",
                                 "title",
                                 "artist",
@@ -4632,7 +4692,7 @@
         "tags": [
           "Bundles"
         ],
-        "description": "Get public bundle detail by ID (released only).",
+        "description": "Get public bundle detail by ID (released only). Songs share chartKey, playSongId and contentHash with the current file manifest. Use chartKey within the bundle across revisions. A null contentHash means unknown.",
         "responses": {
           "200": {
             "description": "",
@@ -4735,11 +4795,42 @@
                               "id": {
                                 "type": "string"
                               },
-                              "ugcPath": {
-                                "type": "string"
+                              "chartKey": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "contentHash": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "pattern": "^[a-f0-9]{64}$"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "playSongId": {
+                                "anyOf": [
+                                  {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 2000000000
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
                               },
                               "songId": {
-                                "type": "string"
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
                               },
                               "title": {
                                 "type": "string"
@@ -4777,6 +4868,9 @@
                                 ]
                               },
                               "designer": {
+                                "type": "string"
+                              },
+                              "ugcPath": {
                                 "type": "string"
                               },
                               "assetReferences": {
@@ -4877,7 +4971,9 @@
                             },
                             "required": [
                               "id",
-                              "ugcPath",
+                              "chartKey",
+                              "contentHash",
+                              "playSongId",
                               "songId",
                               "title",
                               "artist",
@@ -4887,6 +4983,7 @@
                               "weAttribute",
                               "bpm",
                               "designer",
+                              "ugcPath",
                               "assetReferences"
                             ]
                           }
@@ -5136,7 +5233,7 @@
         "tags": [
           "Bundles"
         ],
-        "description": "Get original UGC and per-chart media dependencies for previews, update checks and URL refreshes without recording a download. To install a bundle, use GET /api/download/bundles/{bundleId}/files. A ready dependency points to assets[assetId], keyed by the lowercase SHA-256 of downloaded bytes. Sizes are bytes. background is BGIMG, metaBackground is #meta bg, fieldImage is FLDIMG and wall is #meta wall. Video backgrounds (including MP4) and animated images have no downloadable asset. Their references remain visible with a status and reason. Optional failures do not prevent preview. Use signed GET with single byte ranges. Refresh after expiry (one hour) and compare hashes even if revision is unchanged. Private cache lifetime is 30 seconds.",
+        "description": "Get an installation manifest for previews, update checks and URL refreshes without recording a download. To install, use GET /api/download/bundles/{bundleId}/files.\n\nIdentify an installed chart by (bundleId, chartKey). The record id can change on replacement. A revision inherits a chartKey only on a reliable one-to-one match. A missing key can indicate removal or ambiguity. Preserve local versions needed for offline use or replays.\n\nCompare non-null contentHash values even when revision is unchanged. Null means unknown. This BLAKE3 version covers the original UGC bytes and encoding, available image bindings, wall parameters, source audio and processing profile, and required song number substitution. URL renewal and audio repackaging alone do not force reinstallation.\n\nsongId preserves the author text or is null when absent. playSongId is a numeric compatibility mapping shared by compatible difficulties. It can be null before publication or during migration. Apply it to a local copy if needed. The original file is unchanged. Treat path and reference as untrusted archive text.\n\nA pending manifest has no charts or assets. A partial manifest has unavailable entries. A failed manifest has no downloadable chart. For each chart, installStatus is ready when the original, music and declared media are available, partial when only optional media are unavailable, and unavailable without the original or music. Resource availability does not guarantee conversion.\n\nFor each ready dependency, assetId indexes assets and equals the asset's blake3. Verify downloaded bytes against file.blake3 or asset.blake3. Digests are 32-byte BLAKE3 in lowercase hexadecimal. Sizes are bytes. A ready bgm provides sourceBlake3 for the original audio input and audioProfile for its processing specification. Use the output digest for transfers and deduplication.\n\nbackground is BGIMG, metaBackground is #meta bg, fieldImage is FLDIMG and wall is #meta wall. Preserve wallWidth and wallId including zero. Video backgrounds and animated images have no downloadable asset. Their references retain a status and reason.\n\nSigned GET supports single byte ranges. Refresh after expiry (one hour). Recheck the selected chartKey, contentHash, size and individual file digests before resuming. A changed output digest requires a fresh transfer even if contentHash matches. Signed responses are privately cacheable for 30 seconds.",
         "responses": {
           "200": {
             "description": "",
@@ -5148,6 +5245,43 @@
                     "bundleId": {
                       "type": "string",
                       "format": "uuid"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "artist": {
+                      "type": "string"
+                    },
+                    "uploadedBy": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "slug": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ]
+                    },
+                    "tags": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
                     },
                     "revision": {
                       "type": "integer",
@@ -5186,6 +5320,89 @@
                             "type": "string",
                             "format": "uuid"
                           },
+                          "chartKey": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "contentHash": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "pattern": "^[a-f0-9]{64}$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "playSongId": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 2000000000
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "songId": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "artist": {
+                            "type": "string"
+                          },
+                          "difficulty": {
+                            "type": "number"
+                          },
+                          "level": {
+                            "type": "string"
+                          },
+                          "constant": {
+                            "type": "number"
+                          },
+                          "weAttribute": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "bpm": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "designer": {
+                            "type": "string"
+                          },
+                          "installStatus": {
+                            "enum": [
+                              "ready",
+                              "partial",
+                              "unavailable"
+                            ],
+                            "type": "string"
+                          },
                           "path": {
                             "type": "string"
                           },
@@ -5204,7 +5421,7 @@
                                     "type": "integer",
                                     "minimum": 1
                                   },
-                                  "sha256": {
+                                  "blake3": {
                                     "type": "string",
                                     "pattern": "^[a-f0-9]{64}$"
                                   },
@@ -5223,7 +5440,7 @@
                                   "status",
                                   "url",
                                   "size",
-                                  "sha256",
+                                  "blake3",
                                   "contentType",
                                   "encoding"
                                 ]
@@ -5259,21 +5476,10 @@
                           "dependencies": {
                             "type": "array",
                             "items": {
-                              "oneOf": [
+                              "anyOf": [
                                 {
                                   "type": "object",
                                   "properties": {
-                                    "role": {
-                                      "enum": [
-                                        "bgm",
-                                        "jacket",
-                                        "background",
-                                        "fieldImage",
-                                        "metaBackground",
-                                        "wall"
-                                      ],
-                                      "type": "string"
-                                    },
                                     "reference": {
                                       "type": "string"
                                     },
@@ -5295,29 +5501,30 @@
                                     "assetId": {
                                       "type": "string",
                                       "pattern": "^[a-f0-9]{64}$"
+                                    },
+                                    "role": {
+                                      "const": "bgm"
+                                    },
+                                    "sourceBlake3": {
+                                      "type": "string",
+                                      "pattern": "^[a-f0-9]{64}$"
+                                    },
+                                    "audioProfile": {
+                                      "type": "string"
                                     }
                                   },
                                   "required": [
-                                    "role",
                                     "reference",
                                     "status",
-                                    "assetId"
+                                    "assetId",
+                                    "role",
+                                    "sourceBlake3",
+                                    "audioProfile"
                                   ]
                                 },
                                 {
                                   "type": "object",
                                   "properties": {
-                                    "role": {
-                                      "enum": [
-                                        "bgm",
-                                        "jacket",
-                                        "background",
-                                        "fieldImage",
-                                        "metaBackground",
-                                        "wall"
-                                      ],
-                                      "type": "string"
-                                    },
                                     "reference": {
                                       "type": "string"
                                     },
@@ -5332,6 +5539,60 @@
                                       "type": "integer",
                                       "minimum": 0,
                                       "maximum": 2147483647
+                                    },
+                                    "status": {
+                                      "const": "ready"
+                                    },
+                                    "assetId": {
+                                      "type": "string",
+                                      "pattern": "^[a-f0-9]{64}$"
+                                    },
+                                    "role": {
+                                      "enum": [
+                                        "jacket",
+                                        "background",
+                                        "fieldImage",
+                                        "metaBackground",
+                                        "wall"
+                                      ],
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "reference",
+                                    "status",
+                                    "assetId",
+                                    "role"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "reference": {
+                                      "type": "string"
+                                    },
+                                    "wallWidth": {
+                                      "enum": [
+                                        "normal",
+                                        "wide"
+                                      ],
+                                      "type": "string"
+                                    },
+                                    "wallId": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 2147483647
+                                    },
+                                    "role": {
+                                      "enum": [
+                                        "bgm",
+                                        "jacket",
+                                        "background",
+                                        "fieldImage",
+                                        "metaBackground",
+                                        "wall"
+                                      ],
+                                      "type": "string"
                                     },
                                     "status": {
                                       "enum": [
@@ -5352,8 +5613,8 @@
                                     }
                                   },
                                   "required": [
-                                    "role",
                                     "reference",
+                                    "role",
                                     "status",
                                     "reason"
                                   ]
@@ -5364,6 +5625,19 @@
                         },
                         "required": [
                           "id",
+                          "chartKey",
+                          "contentHash",
+                          "playSongId",
+                          "songId",
+                          "title",
+                          "artist",
+                          "difficulty",
+                          "level",
+                          "constant",
+                          "weAttribute",
+                          "bpm",
+                          "designer",
+                          "installStatus",
                           "path",
                           "file",
                           "dependencies"
@@ -5391,7 +5665,7 @@
                                 "type": "integer",
                                 "minimum": 1
                               },
-                              "sha256": {
+                              "blake3": {
                                 "type": "string",
                                 "pattern": "^[a-f0-9]{64}$"
                               },
@@ -5413,7 +5687,7 @@
                               "status",
                               "url",
                               "size",
-                              "sha256",
+                              "blake3",
                               "contentType",
                               "codec",
                               "bitrate",
@@ -5433,7 +5707,7 @@
                                 "type": "integer",
                                 "minimum": 1
                               },
-                              "sha256": {
+                              "blake3": {
                                 "type": "string",
                                 "pattern": "^[a-f0-9]{64}$"
                               },
@@ -5453,7 +5727,7 @@
                               "status",
                               "url",
                               "size",
-                              "sha256",
+                              "blake3",
                               "contentType",
                               "width",
                               "height"
@@ -5465,6 +5739,10 @@
                   },
                   "required": [
                     "bundleId",
+                    "title",
+                    "artist",
+                    "uploadedBy",
+                    "tags",
                     "revision",
                     "status",
                     "expiresAt",
@@ -6213,11 +6491,42 @@
                                   "id": {
                                     "type": "string"
                                   },
-                                  "ugcPath": {
-                                    "type": "string"
+                                  "chartKey": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                  },
+                                  "contentHash": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "pattern": "^[a-f0-9]{64}$"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "playSongId": {
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 2000000000
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
                                   },
                                   "songId": {
-                                    "type": "string"
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
                                   },
                                   "title": {
                                     "type": "string"
@@ -6255,6 +6564,9 @@
                                     ]
                                   },
                                   "designer": {
+                                    "type": "string"
+                                  },
+                                  "ugcPath": {
                                     "type": "string"
                                   },
                                   "assetReferences": {
@@ -6355,7 +6667,9 @@
                                 },
                                 "required": [
                                   "id",
-                                  "ugcPath",
+                                  "chartKey",
+                                  "contentHash",
+                                  "playSongId",
                                   "songId",
                                   "title",
                                   "artist",
@@ -6365,6 +6679,7 @@
                                   "weAttribute",
                                   "bpm",
                                   "designer",
+                                  "ugcPath",
                                   "assetReferences"
                                 ]
                               }
@@ -7172,11 +7487,42 @@
                                   "id": {
                                     "type": "string"
                                   },
-                                  "ugcPath": {
-                                    "type": "string"
+                                  "chartKey": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                  },
+                                  "contentHash": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "pattern": "^[a-f0-9]{64}$"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "playSongId": {
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 2000000000
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
                                   },
                                   "songId": {
-                                    "type": "string"
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
                                   },
                                   "title": {
                                     "type": "string"
@@ -7214,6 +7560,9 @@
                                     ]
                                   },
                                   "designer": {
+                                    "type": "string"
+                                  },
+                                  "ugcPath": {
                                     "type": "string"
                                   },
                                   "assetReferences": {
@@ -7314,7 +7663,9 @@
                                 },
                                 "required": [
                                   "id",
-                                  "ugcPath",
+                                  "chartKey",
+                                  "contentHash",
+                                  "playSongId",
                                   "songId",
                                   "title",
                                   "artist",
@@ -7324,6 +7675,7 @@
                                   "weAttribute",
                                   "bpm",
                                   "designer",
+                                  "ugcPath",
                                   "assetReferences"
                                 ]
                               }
@@ -8023,11 +8375,42 @@
                               "id": {
                                 "type": "string"
                               },
-                              "ugcPath": {
-                                "type": "string"
+                              "chartKey": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "contentHash": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "pattern": "^[a-f0-9]{64}$"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "playSongId": {
+                                "anyOf": [
+                                  {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 2000000000
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
                               },
                               "songId": {
-                                "type": "string"
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
                               },
                               "title": {
                                 "type": "string"
@@ -8065,6 +8448,9 @@
                                 ]
                               },
                               "designer": {
+                                "type": "string"
+                              },
+                              "ugcPath": {
                                 "type": "string"
                               },
                               "assetReferences": {
@@ -8165,7 +8551,9 @@
                             },
                             "required": [
                               "id",
-                              "ugcPath",
+                              "chartKey",
+                              "contentHash",
+                              "playSongId",
                               "songId",
                               "title",
                               "artist",
@@ -8175,6 +8563,7 @@
                               "weAttribute",
                               "bpm",
                               "designer",
+                              "ugcPath",
                               "assetReferences"
                             ]
                           }
@@ -9228,11 +9617,42 @@
                               "id": {
                                 "type": "string"
                               },
-                              "ugcPath": {
-                                "type": "string"
+                              "chartKey": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "contentHash": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "pattern": "^[a-f0-9]{64}$"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "playSongId": {
+                                "anyOf": [
+                                  {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 2000000000
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
                               },
                               "songId": {
-                                "type": "string"
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
                               },
                               "title": {
                                 "type": "string"
@@ -9270,6 +9690,9 @@
                                 ]
                               },
                               "designer": {
+                                "type": "string"
+                              },
+                              "ugcPath": {
                                 "type": "string"
                               },
                               "assetReferences": {
@@ -9370,7 +9793,9 @@
                             },
                             "required": [
                               "id",
-                              "ugcPath",
+                              "chartKey",
+                              "contentHash",
+                              "playSongId",
                               "songId",
                               "title",
                               "artist",
@@ -9380,6 +9805,7 @@
                               "weAttribute",
                               "bpm",
                               "designer",
+                              "ugcPath",
                               "assetReferences"
                             ]
                           }
@@ -10491,11 +10917,42 @@
                               "id": {
                                 "type": "string"
                               },
-                              "ugcPath": {
-                                "type": "string"
+                              "chartKey": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "contentHash": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "pattern": "^[a-f0-9]{64}$"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "playSongId": {
+                                "anyOf": [
+                                  {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 2000000000
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
                               },
                               "songId": {
-                                "type": "string"
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
                               },
                               "title": {
                                 "type": "string"
@@ -10533,6 +10990,9 @@
                                 ]
                               },
                               "designer": {
+                                "type": "string"
+                              },
+                              "ugcPath": {
                                 "type": "string"
                               },
                               "assetReferences": {
@@ -10633,7 +11093,9 @@
                             },
                             "required": [
                               "id",
-                              "ugcPath",
+                              "chartKey",
+                              "contentHash",
+                              "playSongId",
                               "songId",
                               "title",
                               "artist",
@@ -10643,6 +11105,7 @@
                               "weAttribute",
                               "bpm",
                               "designer",
+                              "ugcPath",
                               "assetReferences"
                             ]
                           }
@@ -11211,11 +11674,42 @@
                               "id": {
                                 "type": "string"
                               },
-                              "ugcPath": {
-                                "type": "string"
+                              "chartKey": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "contentHash": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "pattern": "^[a-f0-9]{64}$"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "playSongId": {
+                                "anyOf": [
+                                  {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 2000000000
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
                               },
                               "songId": {
-                                "type": "string"
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
                               },
                               "title": {
                                 "type": "string"
@@ -11253,6 +11747,9 @@
                                 ]
                               },
                               "designer": {
+                                "type": "string"
+                              },
+                              "ugcPath": {
                                 "type": "string"
                               },
                               "assetReferences": {
@@ -11353,7 +11850,9 @@
                             },
                             "required": [
                               "id",
-                              "ugcPath",
+                              "chartKey",
+                              "contentHash",
+                              "playSongId",
                               "songId",
                               "title",
                               "artist",
@@ -11363,6 +11862,7 @@
                               "weAttribute",
                               "bpm",
                               "designer",
+                              "ugcPath",
                               "assetReferences"
                             ]
                           }
@@ -12252,7 +12752,7 @@
                       "type": "string",
                       "maxLength": 2048
                     },
-                    "description": "Map current bundle song IDs to video URLs. Values carry over to replacement songs with the same songId; an empty URL clears the video."
+                    "description": "Map current song record IDs (id) to video URLs. An empty URL clears the video. Only unambiguously matched replacement charts inherit these values."
                   },
                   "tempBundleId": {
                     "type": "string",
@@ -12324,7 +12824,7 @@
                       "type": "string",
                       "maxLength": 2048
                     },
-                    "description": "Map current bundle song IDs to video URLs. Values carry over to replacement songs with the same songId; an empty URL clears the video."
+                    "description": "Map current song record IDs (id) to video URLs. An empty URL clears the video. Only unambiguously matched replacement charts inherit these values."
                   },
                   "tempBundleId": {
                     "type": "string",
@@ -12396,7 +12896,7 @@
                       "type": "string",
                       "maxLength": 2048
                     },
-                    "description": "Map current bundle song IDs to video URLs. Values carry over to replacement songs with the same songId; an empty URL clears the video."
+                    "description": "Map current song record IDs (id) to video URLs. An empty URL clears the video. Only unambiguously matched replacement charts inherit these values."
                   },
                   "tempBundleId": {
                     "type": "string",
@@ -14617,7 +15117,7 @@
         "tags": [
           "Download"
         ],
-        "description": "Request a file manifest to install a bundle. The response matches GET /api/bundles/{bundleId}/files. A manifest with at least one downloadable chart counts as a download attempt, including partial manifests. ZIP and per-file attempts share a five-minute deduplication window per IP address and bundle. For previews, update checks and refreshing expired URLs, use GET /api/bundles/{bundleId}/files.",
+        "description": "Request a file manifest to install a bundle. The response matches GET /api/bundles/{bundleId}/files. Select charts by chartKey and verify files against blake3. A manifest with at least one downloadable chart counts as a download attempt, including partial manifests. ZIP and per-file attempts share a five-minute deduplication window per IP address and bundle. For previews, update checks and refreshing expired URLs, use GET /api/bundles/{bundleId}/files.",
         "responses": {
           "200": {
             "description": "",
@@ -14629,6 +15129,43 @@
                     "bundleId": {
                       "type": "string",
                       "format": "uuid"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "artist": {
+                      "type": "string"
+                    },
+                    "uploadedBy": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "slug": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ]
+                    },
+                    "tags": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
                     },
                     "revision": {
                       "type": "integer",
@@ -14667,6 +15204,89 @@
                             "type": "string",
                             "format": "uuid"
                           },
+                          "chartKey": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "contentHash": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "pattern": "^[a-f0-9]{64}$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "playSongId": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 2000000000
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "songId": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "artist": {
+                            "type": "string"
+                          },
+                          "difficulty": {
+                            "type": "number"
+                          },
+                          "level": {
+                            "type": "string"
+                          },
+                          "constant": {
+                            "type": "number"
+                          },
+                          "weAttribute": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "bpm": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "designer": {
+                            "type": "string"
+                          },
+                          "installStatus": {
+                            "enum": [
+                              "ready",
+                              "partial",
+                              "unavailable"
+                            ],
+                            "type": "string"
+                          },
                           "path": {
                             "type": "string"
                           },
@@ -14685,7 +15305,7 @@
                                     "type": "integer",
                                     "minimum": 1
                                   },
-                                  "sha256": {
+                                  "blake3": {
                                     "type": "string",
                                     "pattern": "^[a-f0-9]{64}$"
                                   },
@@ -14704,7 +15324,7 @@
                                   "status",
                                   "url",
                                   "size",
-                                  "sha256",
+                                  "blake3",
                                   "contentType",
                                   "encoding"
                                 ]
@@ -14740,21 +15360,10 @@
                           "dependencies": {
                             "type": "array",
                             "items": {
-                              "oneOf": [
+                              "anyOf": [
                                 {
                                   "type": "object",
                                   "properties": {
-                                    "role": {
-                                      "enum": [
-                                        "bgm",
-                                        "jacket",
-                                        "background",
-                                        "fieldImage",
-                                        "metaBackground",
-                                        "wall"
-                                      ],
-                                      "type": "string"
-                                    },
                                     "reference": {
                                       "type": "string"
                                     },
@@ -14776,29 +15385,30 @@
                                     "assetId": {
                                       "type": "string",
                                       "pattern": "^[a-f0-9]{64}$"
+                                    },
+                                    "role": {
+                                      "const": "bgm"
+                                    },
+                                    "sourceBlake3": {
+                                      "type": "string",
+                                      "pattern": "^[a-f0-9]{64}$"
+                                    },
+                                    "audioProfile": {
+                                      "type": "string"
                                     }
                                   },
                                   "required": [
-                                    "role",
                                     "reference",
                                     "status",
-                                    "assetId"
+                                    "assetId",
+                                    "role",
+                                    "sourceBlake3",
+                                    "audioProfile"
                                   ]
                                 },
                                 {
                                   "type": "object",
                                   "properties": {
-                                    "role": {
-                                      "enum": [
-                                        "bgm",
-                                        "jacket",
-                                        "background",
-                                        "fieldImage",
-                                        "metaBackground",
-                                        "wall"
-                                      ],
-                                      "type": "string"
-                                    },
                                     "reference": {
                                       "type": "string"
                                     },
@@ -14813,6 +15423,60 @@
                                       "type": "integer",
                                       "minimum": 0,
                                       "maximum": 2147483647
+                                    },
+                                    "status": {
+                                      "const": "ready"
+                                    },
+                                    "assetId": {
+                                      "type": "string",
+                                      "pattern": "^[a-f0-9]{64}$"
+                                    },
+                                    "role": {
+                                      "enum": [
+                                        "jacket",
+                                        "background",
+                                        "fieldImage",
+                                        "metaBackground",
+                                        "wall"
+                                      ],
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "reference",
+                                    "status",
+                                    "assetId",
+                                    "role"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "reference": {
+                                      "type": "string"
+                                    },
+                                    "wallWidth": {
+                                      "enum": [
+                                        "normal",
+                                        "wide"
+                                      ],
+                                      "type": "string"
+                                    },
+                                    "wallId": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 2147483647
+                                    },
+                                    "role": {
+                                      "enum": [
+                                        "bgm",
+                                        "jacket",
+                                        "background",
+                                        "fieldImage",
+                                        "metaBackground",
+                                        "wall"
+                                      ],
+                                      "type": "string"
                                     },
                                     "status": {
                                       "enum": [
@@ -14833,8 +15497,8 @@
                                     }
                                   },
                                   "required": [
-                                    "role",
                                     "reference",
+                                    "role",
                                     "status",
                                     "reason"
                                   ]
@@ -14845,6 +15509,19 @@
                         },
                         "required": [
                           "id",
+                          "chartKey",
+                          "contentHash",
+                          "playSongId",
+                          "songId",
+                          "title",
+                          "artist",
+                          "difficulty",
+                          "level",
+                          "constant",
+                          "weAttribute",
+                          "bpm",
+                          "designer",
+                          "installStatus",
                           "path",
                           "file",
                           "dependencies"
@@ -14872,7 +15549,7 @@
                                 "type": "integer",
                                 "minimum": 1
                               },
-                              "sha256": {
+                              "blake3": {
                                 "type": "string",
                                 "pattern": "^[a-f0-9]{64}$"
                               },
@@ -14894,7 +15571,7 @@
                               "status",
                               "url",
                               "size",
-                              "sha256",
+                              "blake3",
                               "contentType",
                               "codec",
                               "bitrate",
@@ -14914,7 +15591,7 @@
                                 "type": "integer",
                                 "minimum": 1
                               },
-                              "sha256": {
+                              "blake3": {
                                 "type": "string",
                                 "pattern": "^[a-f0-9]{64}$"
                               },
@@ -14934,7 +15611,7 @@
                               "status",
                               "url",
                               "size",
-                              "sha256",
+                              "blake3",
                               "contentType",
                               "width",
                               "height"
@@ -14946,6 +15623,10 @@
                   },
                   "required": [
                     "bundleId",
+                    "title",
+                    "artist",
+                    "uploadedBy",
+                    "tags",
                     "revision",
                     "status",
                     "expiresAt",

@@ -9,6 +9,9 @@ import "./observe-audio";
 
 const song = {
   id: "00000000-0000-4000-8000-000000000002",
+  chartKey: "00000000-0000-4000-8000-000000000002",
+  playSongId: 800000,
+  contentHash: "c".repeat(64),
   ugcPath: "fixture.ugc",
   songId: "fixture",
   title: "Preview fixture",

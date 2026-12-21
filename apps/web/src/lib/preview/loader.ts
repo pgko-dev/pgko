@@ -28,7 +28,7 @@ export function musicUrlFor(manifest: BundleFilesResponse, id: string) {
   const music = entry?.dependencies.find((item) => item.role === "bgm");
   if (music?.status !== "ready") return;
   const asset = manifest.assets[music.assetId];
-  return asset?.contentType === "audio/ogg" && asset.sha256 === music.assetId
+  return asset?.contentType === "audio/ogg" && asset.blake3 === music.assetId
     ? asset.url
     : undefined;
 }
@@ -96,11 +96,11 @@ export class PreviewLoader {
     signal: AbortSignal,
   ): Promise<LoadedBeatmap> {
     let manifest = await this.manifest(bundleId, revision, signal);
-    const key = `${bundleId}:${revision}:${beatmapId}`;
-    let parsed = this.cached.get(key);
     let entry = manifest.charts.find((beatmap) => beatmap.id === beatmapId);
     if (entry?.file.status !== "ready") throw new PreviewLoadError("unavailable");
 
+    const key = `${entry.chartKey}:${entry.file.blake3}:${entry.file.encoding}`;
+    let parsed = this.cached.get(key);
     if (!parsed) {
       let bytes: ArrayBuffer;
       try {
@@ -111,6 +111,8 @@ export class PreviewLoader {
         manifest = await this.manifest(bundleId, revision, signal, true);
         entry = manifest.charts.find((beatmap) => beatmap.id === beatmapId);
         if (entry?.file.status !== "ready") throw new PreviewLoadError("unavailable");
+        if (key !== `${entry.chartKey}:${entry.file.blake3}:${entry.file.encoding}`)
+          throw new PreviewLoadError("revision");
         bytes = await readBeatmap(await fetch(entry.file.url, { signal, credentials: "omit" }));
       }
       parsed = await parseBeatmap(bytes, signal);
