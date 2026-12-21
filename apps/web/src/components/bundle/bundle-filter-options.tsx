@@ -21,7 +21,7 @@ export type BundleFilterValues = Pick<BundleListQuery, "diff" | "level" | "tag">
 type Level = NonNullable<BundleFilterValues["level"]>[number];
 
 const VISIBLE_LEVEL_CHIPS = 4;
-const WORLDS_END_LABEL = getDifficultyAppearance(BundleFilterRules.worldsEndDifficulty).name;
+const WORLDS_END = BundleFilterRules.worldsEndDifficulty;
 const CENTERED_LEVEL_TOGGLE =
   "relative justify-center [&>svg]:absolute [&>svg]:end-1 [&>svg]:top-0.5 [&>svg]:size-2.5!";
 
@@ -29,6 +29,7 @@ function FilterPopover({
   label,
   selectedCount,
   showCount = true,
+  disabled = false,
   icon,
   children,
   contentClassName,
@@ -37,6 +38,7 @@ function FilterPopover({
   label: string;
   selectedCount: number;
   showCount?: boolean;
+  disabled?: boolean;
   icon?: ReactNode;
   children: ReactNode;
   contentClassName?: string;
@@ -48,6 +50,7 @@ function FilterPopover({
     <Popover handle={trigger?.handle}>
       <PopoverTrigger
         {...trigger}
+        disabled={disabled}
         render={<Button variant={active ? "secondary" : "outline"} size="sm" />}
       >
         {icon}
@@ -135,11 +138,22 @@ export function BundleFilterOptions({
   const [levelPopover] = useState(PopoverPrimitive.createHandle);
   const difficulties = value.diff ?? [];
   const selectedDifficulties = new Set(difficulties);
+  const worldsEndSelected = selectedDifficulties.has(WORLDS_END);
+  const toggleDifficulty = (difficulty: (typeof BundleFilterRules.difficulties)[number]) => {
+    if (difficulty === WORLDS_END) {
+      onChange({ ...value, diff: worldsEndSelected ? [] : [WORLDS_END], level: undefined });
+    } else if (selectedDifficulties.has(difficulty)) {
+      onChange({ ...value, diff: difficulties.filter((item) => item !== difficulty) });
+    } else {
+      onChange({
+        ...value,
+        diff: worldsEndSelected ? [difficulty] : [...difficulties, difficulty],
+      });
+    }
+  };
   const selectedLevels = new Set(value.level);
   const levels = BundleFilterRules.levels.filter((level) => selectedLevels.has(level));
-  // Old links can include WORLD’S END as a level. Keep its removal chip outside the overflow.
-  const selectableLevels = levels.filter((level) => level !== "worlds-end");
-  const hiddenLevelCount = selectableLevels.length - VISIBLE_LEVEL_CHIPS;
+  const hiddenLevelCount = levels.length - VISIBLE_LEVEL_CHIPS;
   const tags = value.tag ?? [];
   const levelLabel = t("ui.bundleList.filters.level");
   const otherLabel = t("ui.bundleList.filters.levelOther");
@@ -187,14 +201,7 @@ export function BundleFilterOptions({
                     }
                     className="px-2"
                     selected={selectedDifficulties.has(difficulty)}
-                    onToggle={() =>
-                      onChange({
-                        ...value,
-                        diff: selectedDifficulties.has(difficulty)
-                          ? difficulties.filter((item) => item !== difficulty)
-                          : [...difficulties, difficulty],
-                      })
-                    }
+                    onToggle={() => toggleDifficulty(difficulty)}
                   />
                 );
               })}
@@ -202,7 +209,8 @@ export function BundleFilterOptions({
           </FilterPopover>
           <FilterPopover
             label={levelLabel}
-            selectedCount={selectableLevels.length}
+            selectedCount={levels.length}
+            disabled={worldsEndSelected}
             icon={<ListOrdered />}
             trigger={{ id: levelTriggerId, handle: levelPopover }}
             contentClassName="max-h-(--available-height) overflow-y-auto overscroll-contain"
@@ -285,10 +293,7 @@ export function BundleFilterOptions({
               }
             />
           ))}
-          {selectedLevels.has("worlds-end") && (
-            <FilterChip label={WORLDS_END_LABEL} onRemove={() => setLevel("worlds-end", false)} />
-          )}
-          {selectableLevels.slice(0, VISIBLE_LEVEL_CHIPS).map((level) => (
+          {levels.slice(0, VISIBLE_LEVEL_CHIPS).map((level) => (
             <FilterChip
               key={`level-${level}`}
               label={level === "other" ? otherLabel : level}

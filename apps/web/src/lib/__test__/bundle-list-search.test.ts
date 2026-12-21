@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import {
+  type BundleListSearch,
   validateBundleListSearch,
   validateCollaborationBundleSearch,
   validateProfileBundleSearch,
@@ -12,7 +13,7 @@ describe("bundle list URL state", () => {
       validateBundleListSearch({
         q: "曲",
         diff: [3, 5],
-        level: ["7", "7+", "other", "worlds-end"],
+        level: ["7", "7+", "other"],
         tag: ["remix"],
         sort: "downloads",
         order: "asc",
@@ -23,10 +24,28 @@ describe("bundle list URL state", () => {
     ).toEqual({
       q: "曲",
       diff: [3, 5],
-      level: ["7", "7+", "other", "worlds-end"],
+      level: ["7", "7+", "other"],
       tag: ["remix"],
       sort: "downloads",
       order: "asc",
+    });
+  });
+
+  test("WORLD’S END takes precedence over other chart filters across list routes", () => {
+    const mixed = { diff: [3, 4, 5], level: ["14+"], tag: ["remix"] };
+    const expected: BundleListSearch = { diff: [4], level: undefined, tag: ["remix"] };
+    expect(validateBundleListSearch(mixed)).toEqual(expected);
+    expect(validateProfileBundleSearch({ ...mixed, mode: "draft" })).toEqual({
+      ...expected,
+      mode: "draft",
+    });
+    expect(validateCollaborationBundleSearch({ ...mixed, status: "accepted" })).toEqual({
+      ...expected,
+      status: "accepted",
+    });
+    expect(validateBundleListSearch({ level: ["worlds-end"] })).toEqual({
+      diff: [4],
+      level: undefined,
     });
   });
 

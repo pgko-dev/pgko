@@ -457,6 +457,58 @@ test("many levels stay compact and selectable on a short viewport", async ({ pag
   ).toBeVisible();
 });
 
+test("WORLD’S END replaces ordinary difficulties and clears levels until deselected", async ({
+  page,
+}) => {
+  const requests = await mockBundleList(page);
+  const params = new URLSearchParams({
+    diff: JSON.stringify([3, 5]),
+    level: JSON.stringify(["13+", "other"]),
+    tag: JSON.stringify(["remix"]),
+  });
+  await page.goto(`/e2e/browser/bundle-filters.html?${params}`);
+  const level = page.getByRole("button", { name: "Level", exact: true });
+  const difficulty = page.getByRole("button", { name: "Difficulty", exact: true });
+  const worldsEnd = page.getByRole("button", { name: "WORLD’S END", exact: true });
+  const master = page.getByRole("button", { name: "MASTER", exact: true });
+  await difficulty.click();
+  await worldsEnd.press("Space");
+  await expect(worldsEnd).toHaveAttribute("aria-pressed", "true");
+  await expect(master).toHaveAttribute("aria-pressed", "false");
+  await page.keyboard.press("Escape");
+  await expect(level).toBeDisabled();
+  await expect.poll(() => requests.at(-1)?.searchParams.getAll("diff")).toEqual(["4"]);
+  expect(requests.at(-1)?.searchParams.has("level")).toBe(false);
+  expect(requests.at(-1)?.searchParams.getAll("tag")).toEqual(["remix"]);
+  expect(new URL(page.url()).searchParams.has("level")).toBe(false);
+  await difficulty.click();
+  await master.click();
+  await expect(worldsEnd).toHaveAttribute("aria-pressed", "false");
+  await page.keyboard.press("Escape");
+  await expect(level).toBeEnabled();
+  await expect.poll(() => requests.at(-1)?.searchParams.getAll("diff")).toEqual(["3"]);
+  expect(requests.at(-1)?.searchParams.has("level")).toBe(false);
+});
+
+test("legacy WORLD’S END levels become a single removable difficulty", async ({ page }) => {
+  const requests = await mockBundleList(page);
+  const params = new URLSearchParams({
+    diff: JSON.stringify([3, 5]),
+    level: JSON.stringify(["13+", "worlds-end"]),
+  });
+  await page.goto(`/e2e/browser/bundle-filters.html?${params}`);
+  const level = page.getByRole("button", { name: "Level", exact: true });
+  await expect(level).toBeDisabled();
+  await expect.poll(() => requests.at(-1)?.searchParams.getAll("diff")).toEqual(["4"]);
+  expect(requests.at(-1)?.searchParams.has("level")).toBe(false);
+  await expect.poll(() => new URL(page.url()).searchParams.get("diff")).toBe("[4]");
+  expect(new URL(page.url()).searchParams.has("level")).toBe(false);
+  await page.getByRole("button", { name: "Remove WORLD’S END filter", exact: true }).click();
+  await expect(level).toBeEnabled();
+  await expect.poll(() => requests.at(-1)?.searchParams.has("diff")).toBe(false);
+  expect(requests.at(-1)?.searchParams.has("level")).toBe(false);
+});
+
 test("URL state survives refresh and clears without adding typing history", async ({ page }) => {
   const requests = await mockBundleList(page);
   const params = new URLSearchParams({
@@ -464,7 +516,7 @@ test("URL state survives refresh and clears without adding typing history", asyn
     sort: "title",
     order: "asc",
     diff: JSON.stringify([3, 5]),
-    level: JSON.stringify(["13+", "worlds-end"]),
+    level: JSON.stringify(["13+", "other"]),
     tag: JSON.stringify(["remix"]),
   });
   await page.goto(`/e2e/browser/bundle-filters.html?${params}`);
@@ -475,9 +527,7 @@ test("URL state survives refresh and clears without adding typing history", asyn
     page.getByRole("button", { name: "Remove MASTER filter", exact: true }),
   ).toBeVisible();
   await expect.poll(() => requests.at(-1)?.searchParams.getAll("diff")).toEqual(["3", "5"]);
-  await expect
-    .poll(() => requests.at(-1)?.searchParams.getAll("level"))
-    .toEqual(["13+", "worlds-end"]);
+  await expect.poll(() => requests.at(-1)?.searchParams.getAll("level")).toEqual(["13+", "other"]);
   await expect.poll(() => requests.at(-1)?.searchParams.getAll("tag")).toEqual(["remix"]);
   const historyLength = await page.evaluate(() => history.length);
 
@@ -495,15 +545,15 @@ test("URL state survives refresh and clears without adding typing history", asyn
   await expect(
     page.getByRole("button", { name: "Remove remix filter", exact: true }),
   ).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "Remove WORLD’S END filter", exact: true }),
-  ).toHaveText("WORLD’S END");
+  await expect(page.getByRole("button", { name: "Remove Other filter", exact: true })).toHaveText(
+    "Other",
+  );
   await expect(page.getByRole("button", { name: "Remove 13+ filter", exact: true })).toHaveText(
     "13+",
   );
   expect(page.url()).toBe(sharedUrl);
 
-  await page.getByRole("button", { name: "Remove WORLD’S END filter", exact: true }).click();
+  await page.getByRole("button", { name: "Remove Other filter", exact: true }).click();
   await expect.poll(() => requests.at(-1)?.searchParams.getAll("level")).toEqual(["13+"]);
   await page.getByRole("button", { name: "Clear search", exact: true }).click();
   await page.getByRole("button", { name: "Clear", exact: true }).click();
