@@ -137,15 +137,12 @@ export function BundleFilterOptions({
   const selectedDifficulties = new Set(difficulties);
   const selectedLevels = new Set(value.level);
   const levels = BundleFilterRules.levels.filter((level) => selectedLevels.has(level));
-  const hiddenLevelCount = levels.length - VISIBLE_LEVEL_CHIPS;
+  // Old links can include WORLD’S END as a level. Keep its removal chip outside the overflow.
+  const selectableLevels = levels.filter((level) => level !== "worlds-end");
+  const hiddenLevelCount = selectableLevels.length - VISIBLE_LEVEL_CHIPS;
   const tags = value.tag ?? [];
   const levelLabel = t("ui.bundleList.filters.level");
-  const specialLevelLabels = {
-    other: t("ui.bundleList.filters.levelOther"),
-    "worlds-end": WORLDS_END_LABEL,
-  };
-  const getLevelLabel = (level: Level) =>
-    level === "other" || level === "worlds-end" ? specialLevelLabels[level] : level;
+  const otherLabel = t("ui.bundleList.filters.levelOther");
   const setLevel = (level: Level, checked: boolean) =>
     onChange({
       ...value,
@@ -205,7 +202,7 @@ export function BundleFilterOptions({
           </FilterPopover>
           <FilterPopover
             label={levelLabel}
-            selectedCount={levels.length}
+            selectedCount={selectableLevels.length}
             icon={<ListOrdered />}
             trigger={{ id: levelTriggerId, handle: levelPopover }}
             contentClassName="max-h-(--available-height) overflow-y-auto overscroll-contain"
@@ -222,17 +219,12 @@ export function BundleFilterOptions({
               ))}
             </div>
             <Separator />
-            <div className="grid grid-cols-2 gap-1.5">
-              {BundleFilterRules.specialLevels.map((level) => (
-                <FilterToggle
-                  key={level}
-                  label={specialLevelLabels[level]}
-                  className={CENTERED_LEVEL_TOGGLE}
-                  selected={selectedLevels.has(level)}
-                  onToggle={() => toggleLevel(level)}
-                />
-              ))}
-            </div>
+            <FilterToggle
+              label={otherLabel}
+              className={CENTERED_LEVEL_TOGGLE}
+              selected={selectedLevels.has("other")}
+              onToggle={() => toggleLevel("other")}
+            />
           </FilterPopover>
           <FilterPopover
             label={t("ui.bundleList.filters.tags")}
@@ -293,10 +285,13 @@ export function BundleFilterOptions({
               }
             />
           ))}
-          {levels.slice(0, VISIBLE_LEVEL_CHIPS).map((level) => (
+          {selectedLevels.has("worlds-end") && (
+            <FilterChip label={WORLDS_END_LABEL} onRemove={() => setLevel("worlds-end", false)} />
+          )}
+          {selectableLevels.slice(0, VISIBLE_LEVEL_CHIPS).map((level) => (
             <FilterChip
               key={`level-${level}`}
-              label={getLevelLabel(level)}
+              label={level === "other" ? otherLabel : level}
               onRemove={() => setLevel(level, false)}
             />
           ))}

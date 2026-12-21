@@ -112,6 +112,10 @@ test("quick filters serialize combined criteria and Enter tags without a video f
   await expect(page.getByRole("button", { name: "Constant", exact: true })).toHaveCount(0);
   const difficultyButton = page.getByRole("button", { name: "Difficulty", exact: true });
   await difficultyButton.click();
+  const worldsEnd = page.getByRole("button", { name: "WORLD’S END", exact: true });
+  await worldsEnd.press("Space");
+  await expect.poll(() => requests.at(-1)?.getAll("diff")).toEqual(["4"]);
+  await worldsEnd.press("Space");
   await page.getByRole("button", { name: "MASTER", exact: true }).click();
   await page.getByRole("button", { name: "ULTIMA", exact: true }).click();
   await page.keyboard.press("Escape");
@@ -121,7 +125,7 @@ test("quick filters serialize combined criteria and Enter tags without a video f
   const levelButton = page.getByRole("button", { name: "Level", exact: true });
   await levelButton.click();
   const levelPopup = page.getByRole("dialog", { name: "Level", exact: true });
-  await expect(levelPopup.locator('[aria-pressed="false"]')).toHaveCount(27);
+  await expect(levelPopup.locator('[aria-pressed="false"]')).toHaveCount(26);
   const level7 = levelPopup.getByRole("button", { name: "7", exact: true });
   const level7Plus = levelPopup.getByRole("button", { name: "7+", exact: true });
   await level7Plus.press("Space");
@@ -129,15 +133,15 @@ test("quick filters serialize combined criteria and Enter tags without a video f
   await expect(level7Plus).toBeFocused();
   await expect(level7).toHaveAttribute("aria-pressed", "false");
   await levelPopup.getByRole("button", { name: "Other", exact: true }).click();
-  await levelPopup.getByRole("button", { name: "WORLD’S END", exact: true }).click();
+  await expect(levelPopup.getByRole("button", { name: "WORLD’S END" })).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(levelButton).toBeFocused();
-  await expect(levelButton.getByText("3", { exact: true })).toBeVisible();
-  await expect.poll(() => requests.at(-1)?.getAll("level")).toEqual(["7+", "other", "worlds-end"]);
+  await expect(levelButton.getByText("2", { exact: true })).toBeVisible();
+  await expect.poll(() => requests.at(-1)?.getAll("level")).toEqual(["7+", "other"]);
   const levelChip = page.getByRole("button", { name: "Remove 7+ filter", exact: true });
   await expect(levelChip).toHaveText("7+");
   await levelChip.click();
-  await expect.poll(() => requests.at(-1)?.getAll("level")).toEqual(["other", "worlds-end"]);
+  await expect.poll(() => requests.at(-1)?.getAll("level")).toEqual(["other"]);
 
   await page.getByRole("button", { name: "Tags", exact: true }).click();
   const tag = page.getByRole("combobox", { name: "Tags", exact: true });
@@ -174,7 +178,7 @@ test("quick filters serialize combined criteria and Enter tags without a video f
     level: requests.at(-1)!.getAll("level"),
   }).toEqual({
     diff: ["3", "5"],
-    level: ["other", "worlds-end"],
+    level: ["other"],
     tag: ["remix", "original"],
     q: "song",
     sort: "reuploadedAt",
@@ -234,7 +238,7 @@ test("filters and popovers fit a narrow screen in both themes", async ({ page },
         await page.screenshot({ path: testInfo.outputPath(`mobile-${theme}.png`) });
       }
       if (filter === "Level") {
-        await expect(popup.locator('[aria-pressed="false"]')).toHaveCount(27);
+        await expect(popup.locator('[aria-pressed="false"]')).toHaveCount(26);
         const level = popup.getByRole("button", { name: "7+", exact: true });
         const other = popup.getByRole("button", { name: "Other", exact: true });
         await level.click();
@@ -313,7 +317,7 @@ test("sorter and filters share space then wrap as independent groups", async ({
   await expect(page.getByRole("dialog")).toBeHidden();
   await page.getByRole("button", { name: "Level", exact: true }).click();
   const levels = page.getByRole("dialog", { name: "Level", exact: true });
-  for (const name of ["6", "7", "7+", "13+", "15+", "WORLD’S END"]) {
+  for (const name of ["6", "7", "7+", "13+", "15+", "Other"]) {
     await levels.getByRole("button", { name, exact: true }).click();
   }
   await expect(levels).toHaveCSS("opacity", "1");
@@ -411,7 +415,7 @@ test("many levels stay compact and selectable on a short viewport", async ({ pag
     "15+",
     "16",
   ];
-  const levels = [...numberedLevels, "other", "worlds-end"];
+  const levels = [...numberedLevels, "other"];
   const params = new URLSearchParams({
     diff: JSON.stringify([3]),
     level: JSON.stringify(levels),
@@ -420,12 +424,12 @@ test("many levels stay compact and selectable on a short viewport", async ({ pag
   await page.setViewportSize({ width: 320, height: 340 });
   await page.goto(`/e2e/browser/bundle-filters.html?${params}`);
   await expect(page.getByRole("button", { name: /^Remove \d+ filter$/ })).toHaveCount(4);
-  const more = page.getByRole("button", { name: "Show more selected levels (23)", exact: true });
-  await expect(more).toHaveText("+23");
+  const more = page.getByRole("button", { name: "Show more selected levels (22)", exact: true });
+  await expect(more).toHaveText("+22");
   await more.press("Enter");
 
   const popup = page.getByRole("dialog", { name: "Level", exact: true });
-  await expect(popup.getByRole("button", { pressed: true })).toHaveCount(27);
+  await expect(popup.getByRole("button", { pressed: true })).toHaveCount(26);
   await expect(popup.getByRole("button", { name: "Clear levels", exact: true })).toHaveCount(0);
   await expect(popup).toHaveCSS("opacity", "1");
   await expect
@@ -436,7 +440,7 @@ test("many levels stay compact and selectable on a short viewport", async ({ pag
   expect(bounds.y + bounds.height).toBeLessThanOrEqual(340);
   await expect.poll(() => requests.at(-1)?.searchParams.getAll("level")).toEqual(levels);
 
-  const lastLevel = popup.getByRole("button", { name: "WORLD’S END", exact: true });
+  const lastLevel = popup.getByRole("button", { name: "Other", exact: true });
   await lastLevel.click();
   await expect(lastLevel).toHaveAttribute("aria-pressed", "false");
   await expect
@@ -444,7 +448,7 @@ test("many levels stay compact and selectable on a short viewport", async ({ pag
     .toEqual(levels.slice(0, -1));
   await page.keyboard.press("Escape");
   await expect(popup).toBeHidden();
-  await expect(page.getByRole("button", { name: "Show more selected levels (22)" })).toBeFocused();
+  await expect(page.getByRole("button", { name: "Show more selected levels (21)" })).toBeFocused();
   await expect(
     page.getByRole("button", { name: "Remove MASTER filter", exact: true }),
   ).toBeVisible();
@@ -499,6 +503,8 @@ test("URL state survives refresh and clears without adding typing history", asyn
   );
   expect(page.url()).toBe(sharedUrl);
 
+  await page.getByRole("button", { name: "Remove WORLD’S END filter", exact: true }).click();
+  await expect.poll(() => requests.at(-1)?.searchParams.getAll("level")).toEqual(["13+"]);
   await page.getByRole("button", { name: "Clear search", exact: true }).click();
   await page.getByRole("button", { name: "Clear", exact: true }).click();
   await expect.poll(() => new URL(page.url()).searchParams.has("q")).toBe(false);
