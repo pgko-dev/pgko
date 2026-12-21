@@ -1,9 +1,50 @@
-import { BundleFilesResponseSchema, type BundleFilesResponse } from "@pgko.dev/schema";
+import * as v from "valibot";
+
+import { BundleFilesResponseSchema } from "@pgko.dev/schema";
 import type { ChartDiagnostic, ChartLayout, PreparedChart, UgcChart } from "@pgko.dev/ugc-render";
 
 import { apiClient } from "@/lib/api";
 
 import { parseInWorker } from "./worker-client";
+
+// The previous manifest uses a separate digest namespace. Only read preview fields.
+const sha256 = v.pipe(v.string(), v.regex(/^[a-f0-9]{64}$/));
+const unavailable = v.picklist(["missing", "failed", "unsupported"]);
+const legacy = v.object({
+  ...v.pick(BundleFilesResponseSchema, ["bundleId", "revision", "status"]).entries,
+  title: v.optional(v.never()),
+  charts: v.array(
+    v.object({
+      id: v.string(),
+      file: v.variant("status", [
+        v.object({
+          status: v.literal("ready"),
+          url: v.string(),
+          sha256,
+          encoding: v.picklist(["utf-8", "shift_jis"]),
+        }),
+        v.object({ status: unavailable }),
+      ]),
+      dependencies: v.array(
+        v.variant("status", [
+          v.object({ role: v.string(), status: v.literal("ready"), assetId: sha256 }),
+          v.object({ role: v.string(), status: unavailable }),
+        ]),
+      ),
+    }),
+  ),
+  assets: v.record(sha256, v.object({ url: v.string(), contentType: v.string(), sha256 })),
+});
+const previewSchema = v.union([BundleFilesResponseSchema, legacy]);
+type PreviewManifest = v.InferOutput<typeof previewSchema>;
+
+function cacheKey(entry: PreviewManifest["charts"][number]) {
+  const file = entry.file;
+  if (file.status !== "ready") throw new PreviewLoadError("unavailable");
+  const id = "chartKey" in entry ? entry.chartKey : entry.id;
+  const hash = "blake3" in file ? "blake3:" + file.blake3 : "sha256:" + file.sha256;
+  return `${id}:${hash}:${file.encoding}`;
+}
 
 export class PreviewLoadError extends Error {
   readonly code: "pending" | "unavailable" | "invalid" | "revision" | "network" | "timeout";
@@ -23,14 +64,13 @@ export type LoadedBeatmap = {
   musicUrl?: string;
   revision: number;
 };
-export function musicUrlFor(manifest: BundleFilesResponse, id: string) {
+export function musicUrlFor(manifest: PreviewManifest, id: string) {
   const entry = manifest.charts.find((chart) => chart.id === id);
   const music = entry?.dependencies.find((item) => item.role === "bgm");
   if (music?.status !== "ready") return;
   const asset = manifest.assets[music.assetId];
-  return asset?.contentType === "audio/ogg" && asset.sha256 === music.assetId
-    ? asset.url
-    : undefined;
+  if (asset?.contentType !== "audio/ogg") return;
+  if (("blake3" in asset ? asset.blake3 : asset.sha256) === music.assetId) return asset.url;
 }
 
 async function readBeatmap(response: Response): Promise<ArrayBuffer> {
@@ -72,14 +112,10 @@ export class PreviewLoader {
       this.cached.clear();
       this.scope = scope;
     }
-    const manifest = await apiClient.get(
-      `/api/bundles/${bundleId}/files`,
-      BundleFilesResponseSchema,
-      {
-        signal,
-        cache: renew ? "no-store" : undefined,
-      },
-    );
+    const manifest = await apiClient.get(`/api/bundles/${bundleId}/files`, previewSchema, {
+      signal,
+      cache: renew ? "no-store" : undefined,
+    });
     signal.throwIfAborted();
     if (manifest.bundleId !== bundleId || manifest.revision !== revision) {
       this.cached.clear();
@@ -96,11 +132,11 @@ export class PreviewLoader {
     signal: AbortSignal,
   ): Promise<LoadedBeatmap> {
     let manifest = await this.manifest(bundleId, revision, signal);
-    const key = `${bundleId}:${revision}:${beatmapId}`;
-    let parsed = this.cached.get(key);
     let entry = manifest.charts.find((beatmap) => beatmap.id === beatmapId);
     if (entry?.file.status !== "ready") throw new PreviewLoadError("unavailable");
 
+    const key = cacheKey(entry);
+    let parsed = this.cached.get(key);
     if (!parsed) {
       let bytes: ArrayBuffer;
       try {
@@ -111,6 +147,7 @@ export class PreviewLoader {
         manifest = await this.manifest(bundleId, revision, signal, true);
         entry = manifest.charts.find((beatmap) => beatmap.id === beatmapId);
         if (entry?.file.status !== "ready") throw new PreviewLoadError("unavailable");
+        if (key !== cacheKey(entry)) throw new PreviewLoadError("revision");
         bytes = await readBeatmap(await fetch(entry.file.url, { signal, credentials: "omit" }));
       }
       parsed = await parseBeatmap(bytes, signal);

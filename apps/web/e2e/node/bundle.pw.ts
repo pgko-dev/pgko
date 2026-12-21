@@ -52,6 +52,10 @@ async function mockFiles(
     await route.fulfill({
       json: {
         bundleId,
+        title: "Collection",
+        artist: "Artist",
+        tags: [],
+        uploadedBy: { id: bundleId, name: "Author" },
         revision: 1,
         status: options.pending && manifestRequests === 1 ? "pending" : "partial",
         assets: {
@@ -62,7 +66,7 @@ async function mockFiles(
             height: 300,
             url: `${origin}/unused.webp`,
             size: 987,
-            sha256: "e".repeat(64),
+            blake3: "e".repeat(64),
           },
           ...(options.missingMusic
             ? {}
@@ -73,7 +77,7 @@ async function mockFiles(
                   codec: "opus",
                   sampleRate: 48000,
                   bitrate: 128000,
-                  sha256: "a".repeat(64),
+                  blake3: "a".repeat(64),
                   size: opus.byteLength,
                   url: options.opus
                     ? `${musicOrigin.origin}/fixture.opus`
@@ -85,6 +89,19 @@ async function mockFiles(
         charts: [
           {
             id: beatmapId,
+            chartKey: beatmapId,
+            contentHash: "c".repeat(64),
+            playSongId: 800000,
+            songId: "fixture",
+            title: "Test",
+            artist: "Test",
+            difficulty: 3,
+            level: "13+",
+            constant: 13.5,
+            weAttribute: null,
+            bpm: 120,
+            designer: "Fixture",
+            installStatus: options.missingMusic ? "unavailable" : "partial",
             path: "fixture.ugc",
             file: {
               status: "ready",
@@ -94,7 +111,7 @@ async function mockFiles(
                   : `${origin}/fixture.ugc`,
               contentType: "application/octet-stream",
               encoding: "utf-8",
-              sha256: "d".repeat(64),
+              blake3: "d".repeat(64),
               size: 321,
             },
             dependencies: [
@@ -110,7 +127,12 @@ async function mockFiles(
                 reference: musicReference,
                 ...(options.missingMusic
                   ? { status: "missing", reason: "missing_source" }
-                  : { status: "ready", assetId: "a".repeat(64) }),
+                  : {
+                      status: "ready",
+                      assetId: "a".repeat(64),
+                      sourceBlake3: "b".repeat(64),
+                      audioProfile: "opus-v1-128000",
+                    }),
               },
             ],
           },

@@ -13,6 +13,17 @@ const validHeader = [
   "@CONST\t1",
 ].join("\n");
 
+test("distinguishes absent, empty and non-numeric author numbers", async () => {
+  for (const [line, expected] of [
+    ["", null],
+    ["@SONGID\t", ""],
+    ["@SONGID\tcustom-A", "custom-A"],
+  ] as const) {
+    const ugc = validHeader.replace("@SONGID\ttest", line);
+    expect((await parseUgc(new Response(ugc).body!)).header.songId).toBe(expected);
+  }
+});
+
 test("keeps exact music, jacket, and background references", async () => {
   const header = [
     validHeader,

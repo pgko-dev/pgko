@@ -27,13 +27,17 @@ async function setup(
     return route.fulfill({
       json: {
         bundleId,
+        title: "Collection",
+        artist: "Artist",
+        tags: [],
+        uploadedBy: { id: bundleId, name: "Author" },
         revision: getRevision(),
         status: "ready",
         expiresAt: new Date(Date.now() + 3600_000).toISOString(),
         assets: {
           ["a".repeat(64)]: {
             status: "ready",
-            sha256: "a".repeat(64),
+            blake3: "a".repeat(64),
             size: 987,
             contentType: "audio/ogg",
             codec: "opus",
@@ -43,18 +47,26 @@ async function setup(
           },
         },
         charts: songs.map((song) => ({
-          id: song.id,
+          ...song,
+          installStatus: "ready",
           path: song.ugcPath,
           file: {
             status: "ready",
             url: `${test.info().project.use.baseURL}/${song.ugcPath}`,
             contentType: "application/octet-stream",
             encoding: "utf-8",
-            sha256: "d".repeat(64),
+            blake3: "d".repeat(64),
             size: 321,
           },
           dependencies: [
-            { role: "bgm", status: "ready", reference: "fixture.wav", assetId: "a".repeat(64) },
+            {
+              role: "bgm",
+              status: "ready",
+              reference: "fixture.wav",
+              assetId: "a".repeat(64),
+              sourceBlake3: "b".repeat(64),
+              audioProfile: "opus-v1-128000",
+            },
           ],
         })),
       },

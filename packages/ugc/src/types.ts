@@ -7,7 +7,7 @@ export const UgcIssueSchema = v.object({
 export type UgcIssue = v.InferOutput<typeof UgcIssueSchema>;
 
 export const UgcHeaderSchema = v.object({
-  songId: v.string(),
+  songId: v.nullable(v.string()),
   title: v.string(),
   artist: v.string(),
   designer: v.string(),

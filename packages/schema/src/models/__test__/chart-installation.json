@@ -1,0 +1,153 @@
+{
+  "manifest": {
+    "bundleId": "01900000-0000-7000-8000-000000000001",
+    "revision": 2,
+    "title": "Pulse",
+    "artist": "Example",
+    "uploadedBy": {
+      "id": "01900000-0000-7000-8000-000000000000",
+      "name": "Demo"
+    },
+    "tags": [],
+    "status": "partial",
+    "expiresAt": "2030-01-01T01:00:00.000Z",
+    "charts": [
+      {
+        "id": "01900000-0000-7000-8000-000000000006",
+        "chartKey": "01900000-0000-7000-8000-000000000002",
+        "contentHash": "b6478ff56afa48b8e499c1f304dd9d3fc12fe60effd19273a155e219cd47192e",
+        "songId": "pulse-A",
+        "playSongId": 800000,
+        "title": "Pulse",
+        "artist": "Example",
+        "designer": "Demo",
+        "difficulty": 2,
+        "level": "2",
+        "constant": 2,
+        "bpm": 120,
+        "weAttribute": null,
+        "installStatus": "ready",
+        "path": "charts/2.ugc",
+        "file": {
+          "status": "ready",
+          "url": "https://files.example.test/2.ugc",
+          "size": 192,
+          "blake3": "dfc5435e3bf8d75fbaebdfeb6c7f5ebc05c7254bdfdc4b54a7b6acc87f2744c1",
+          "encoding": "utf-8",
+          "contentType": "application/octet-stream"
+        },
+        "dependencies": [
+          {
+            "role": "bgm",
+            "reference": "../pulse.flac",
+            "status": "ready",
+            "sourceBlake3": "bfebf5e6c931745811840e9731d410d906e2754bf99d8e4ffba665704112d6b3",
+            "audioProfile": "opus-v1-128000",
+            "assetId": "bf702f171beea81a93d12bdf926fb86501ebbf870281627b122bf61d6d47a4ed"
+          }
+        ]
+      },
+      {
+        "id": "01900000-0000-7000-8000-000000000007",
+        "chartKey": "01900000-0000-7000-8000-000000000003",
+        "contentHash": "3893aa4620153a7414569c5a25dc5721c0908a3293c2aa0b326f26e71c4fd2ed",
+        "songId": "pulse-A",
+        "playSongId": 800000,
+        "title": "Pulse",
+        "artist": "Example",
+        "designer": "Demo",
+        "difficulty": 3,
+        "level": "3",
+        "constant": 3,
+        "bpm": 120,
+        "weAttribute": null,
+        "installStatus": "partial",
+        "path": "charts/3.ugc",
+        "file": {
+          "status": "ready",
+          "url": "https://files.example.test/3.ugc",
+          "size": 231,
+          "blake3": "7fc0bd96ba8956c0596483a0cce24e163546757ae9b3799a91705d3177f0457b",
+          "encoding": "utf-8",
+          "contentType": "application/octet-stream"
+        },
+        "dependencies": [
+          {
+            "role": "bgm",
+            "reference": "../pulse.flac",
+            "status": "ready",
+            "sourceBlake3": "bfebf5e6c931745811840e9731d410d906e2754bf99d8e4ffba665704112d6b3",
+            "audioProfile": "opus-v1-128000",
+            "assetId": "bf702f171beea81a93d12bdf926fb86501ebbf870281627b122bf61d6d47a4ed"
+          },
+          {
+            "role": "wall",
+            "reference": "../missing.png",
+            "wallWidth": "wide",
+            "wallId": 0,
+            "status": "missing",
+            "reason": "missing_source"
+          }
+        ]
+      }
+    ],
+    "assets": {
+      "bf702f171beea81a93d12bdf926fb86501ebbf870281627b122bf61d6d47a4ed": {
+        "status": "ready",
+        "url": "https://files.example.test/pulse.opus",
+        "size": 4598,
+        "blake3": "bf702f171beea81a93d12bdf926fb86501ebbf870281627b122bf61d6d47a4ed",
+        "contentType": "audio/ogg",
+        "codec": "opus",
+        "bitrate": 128000,
+        "sampleRate": 48000
+      }
+    }
+  },
+  "vectors": [
+    {
+      "chartKey": "01900000-0000-7000-8000-000000000002",
+      "descriptor": [
+        "pgko.chart",
+        1,
+        "dfc5435e3bf8d75fbaebdfeb6c7f5ebc05c7254bdfdc4b54a7b6acc87f2744c1",
+        "utf-8",
+        [
+          ["bfebf5e6c931745811840e9731d410d906e2754bf99d8e4ffba665704112d6b3", "opus-v1-128000"],
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [1, 800000]
+      ],
+      "contentHash": "b6478ff56afa48b8e499c1f304dd9d3fc12fe60effd19273a155e219cd47192e"
+    },
+    {
+      "chartKey": "01900000-0000-7000-8000-000000000003",
+      "descriptor": [
+        "pgko.chart",
+        1,
+        "7fc0bd96ba8956c0596483a0cce24e163546757ae9b3799a91705d3177f0457b",
+        "utf-8",
+        [
+          ["bfebf5e6c931745811840e9731d410d906e2754bf99d8e4ffba665704112d6b3", "opus-v1-128000"],
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [1, 800000]
+      ],
+      "contentHash": "3893aa4620153a7414569c5a25dc5721c0908a3293c2aa0b326f26e71c4fd2ed"
+    }
+  ],
+  "filesBase64": {
+    "pulse.opus": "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",
+    "2.ugc": "QFZFUgk4DQpAVElDS1MJNDgwDQpAU09OR0lECXB1bHNlLUENCkBUSVRMRQlQdWxzZQ0KQEFSVElTVAlFeGFtcGxlDQpAREVTSUdOCURlbW8NCkBESUZGCTINCkBMRVZFTAkyDQpAQ09OU1QJMg0KQE1BSU5CUE0JMTIwDQpAQkdNCS4uL3B1bHNlLmZsYWMNCkBFTkRIRUFEDQpAQlBNCTAnMAkxMjANCkBCRUFUCTAJNAk0DQojMCcwOnQwNA0K",
+    "3.ugc": "QFZFUgk4DQpAVElDS1MJNDgwDQpAU09OR0lECXB1bHNlLUENCkBUSVRMRQlQdWxzZQ0KQEFSVElTVAlFeGFtcGxlDQpAREVTSUdOCURlbW8NCkBESUZGCTMNCkBMRVZFTAkzDQpAQ09OU1QJMw0KQE1BSU5CUE0JMTIwDQpAQkdNCS4uL3B1bHNlLmZsYWMNCkBDTVQJI21ldGEgd2FsbCAuLi9taXNzaW5nLnBuZyB3aWRlIDANCkBFTkRIRUFEDQpAQlBNCTAnMAkxMjANCkBCRUFUCTAJNAk0DQojMCcwOnQwNA0K"
+  },
+  "sourceBase64": "ZkxhQwAAACIEAAQAAAALAAFkAfQA8AAAD6AA3U9DW8e825jIMHFMjSB6hAAAOwwAAABMYXZmNjMuMS4xMDICAAAACwAAAHRpdGxlPVB1bHNlFAAAAGVuY29kZXI9TGF2ZjYzLjEuMTAy//ikCADBTgAABWsKMg3FD7YPzQ4FCpTmJ//GJ/5AGdgSH/RA975LAAFJTMKSEQ0mUKQLAzhSZk4ZknKBfCkwiGkpwyZJhYaHCIQocMyh0CkOYUMQkTJQ5nJTPJhEJJKHKBSHDJTnlCUhSUCoUlMwpIRDSZQpAsDOFJmThmScoF8KTCIaSnDJkmFhocIhChwzKHQKQ5hQxCRMlDmclM8mEQkkocoFIcMlOeUJSEAQQwAJQJyTCRgQgIFwhEhh5JYRCSIYShmFCJMCJDJ4SCHh5JlIFQIk4UhQ5SBEoYThklMCJKQLJkLmcySkkoRAplDKgFkpMKUKBEhEDQnAghyQiYTNAlCIZCMDhcDiBEMoUMpw0oUAiYYESTTJmYEQ2GhmZmZ4UphhTChLMpmFDKFMLkwygUnSSIcJEIcKYWFCUCITJSgEAMRH///////////////////////////////////+CFX/+KQIAcYAAAC2Dv/4pAgCzwAAAAKG//h0CAMDn8MAAADlwg=="
+}

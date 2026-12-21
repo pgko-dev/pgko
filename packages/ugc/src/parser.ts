@@ -138,7 +138,7 @@ export async function parseUgc(
   input: ReadableStream<Uint8Array<ArrayBuffer>>,
   encoding: UgcTextEncoding = "utf-8",
 ): Promise<Ugc> {
-  const header: Partial<UgcHeader> = { comments: [] };
+  const header: Partial<UgcHeader> = { songId: null, comments: [] };
   let currentLineNumber = 0;
 
   await readHeaderLines(
