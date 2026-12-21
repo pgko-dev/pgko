@@ -1,6 +1,4 @@
-import * as v from "valibot";
-
-import { BundleFilesResponseSchema } from "@pgko.dev/schema";
+import { BundleFilesResponseSchema, type BundleFilesResponse } from "@pgko.dev/schema";
 import type { ChartDiagnostic, ChartLayout, PreparedChart, UgcChart } from "@pgko.dev/ugc-render";
 
 import { apiClient } from "@/lib/api";
@@ -25,37 +23,10 @@ export type LoadedBeatmap = {
   musicUrl?: string;
   revision: number;
 };
-// Rollout bridge for the previous API. Remove once all origins have switched.
-const previousFile = v.variant("status", [
-  v.object({ status: v.literal("ready"), url: v.string() }),
-  v.object({ status: v.picklist(["missing", "failed"]) }),
-]);
-const manifestSchema = v.union([
-  BundleFilesResponseSchema,
-  v.object({
-    ...v.pick(BundleFilesResponseSchema, ["bundleId", "revision", "status"]).entries,
-    charts: v.array(
-      v.object({
-        id: v.string(),
-        file: previousFile,
-        fileMappings: v.record(v.string(), previousFile),
-      }),
-    ),
-  }),
-]);
-export function musicUrlFor(
-  manifest: v.InferOutput<typeof manifestSchema>,
-  id: string,
-  bgm: string,
-) {
+export function musicUrlFor(manifest: BundleFilesResponse, id: string) {
   const entry = manifest.charts.find((chart) => chart.id === id);
-  if (!entry) return;
-  if ("fileMappings" in entry) {
-    const file = Object.hasOwn(entry.fileMappings, bgm) ? entry.fileMappings[bgm] : undefined;
-    return file?.status === "ready" ? file.url : undefined;
-  }
-  const music = entry.dependencies.find((item) => item.role === "bgm");
-  if (music?.status !== "ready" || !("assets" in manifest)) return;
+  const music = entry?.dependencies.find((item) => item.role === "bgm");
+  if (music?.status !== "ready") return;
   const asset = manifest.assets[music.assetId];
   return asset?.contentType === "audio/ogg" && asset.sha256 === music.assetId
     ? asset.url
@@ -101,10 +72,14 @@ export class PreviewLoader {
       this.cached.clear();
       this.scope = scope;
     }
-    const manifest = await apiClient.get(`/api/bundles/${bundleId}/files`, manifestSchema, {
-      signal,
-      cache: renew ? "no-store" : undefined,
-    });
+    const manifest = await apiClient.get(
+      `/api/bundles/${bundleId}/files`,
+      BundleFilesResponseSchema,
+      {
+        signal,
+        cache: renew ? "no-store" : undefined,
+      },
+    );
     signal.throwIfAborted();
     if (manifest.bundleId !== bundleId || manifest.revision !== revision) {
       this.cached.clear();
@@ -150,7 +125,7 @@ export class PreviewLoader {
       hits: parsed.hits,
       diagnostics: parsed.diagnostics,
       revision,
-      musicUrl: musicUrlFor(manifest, beatmapId, parsed.chart.metadata.bgm),
+      musicUrl: musicUrlFor(manifest, beatmapId),
     };
   }
 }

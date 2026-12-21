@@ -291,32 +291,6 @@ test("a rejected chart URL renews the manifest once without fetching visuals", a
   expect(requests).toBe(2);
 });
 
-test("preview also works during the previous contract rollout", async ({ page }) => {
-  await mockFiles(page);
-  await page.route("**/api/bundles/*/files", (route) =>
-    route.fulfill({
-      json: {
-        bundleId,
-        revision: 1,
-        status: "ready",
-        charts: [
-          {
-            id: beatmapId,
-            file: { status: "ready", url: test.info().project.use.baseURL + "/fixture.ugc" },
-            fileMappings: {
-              "fixture.wav": {
-                status: "ready",
-                url: test.info().project.use.baseURL + "/fixture.wav",
-              },
-            },
-          },
-        ],
-      },
-    }),
-  );
-  await open(page);
-});
-
 test("cross-origin Opus reaches Web Audio, seeks and releases on close", async ({ page }) => {
   await mockFiles(page, { opus: true });
   await open(page);
