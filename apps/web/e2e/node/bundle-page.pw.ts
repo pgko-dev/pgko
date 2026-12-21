@@ -370,7 +370,7 @@ test("compact header retains bundle metadata, tags and download", async ({ page 
   await setup(page);
   await expect(page.getByRole("link", { name: "Download", exact: true })).toHaveAttribute(
     "href",
-    new RegExp(`/api/download/bundles/${bundleId}/file$`),
+    new RegExp(`/api/download/bundles/${bundleId}/zip$`),
   );
   await page.getByRole("button", { name: "Details", exact: true }).click();
   const details = page.getByRole("dialog");

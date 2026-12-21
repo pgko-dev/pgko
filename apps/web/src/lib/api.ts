@@ -18,7 +18,7 @@ function resolveApiOrigin(raw: string | undefined): string | undefined {
 }
 
 export function getBundleDownloadUrl(bundleId: string): string {
-  const path = `/api/download/bundles/${encodeURIComponent(bundleId)}/file`;
+  const path = `/api/download/bundles/${encodeURIComponent(bundleId)}/zip`;
   const origin = resolveApiOrigin(env.PUBLIC_API_URL);
   if (origin) {
     return new URL(path, `${origin}/`).href;

@@ -7,7 +7,7 @@ interface DownloadEnv {
 }
 
 const uuid = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
-const apiPath = new RegExp(`^/api/download/bundles/${uuid}/file/?$`, "i");
+const apiPath = new RegExp(`^/api/download/bundles/${uuid}/(?:zip|file)/?$`, "i");
 const zipPath = new RegExp(String.raw`^/bundles/${uuid}\.zip$`, "i");
 const conditionalHeaders = [
   "If-Match",
