@@ -82,7 +82,7 @@ export default function Preview({
       if (!loaded) return;
       try {
         const manifest = await loader.manifest(bundleId, revision, signal, true);
-        return musicUrlFor(manifest, song.id, loaded.chart.metadata.bgm);
+        return musicUrlFor(manifest, song.id);
       } catch (error) {
         if (!signal.aborted && error instanceof PreviewLoadError && error.code === "revision")
           onRevisionChange();

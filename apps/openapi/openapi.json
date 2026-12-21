@@ -7,7 +7,7 @@
   },
   "servers": [
     {
-      "url": "https://pgko.dev",
+      "url": "https://api.pgko.dev",
       "description": "Production"
     }
   ],
@@ -5136,7 +5136,7 @@
         "tags": [
           "Bundles"
         ],
-        "description": "Get original UGC and per-chart media dependencies. A ready dependency points to assets[assetId], keyed by the lowercase SHA-256 of downloaded bytes. Sizes are bytes. background is BGIMG, metaBackground is #meta bg, fieldImage is FLDIMG and wall is #meta wall. Optional failures do not prevent preview. Use signed GET with single byte ranges. Refresh after expiry (one hour) and compare hashes even if revision is unchanged. Private cache lifetime is 30 seconds. Does not record a ZIP download.",
+        "description": "Get original UGC and per-chart media dependencies. A ready dependency points to assets[assetId], keyed by the lowercase SHA-256 of downloaded bytes. Sizes are bytes. background is BGIMG, metaBackground is #meta bg, fieldImage is FLDIMG and wall is #meta wall. Video backgrounds (including MP4) and animated images have no downloadable asset. Their references remain visible with a status and reason. Optional failures do not prevent preview. Use signed GET with single byte ranges. Refresh after expiry (one hour) and compare hashes even if revision is unchanged. Private cache lifetime is 30 seconds. Does not record a ZIP download.",
         "responses": {
           "200": {
             "description": "",
