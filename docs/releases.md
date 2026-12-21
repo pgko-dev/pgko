@@ -13,7 +13,7 @@ bun run release:check
 
 Review and commit the generated changes, then push a matching `v<version>` tag.
 
-`release:check` builds and tests packages and runs `pack:check`. The packed consumer checks inspect tarball contents, resolve local dependency protocols, load exports under Node and Bun, and check browser and Bun TypeScript consumers.
+`release:check` builds and tests packages and runs `pack:check`. The latter extracts the generated tarballs with `Bun.Archive`, checks their contents and dependency versions, loads exports under Node and Bun, and checks browser and Bun TypeScript consumers.
 
 ## Publication
 

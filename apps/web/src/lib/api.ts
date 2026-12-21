@@ -2,7 +2,7 @@ import { env } from "@/env.ts";
 
 import { createApiClient } from "./api-client";
 
-export const apiClient = createApiClient(env.PUBLIC_API_URL);
+export const apiClient: ReturnType<typeof createApiClient> = createApiClient(env.PUBLIC_API_URL);
 
 function resolveApiOrigin(raw: string | undefined): string | undefined {
   const s = raw?.trim();
