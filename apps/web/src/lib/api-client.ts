@@ -34,22 +34,6 @@ function parseBody(text: string): unknown {
   }
 }
 
-// Remove after the chart installation contract has reached all readers.
-function adaptBundle(value: unknown) {
-  if (!value || typeof value !== "object" || !("songs" in value) || !Array.isArray(value.songs))
-    return;
-  for (const song of value.songs) {
-    if (song && typeof song.id === "string" && !("chartKey" in song))
-      Object.assign(song, { chartKey: song.id, contentHash: null, playSongId: null });
-  }
-}
-
-function adaptBundles(value: unknown) {
-  if (!value || typeof value !== "object") return;
-  if ("bundles" in value && Array.isArray(value.bundles)) value.bundles.forEach(adaptBundle);
-  else adaptBundle("bundle" in value ? value.bundle : value);
-}
-
 function isCsrfRejection(error: unknown): boolean {
   if (
     !(error instanceof ApiError) ||
@@ -153,7 +137,6 @@ export function createApiClient(baseUrl = "", fetchRequest: FetchRequest = fetch
     ): Promise<v.InferOutput<S>>;
     async function call(path: string, schema?: v.GenericSchema, options?: Options) {
       const { data } = await request(method, path, options);
-      if (path.startsWith("/api/bundles")) adaptBundles(data);
       if (schema) return v.parse(schema, data);
     }
     return call;
