@@ -5,12 +5,16 @@ import * as v from "valibot";
 import { BundleFileSchema, BundleFilesResponseSchema } from "../bundle-files.js";
 
 const bundleId = "01900000-0000-7000-8000-000000000000";
+const sha256 = "a".repeat(64);
 const readyFile = {
   status: "ready",
   url: "https://assets.example.test/file",
   contentType: "audio/ogg",
   codec: "opus",
   bitrate: 128000,
+  sampleRate: 48000,
+  size: 42,
+  sha256,
 } as const;
 
 test("manifest contract preserves exact chart references and normalizes expiry", () => {
@@ -23,18 +27,27 @@ test("manifest contract preserves exact chart references and normalizes expiry",
       {
         id: bundleId,
         path: "folder/chart.ugc",
-        file: { ...readyFile, contentType: "application/octet-stream" },
-        fileMappings: {
-          "../Music Name.wav": readyFile,
-          "missing.png": { status: "missing", reason: "missing_source" },
-        },
+        file: { ...readyFile, contentType: "application/octet-stream", encoding: "shift_jis" },
+        dependencies: [
+          { role: "bgm", reference: "../Music Name.wav", status: "ready", assetId: sha256 },
+          {
+            role: "wall",
+            reference: "missing.png",
+            wallWidth: "wide",
+            wallId: 42,
+            status: "missing",
+            reason: "missing_source",
+          },
+        ],
       },
     ],
+    assets: { [sha256]: readyFile },
   });
 
   expect(response.expiresAt).toEqual(new Date("2026-10-02T00:00:00.000Z"));
-  expect(response.charts[0]?.fileMappings["../Music Name.wav"]).toEqual(readyFile);
-  expect(response.charts[0]?.fileMappings["missing.png"]).toEqual({
+  expect(response.assets[sha256]).toEqual(readyFile);
+  expect(response.charts[0]?.dependencies[0]?.reference).toBe("../Music Name.wav");
+  expect(response.charts[0]?.dependencies[1]).toMatchObject({
     status: "missing",
     reason: "missing_source",
   });
@@ -59,6 +72,7 @@ test("pending manifest supports an empty chart set without an expiry", () => {
     status: "pending" as const,
     expiresAt: null,
     charts: [],
+    assets: {},
   };
 
   expect(v.parse(BundleFilesResponseSchema, pending)).toEqual(pending);

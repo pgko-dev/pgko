@@ -148,7 +148,7 @@ export async function parseUgc(
       const line =
         currentLineNumber === 1 && rawLine.codePointAt(0) === 0xfeff ? rawLine.slice(1) : rawLine;
 
-      if (line.startsWith("@ENDHEAD")) {
+      if (/^@ENDHEAD(?:\t|$)/i.test(line)) {
         return true;
       }
       if (!line.startsWith("@")) {
@@ -156,9 +156,9 @@ export async function parseUgc(
       }
 
       const parts = line.slice(1).split("\t");
-      const name = parts[0];
+      const name = parts[0].toUpperCase();
       const values = parts.slice(1);
-      handleDirective(header, name, values);
+      if (values.length || name === "FLDIMG") handleDirective(header, name, values);
       return false;
     },
     encoding,

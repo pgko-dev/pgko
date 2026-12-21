@@ -5136,7 +5136,7 @@
         "tags": [
           "Bundles"
         ],
-        "description": "Get original UGC files and exact-reference dependency mappings for this released bundle revision. Reuse file URLs until expiresAt and refresh the manifest when the bundle revision changes. URLs expire after one hour; manifest responses allow 30 seconds of private caching. Does not record a ZIP download.",
+        "description": "Get original UGC and per-chart media dependencies. A ready dependency points to assets[assetId], keyed by the lowercase SHA-256 of downloaded bytes. Sizes are bytes. background is BGIMG, metaBackground is #meta bg, fieldImage is FLDIMG and wall is #meta wall. Optional failures do not prevent preview. Use signed GET with single byte ranges. Refresh after expiry (one hour) and compare hashes even if revision is unchanged. Private cache lifetime is 30 seconds. Does not record a ZIP download.",
         "responses": {
           "200": {
             "description": "",
@@ -5150,7 +5150,8 @@
                       "format": "uuid"
                     },
                     "revision": {
-                      "type": "number"
+                      "type": "integer",
+                      "minimum": 1
                     },
                     "status": {
                       "enum": [
@@ -5199,20 +5200,32 @@
                                   "url": {
                                     "type": "string"
                                   },
+                                  "size": {
+                                    "type": "integer",
+                                    "minimum": 1
+                                  },
+                                  "sha256": {
+                                    "type": "string",
+                                    "pattern": "^[a-f0-9]{64}$"
+                                  },
                                   "contentType": {
+                                    "const": "application/octet-stream"
+                                  },
+                                  "encoding": {
+                                    "enum": [
+                                      "utf-8",
+                                      "shift_jis"
+                                    ],
                                     "type": "string"
-                                  },
-                                  "codec": {
-                                    "const": "opus"
-                                  },
-                                  "bitrate": {
-                                    "type": "number"
                                   }
                                 },
                                 "required": [
                                   "status",
                                   "url",
-                                  "contentType"
+                                  "size",
+                                  "sha256",
+                                  "contentType",
+                                  "encoding"
                                 ]
                               },
                               {
@@ -5221,7 +5234,8 @@
                                   "status": {
                                     "enum": [
                                       "missing",
-                                      "failed"
+                                      "failed",
+                                      "unsupported"
                                     ],
                                     "type": "string"
                                   },
@@ -5229,6 +5243,7 @@
                                     "enum": [
                                       "missing_source",
                                       "invalid_path",
+                                      "unsupported_format",
                                       "processing_failed"
                                     ],
                                     "type": "string"
@@ -5241,45 +5256,88 @@
                               }
                             ]
                           },
-                          "fileMappings": {
-                            "type": "object",
-                            "propertyNames": {
-                              "type": "string"
-                            },
-                            "additionalProperties": {
+                          "dependencies": {
+                            "type": "array",
+                            "items": {
                               "oneOf": [
                                 {
                                   "type": "object",
                                   "properties": {
+                                    "role": {
+                                      "enum": [
+                                        "bgm",
+                                        "jacket",
+                                        "background",
+                                        "fieldImage",
+                                        "metaBackground",
+                                        "wall"
+                                      ],
+                                      "type": "string"
+                                    },
+                                    "reference": {
+                                      "type": "string"
+                                    },
+                                    "wallWidth": {
+                                      "enum": [
+                                        "normal",
+                                        "wide"
+                                      ],
+                                      "type": "string"
+                                    },
+                                    "wallId": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 2147483647
+                                    },
                                     "status": {
                                       "const": "ready"
                                     },
-                                    "url": {
-                                      "type": "string"
-                                    },
-                                    "contentType": {
-                                      "type": "string"
-                                    },
-                                    "codec": {
-                                      "const": "opus"
-                                    },
-                                    "bitrate": {
-                                      "type": "number"
+                                    "assetId": {
+                                      "type": "string",
+                                      "pattern": "^[a-f0-9]{64}$"
                                     }
                                   },
                                   "required": [
+                                    "role",
+                                    "reference",
                                     "status",
-                                    "url",
-                                    "contentType"
+                                    "assetId"
                                   ]
                                 },
                                 {
                                   "type": "object",
                                   "properties": {
+                                    "role": {
+                                      "enum": [
+                                        "bgm",
+                                        "jacket",
+                                        "background",
+                                        "fieldImage",
+                                        "metaBackground",
+                                        "wall"
+                                      ],
+                                      "type": "string"
+                                    },
+                                    "reference": {
+                                      "type": "string"
+                                    },
+                                    "wallWidth": {
+                                      "enum": [
+                                        "normal",
+                                        "wide"
+                                      ],
+                                      "type": "string"
+                                    },
+                                    "wallId": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 2147483647
+                                    },
                                     "status": {
                                       "enum": [
                                         "missing",
-                                        "failed"
+                                        "failed",
+                                        "unsupported"
                                       ],
                                       "type": "string"
                                     },
@@ -5287,12 +5345,15 @@
                                       "enum": [
                                         "missing_source",
                                         "invalid_path",
+                                        "unsupported_format",
                                         "processing_failed"
                                       ],
                                       "type": "string"
                                     }
                                   },
                                   "required": [
+                                    "role",
+                                    "reference",
                                     "status",
                                     "reason"
                                   ]
@@ -5305,7 +5366,99 @@
                           "id",
                           "path",
                           "file",
-                          "fileMappings"
+                          "dependencies"
+                        ]
+                      }
+                    },
+                    "assets": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{64}$"
+                      },
+                      "additionalProperties": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "status": {
+                                "const": "ready"
+                              },
+                              "url": {
+                                "type": "string"
+                              },
+                              "size": {
+                                "type": "integer",
+                                "minimum": 1
+                              },
+                              "sha256": {
+                                "type": "string",
+                                "pattern": "^[a-f0-9]{64}$"
+                              },
+                              "contentType": {
+                                "const": "audio/ogg"
+                              },
+                              "codec": {
+                                "const": "opus"
+                              },
+                              "bitrate": {
+                                "type": "integer",
+                                "minimum": 1
+                              },
+                              "sampleRate": {
+                                "const": 48000
+                              }
+                            },
+                            "required": [
+                              "status",
+                              "url",
+                              "size",
+                              "sha256",
+                              "contentType",
+                              "codec",
+                              "bitrate",
+                              "sampleRate"
+                            ]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "status": {
+                                "const": "ready"
+                              },
+                              "url": {
+                                "type": "string"
+                              },
+                              "size": {
+                                "type": "integer",
+                                "minimum": 1
+                              },
+                              "sha256": {
+                                "type": "string",
+                                "pattern": "^[a-f0-9]{64}$"
+                              },
+                              "contentType": {
+                                "const": "image/webp"
+                              },
+                              "width": {
+                                "type": "integer",
+                                "minimum": 1
+                              },
+                              "height": {
+                                "type": "integer",
+                                "minimum": 1
+                              }
+                            },
+                            "required": [
+                              "status",
+                              "url",
+                              "size",
+                              "sha256",
+                              "contentType",
+                              "width",
+                              "height"
+                            ]
+                          }
                         ]
                       }
                     }
@@ -5315,7 +5468,8 @@
                     "revision",
                     "status",
                     "expiresAt",
-                    "charts"
+                    "charts",
+                    "assets"
                   ],
                   "$schema": "https://json-schema.org/draft/2020-12/schema"
                 }

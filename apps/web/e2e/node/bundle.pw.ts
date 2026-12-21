@@ -39,6 +39,7 @@ async function mockFiles(
     pending?: boolean;
     text?: string;
     opus?: boolean;
+    expired?: boolean;
   } = {},
 ) {
   let manifestRequests = 0;
@@ -52,7 +53,34 @@ async function mockFiles(
       json: {
         bundleId,
         revision: 1,
-        status: options.pending && manifestRequests === 1 ? "pending" : "ready",
+        status: options.pending && manifestRequests === 1 ? "pending" : "partial",
+        assets: {
+          ["e".repeat(64)]: {
+            status: "ready",
+            contentType: "image/webp",
+            width: 300,
+            height: 300,
+            url: `${origin}/unused.webp`,
+            size: 987,
+            sha256: "e".repeat(64),
+          },
+          ...(options.missingMusic
+            ? {}
+            : {
+                ["a".repeat(64)]: {
+                  status: "ready",
+                  contentType: "audio/ogg",
+                  codec: "opus",
+                  sampleRate: 48000,
+                  bitrate: 128000,
+                  sha256: "a".repeat(64),
+                  size: opus.byteLength,
+                  url: options.opus
+                    ? `${musicOrigin.origin}/fixture.opus`
+                    : `${musicOrigin.origin}/fixture.wav`,
+                },
+              }),
+        },
         expiresAt: new Date(Date.now() + 3600_000).toISOString(),
         charts: [
           {
@@ -60,26 +88,40 @@ async function mockFiles(
             path: "fixture.ugc",
             file: {
               status: "ready",
-              url: `${origin}/fixture.ugc`,
+              url:
+                options.expired && manifestRequests === 1
+                  ? `${origin}/expired.ugc`
+                  : `${origin}/fixture.ugc`,
               contentType: "application/octet-stream",
+              encoding: "utf-8",
+              sha256: "d".repeat(64),
+              size: 321,
             },
-            fileMappings: {
-              [musicReference]: options.missingMusic
-                ? { status: "missing", reason: "missing_source" }
-                : {
-                    status: "ready",
-                    url: options.opus
-                      ? `${musicOrigin.origin}/fixture.opus`
-                      : `${musicOrigin.origin}/fixture.wav`,
-                    contentType: options.opus ? "audio/ogg" : "audio/wav",
-                    ...(options.opus ? { codec: "opus", bitrate: 128000 } : {}),
-                  },
-            },
+            dependencies: [
+              { role: "wall", reference: "lost.png", status: "missing", reason: "missing_source" },
+              {
+                role: "background",
+                reference: "unused.png",
+                status: "ready",
+                assetId: "e".repeat(64),
+              },
+              {
+                role: "bgm",
+                reference: musicReference,
+                ...(options.missingMusic
+                  ? { status: "missing", reason: "missing_source" }
+                  : { status: "ready", assetId: "a".repeat(64) }),
+              },
+            ],
           },
         ],
       },
     });
   });
+  await page.route("**/unused.webp", () => {
+    throw new Error("Preview fetched unused visuals");
+  });
+  await page.route("**/expired.ugc", (route) => route.fulfill({ status: 403 }));
   await page.route("**/fixture.ugc", (route) =>
     route.fulfill({ contentType: "application/octet-stream", body: options.text ?? fixture }),
   );
@@ -227,14 +269,52 @@ test("pending files retry, and missing music permits hit-sound playback", async 
   }
 });
 
-test("invalid beatmaps show diagnostics without creating a player", async ({ page }) => {
+test("invalid beatmaps without a version show the preview error without creating a player", async ({
+  page,
+}) => {
   await mockFiles(page, { text: "@BPM\t0'0\t0\n#100>s" });
   await page.goto("/e2e/browser/bundle.html");
   await page.getByRole("button", { name: "Preview beatmap", exact: true }).click();
-  await expect(
-    page.getByText("The beatmap could not be previewed. See the diagnostics below."),
-  ).toBeVisible();
+  await expect(page.getByRole("alert")).toHaveText(
+    "This beatmap cannot be previewed on the website yet.",
+  );
   await expect(page.locator("canvas")).toHaveCount(0);
+});
+
+test("a rejected chart URL renews the manifest once without fetching visuals", async ({ page }) => {
+  let requests = 0;
+  page.on("request", (request) => {
+    if (request.url().endsWith("/files")) requests++;
+  });
+  await mockFiles(page, { expired: true });
+  await open(page);
+  expect(requests).toBe(2);
+});
+
+test("preview also works during the previous contract rollout", async ({ page }) => {
+  await mockFiles(page);
+  await page.route("**/api/bundles/*/files", (route) =>
+    route.fulfill({
+      json: {
+        bundleId,
+        revision: 1,
+        status: "ready",
+        charts: [
+          {
+            id: beatmapId,
+            file: { status: "ready", url: test.info().project.use.baseURL + "/fixture.ugc" },
+            fileMappings: {
+              "fixture.wav": {
+                status: "ready",
+                url: test.info().project.use.baseURL + "/fixture.wav",
+              },
+            },
+          },
+        ],
+      },
+    }),
+  );
+  await open(page);
 });
 
 test("cross-origin Opus reaches Web Audio, seeks and releases on close", async ({ page }) => {

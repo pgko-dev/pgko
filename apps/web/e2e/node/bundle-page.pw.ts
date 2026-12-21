@@ -30,6 +30,18 @@ async function setup(
         revision: getRevision(),
         status: "ready",
         expiresAt: new Date(Date.now() + 3600_000).toISOString(),
+        assets: {
+          ["a".repeat(64)]: {
+            status: "ready",
+            sha256: "a".repeat(64),
+            size: 987,
+            contentType: "audio/ogg",
+            codec: "opus",
+            sampleRate: 48000,
+            bitrate: 128000,
+            url: `${test.info().project.use.baseURL}/music.wav`,
+          },
+        },
         charts: songs.map((song) => ({
           id: song.id,
           path: song.ugcPath,
@@ -37,14 +49,13 @@ async function setup(
             status: "ready",
             url: `${test.info().project.use.baseURL}/${song.ugcPath}`,
             contentType: "application/octet-stream",
+            encoding: "utf-8",
+            sha256: "d".repeat(64),
+            size: 321,
           },
-          fileMappings: {
-            "fixture.wav": {
-              status: "ready",
-              url: `${test.info().project.use.baseURL}/music.wav`,
-              contentType: "audio/wav",
-            },
-          },
+          dependencies: [
+            { role: "bgm", status: "ready", reference: "fixture.wav", assetId: "a".repeat(64) },
+          ],
         })),
       },
     });

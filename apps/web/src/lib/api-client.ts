@@ -6,6 +6,7 @@ import { ApiError, ApiNetworkError } from "./api-error";
 
 type QueryValue = string | number | readonly (string | number)[] | undefined;
 type Options = {
+  cache?: RequestCache;
   body?: unknown;
   params?: Record<string, QueryValue>;
   headers?: Record<string, string>;
@@ -95,7 +96,13 @@ export function createApiClient(baseUrl = "", fetchRequest: FetchRequest = fetch
     const headers = new Headers(options.headers);
     const body = data instanceof FormData ? data : JSON.stringify(data);
     if (typeof body === "string") headers.set("Content-Type", "application/json");
-    const init = { method, signal, headers, body };
+    const init = {
+      method,
+      signal,
+      headers,
+      body,
+      ...(options.cache ? { cache: options.cache } : {}),
+    };
     if (method === "GET") return send(url, init);
 
     await ensureToken();

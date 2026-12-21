@@ -1,4 +1,6 @@
-import { BundleFilesResponseSchema, type BundleFilesResponse } from "@pgko.dev/schema";
+import * as v from "valibot";
+
+import { BundleFilesResponseSchema } from "@pgko.dev/schema";
 import type { ChartDiagnostic, ChartLayout, PreparedChart, UgcChart } from "@pgko.dev/ugc-render";
 
 import { apiClient } from "@/lib/api";
@@ -23,11 +25,42 @@ export type LoadedBeatmap = {
   musicUrl?: string;
   revision: number;
 };
-type ManifestBeatmap = BundleFilesResponse["charts"][number];
-export const musicUrlFor = (file: ManifestBeatmap, bgm: string) => {
-  const mapping = Object.hasOwn(file.fileMappings, bgm) ? file.fileMappings[bgm] : undefined;
-  return mapping?.status === "ready" ? mapping.url : undefined;
-};
+// Rollout bridge for the previous API. Remove once all origins have switched.
+const previousFile = v.variant("status", [
+  v.object({ status: v.literal("ready"), url: v.string() }),
+  v.object({ status: v.picklist(["missing", "failed"]) }),
+]);
+const manifestSchema = v.union([
+  BundleFilesResponseSchema,
+  v.object({
+    ...v.pick(BundleFilesResponseSchema, ["bundleId", "revision", "status"]).entries,
+    charts: v.array(
+      v.object({
+        id: v.string(),
+        file: previousFile,
+        fileMappings: v.record(v.string(), previousFile),
+      }),
+    ),
+  }),
+]);
+export function musicUrlFor(
+  manifest: v.InferOutput<typeof manifestSchema>,
+  id: string,
+  bgm: string,
+) {
+  const entry = manifest.charts.find((chart) => chart.id === id);
+  if (!entry) return;
+  if ("fileMappings" in entry) {
+    const file = Object.hasOwn(entry.fileMappings, bgm) ? entry.fileMappings[bgm] : undefined;
+    return file?.status === "ready" ? file.url : undefined;
+  }
+  const music = entry.dependencies.find((item) => item.role === "bgm");
+  if (music?.status !== "ready" || !("assets" in manifest)) return;
+  const asset = manifest.assets[music.assetId];
+  return asset?.contentType === "audio/ogg" && asset.sha256 === music.assetId
+    ? asset.url
+    : undefined;
+}
 
 async function readBeatmap(response: Response): Promise<ArrayBuffer> {
   if (!response.ok) throw new PreviewLoadError("network");
@@ -62,19 +95,18 @@ export class PreviewLoader {
   private readonly cached = new Map<string, PreparedChart>();
   private scope?: string;
 
-  async manifest(bundleId: string, revision: number, signal: AbortSignal) {
+  async manifest(bundleId: string, revision: number, signal: AbortSignal, renew = false) {
     const scope = `${bundleId}:${revision}`;
     if (this.scope !== scope) {
       this.cached.clear();
       this.scope = scope;
     }
-    const manifest = await apiClient.get(
-      `/api/bundles/${bundleId}/files`,
-      BundleFilesResponseSchema,
-      { signal },
-    );
+    const manifest = await apiClient.get(`/api/bundles/${bundleId}/files`, manifestSchema, {
+      signal,
+      cache: renew ? "no-store" : undefined,
+    });
     signal.throwIfAborted();
-    if (manifest.revision !== revision) {
+    if (manifest.bundleId !== bundleId || manifest.revision !== revision) {
       this.cached.clear();
       throw new PreviewLoadError("revision");
     }
@@ -101,7 +133,7 @@ export class PreviewLoader {
       } catch (error) {
         if (signal.aborted || (error instanceof PreviewLoadError && error.code === "invalid"))
           throw error;
-        manifest = await this.manifest(bundleId, revision, signal);
+        manifest = await this.manifest(bundleId, revision, signal, true);
         entry = manifest.charts.find((beatmap) => beatmap.id === beatmapId);
         if (entry?.file.status !== "ready") throw new PreviewLoadError("unavailable");
         bytes = await readBeatmap(await fetch(entry.file.url, { signal, credentials: "omit" }));
@@ -118,7 +150,7 @@ export class PreviewLoader {
       hits: parsed.hits,
       diagnostics: parsed.diagnostics,
       revision,
-      musicUrl: musicUrlFor(entry, parsed.chart.metadata.bgm),
+      musicUrl: musicUrlFor(manifest, beatmapId, parsed.chart.metadata.bgm),
     };
   }
 }
