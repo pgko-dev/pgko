@@ -7,7 +7,7 @@
   },
   "servers": [
     {
-      "url": "https://pgko.dev",
+      "url": "https://api.pgko.dev",
       "description": "Production"
     }
   ],
