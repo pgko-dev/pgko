@@ -1,2 +1,2 @@
-/download/* https://api.pgko.dev/api/download/bundles/:splat/file 302
+/download/* https://api.pgko.dev/api/download/bundles/:splat/zip 302
 /*    /index.html   200

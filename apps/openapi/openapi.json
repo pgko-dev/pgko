@@ -5136,7 +5136,7 @@
         "tags": [
           "Bundles"
         ],
-        "description": "Get original UGC and per-chart media dependencies. A ready dependency points to assets[assetId], keyed by the lowercase SHA-256 of downloaded bytes. Sizes are bytes. background is BGIMG, metaBackground is #meta bg, fieldImage is FLDIMG and wall is #meta wall. Video backgrounds (including MP4) and animated images have no downloadable asset. Their references remain visible with a status and reason. Optional failures do not prevent preview. Use signed GET with single byte ranges. Refresh after expiry (one hour) and compare hashes even if revision is unchanged. Private cache lifetime is 30 seconds. Does not record a ZIP download.",
+        "description": "Get original UGC and per-chart media dependencies for previews, update checks and URL refreshes without recording a download. To install a bundle, use GET /api/download/bundles/{bundleId}/files. A ready dependency points to assets[assetId], keyed by the lowercase SHA-256 of downloaded bytes. Sizes are bytes. background is BGIMG, metaBackground is #meta bg, fieldImage is FLDIMG and wall is #meta wall. Video backgrounds (including MP4) and animated images have no downloadable asset. Their references remain visible with a status and reason. Optional failures do not prevent preview. Use signed GET with single byte ranges. Refresh after expiry (one hour) and compare hashes even if revision is unchanged. Private cache lifetime is 30 seconds.",
         "responses": {
           "200": {
             "description": "",
@@ -14444,12 +14444,12 @@
         ]
       }
     },
-    "/api/download/bundles/{bundleId}/file": {
+    "/api/download/bundles/{bundleId}/zip": {
       "get": {
         "tags": [
           "Download"
         ],
-        "description": "Record a download attempt and redirect to a one-hour presigned R2 URL.",
+        "description": "Download the complete ZIP archive. The redirect URL expires after one hour. ZIP and per-file download attempts share a five-minute deduplication window per IP address and bundle.",
         "responses": {
           "302": {
             "description": "Redirect to a one-hour presigned download URL.",
@@ -14595,6 +14595,667 @@
             }
           }
         },
+        "parameters": [
+          {
+            "name": "bundleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "operationId": "downloadBundleZip",
+        "security": [
+          {}
+        ]
+      }
+    },
+    "/api/download/bundles/{bundleId}/files": {
+      "get": {
+        "tags": [
+          "Download"
+        ],
+        "description": "Request a file manifest to install a bundle. The response matches GET /api/bundles/{bundleId}/files. A manifest with at least one downloadable chart counts as a download attempt, including partial manifests. ZIP and per-file attempts share a five-minute deduplication window per IP address and bundle. For previews, update checks and refreshing expired URLs, use GET /api/bundles/{bundleId}/files.",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "bundleId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "status": {
+                      "enum": [
+                        "pending",
+                        "ready",
+                        "partial",
+                        "failed"
+                      ],
+                      "type": "string"
+                    },
+                    "expiresAt": {
+                      "anyOf": [
+                        {
+                          "anyOf": [
+                            {},
+                            {
+                              "type": "string"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "charts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "path": {
+                            "type": "string"
+                          },
+                          "file": {
+                            "oneOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "status": {
+                                    "const": "ready"
+                                  },
+                                  "url": {
+                                    "type": "string"
+                                  },
+                                  "size": {
+                                    "type": "integer",
+                                    "minimum": 1
+                                  },
+                                  "sha256": {
+                                    "type": "string",
+                                    "pattern": "^[a-f0-9]{64}$"
+                                  },
+                                  "contentType": {
+                                    "const": "application/octet-stream"
+                                  },
+                                  "encoding": {
+                                    "enum": [
+                                      "utf-8",
+                                      "shift_jis"
+                                    ],
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "status",
+                                  "url",
+                                  "size",
+                                  "sha256",
+                                  "contentType",
+                                  "encoding"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "status": {
+                                    "enum": [
+                                      "missing",
+                                      "failed",
+                                      "unsupported"
+                                    ],
+                                    "type": "string"
+                                  },
+                                  "reason": {
+                                    "enum": [
+                                      "missing_source",
+                                      "invalid_path",
+                                      "unsupported_format",
+                                      "processing_failed"
+                                    ],
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "status",
+                                  "reason"
+                                ]
+                              }
+                            ]
+                          },
+                          "dependencies": {
+                            "type": "array",
+                            "items": {
+                              "oneOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "role": {
+                                      "enum": [
+                                        "bgm",
+                                        "jacket",
+                                        "background",
+                                        "fieldImage",
+                                        "metaBackground",
+                                        "wall"
+                                      ],
+                                      "type": "string"
+                                    },
+                                    "reference": {
+                                      "type": "string"
+                                    },
+                                    "wallWidth": {
+                                      "enum": [
+                                        "normal",
+                                        "wide"
+                                      ],
+                                      "type": "string"
+                                    },
+                                    "wallId": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 2147483647
+                                    },
+                                    "status": {
+                                      "const": "ready"
+                                    },
+                                    "assetId": {
+                                      "type": "string",
+                                      "pattern": "^[a-f0-9]{64}$"
+                                    }
+                                  },
+                                  "required": [
+                                    "role",
+                                    "reference",
+                                    "status",
+                                    "assetId"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "role": {
+                                      "enum": [
+                                        "bgm",
+                                        "jacket",
+                                        "background",
+                                        "fieldImage",
+                                        "metaBackground",
+                                        "wall"
+                                      ],
+                                      "type": "string"
+                                    },
+                                    "reference": {
+                                      "type": "string"
+                                    },
+                                    "wallWidth": {
+                                      "enum": [
+                                        "normal",
+                                        "wide"
+                                      ],
+                                      "type": "string"
+                                    },
+                                    "wallId": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 2147483647
+                                    },
+                                    "status": {
+                                      "enum": [
+                                        "missing",
+                                        "failed",
+                                        "unsupported"
+                                      ],
+                                      "type": "string"
+                                    },
+                                    "reason": {
+                                      "enum": [
+                                        "missing_source",
+                                        "invalid_path",
+                                        "unsupported_format",
+                                        "processing_failed"
+                                      ],
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "role",
+                                    "reference",
+                                    "status",
+                                    "reason"
+                                  ]
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "path",
+                          "file",
+                          "dependencies"
+                        ]
+                      }
+                    },
+                    "assets": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{64}$"
+                      },
+                      "additionalProperties": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "status": {
+                                "const": "ready"
+                              },
+                              "url": {
+                                "type": "string"
+                              },
+                              "size": {
+                                "type": "integer",
+                                "minimum": 1
+                              },
+                              "sha256": {
+                                "type": "string",
+                                "pattern": "^[a-f0-9]{64}$"
+                              },
+                              "contentType": {
+                                "const": "audio/ogg"
+                              },
+                              "codec": {
+                                "const": "opus"
+                              },
+                              "bitrate": {
+                                "type": "integer",
+                                "minimum": 1
+                              },
+                              "sampleRate": {
+                                "const": 48000
+                              }
+                            },
+                            "required": [
+                              "status",
+                              "url",
+                              "size",
+                              "sha256",
+                              "contentType",
+                              "codec",
+                              "bitrate",
+                              "sampleRate"
+                            ]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "status": {
+                                "const": "ready"
+                              },
+                              "url": {
+                                "type": "string"
+                              },
+                              "size": {
+                                "type": "integer",
+                                "minimum": 1
+                              },
+                              "sha256": {
+                                "type": "string",
+                                "pattern": "^[a-f0-9]{64}$"
+                              },
+                              "contentType": {
+                                "const": "image/webp"
+                              },
+                              "width": {
+                                "type": "integer",
+                                "minimum": 1
+                              },
+                              "height": {
+                                "type": "integer",
+                                "minimum": 1
+                              }
+                            },
+                            "required": [
+                              "status",
+                              "url",
+                              "size",
+                              "sha256",
+                              "contentType",
+                              "width",
+                              "height"
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "bundleId",
+                    "revision",
+                    "status",
+                    "expiresAt",
+                    "charts",
+                    "assets"
+                  ],
+                  "$schema": "https://json-schema.org/draft/2020-12/schema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "enum": [
+                        "bundleNotFound"
+                      ],
+                      "type": "string"
+                    },
+                    "message": {
+                      "enum": [
+                        "api.error.bundleNotFound"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "$schema": "https://json-schema.org/draft/2020-12/schema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "const": "validationFailed"
+                    },
+                    "message": {
+                      "const": "api.error.unknown"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "errors"
+                  ],
+                  "$schema": "https://json-schema.org/draft/2020-12/schema"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "enum": [
+                        "tooManyRequests"
+                      ],
+                      "type": "string"
+                    },
+                    "message": {
+                      "enum": [
+                        "api.error.tooManyRequests"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "$schema": "https://json-schema.org/draft/2020-12/schema"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "enum": [
+                        "unknown"
+                      ],
+                      "type": "string"
+                    },
+                    "message": {
+                      "enum": [
+                        "api.error.unknown"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "$schema": "https://json-schema.org/draft/2020-12/schema"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "bundleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "operationId": "downloadBundleFiles",
+        "security": [
+          {}
+        ]
+      }
+    },
+    "/api/download/bundles/{bundleId}/file": {
+      "get": {
+        "tags": [
+          "Download"
+        ],
+        "description": "Deprecated ZIP download alias. Use GET /api/download/bundles/{bundleId}/zip instead.",
+        "responses": {
+          "302": {
+            "description": "Redirect to a one-hour presigned download URL.",
+            "headers": {
+              "Location": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "enum": [
+                        "bundleNotFound"
+                      ],
+                      "type": "string"
+                    },
+                    "message": {
+                      "enum": [
+                        "api.error.bundleNotFound"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "$schema": "https://json-schema.org/draft/2020-12/schema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "const": "validationFailed"
+                    },
+                    "message": {
+                      "const": "api.error.unknown"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "errors"
+                  ],
+                  "$schema": "https://json-schema.org/draft/2020-12/schema"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "enum": [
+                        "tooManyRequests"
+                      ],
+                      "type": "string"
+                    },
+                    "message": {
+                      "enum": [
+                        "api.error.tooManyRequests"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "$schema": "https://json-schema.org/draft/2020-12/schema"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "enum": [
+                        "missingBundleKey",
+                        "unknown"
+                      ],
+                      "type": "string"
+                    },
+                    "message": {
+                      "enum": [
+                        "api.error.upload.error.missingBundleKey",
+                        "api.error.unknown"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "$schema": "https://json-schema.org/draft/2020-12/schema"
+                }
+              }
+            }
+          }
+        },
+        "deprecated": true,
         "parameters": [
           {
             "name": "bundleId",
