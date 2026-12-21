@@ -81,9 +81,8 @@ export default function Preview({
     async (signal: AbortSignal) => {
       if (!loaded) return;
       try {
-        const manifest = await loader.manifest(bundleId, revision, signal);
-        const entry = manifest.charts.find((beatmap) => beatmap.id === song.id);
-        return entry ? musicUrlFor(entry, loaded.chart.metadata.bgm) : undefined;
+        const manifest = await loader.manifest(bundleId, revision, signal, true);
+        return musicUrlFor(manifest, song.id, loaded.chart.metadata.bgm);
       } catch (error) {
         if (!signal.aborted && error instanceof PreviewLoadError && error.code === "revision")
           onRevisionChange();
