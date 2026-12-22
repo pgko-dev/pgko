@@ -334,18 +334,23 @@ export const ReplaceBundleBodySchema = v.object({
 });
 export type ReplaceBundleBody = v.InferOutput<typeof ReplaceBundleBodySchema>;
 
-export const BundleListSongSchema = v.object({
-  ...chartVersion,
-  id: v.string(),
-  title: v.string(),
-  artist: v.string(),
-  difficulty: v.number(),
-  level: v.string(),
-  constant: v.number(),
-  weAttribute: v.nullable(v.string()),
-  previewUrl: v.nullish(v.string()),
-  videoUrl: v.nullish(v.string()),
-});
+export const BundleListSongSchema = v.pick(SongSummarySchema, [
+  "id",
+  "chartKey",
+  "contentHash",
+  "playSongId",
+  "title",
+  "artist",
+  "difficulty",
+  "level",
+  "constant",
+  "weAttribute",
+  "bpm",
+  "designer",
+  "jacketUrl",
+  "previewUrl",
+  "videoUrl",
+]);
 export type BundleListSong = v.InferOutput<typeof BundleListSongSchema>;
 
 export const BundleListUploaderSchema = v.object({
@@ -359,6 +364,7 @@ export const BundleListItemSchema = v.object({
   id: v.string(),
   title: v.string(),
   artist: v.string(),
+  description: v.optional(v.string()),
   coverUrl: v.nullish(v.string()),
   coverThemeColor: v.nullish(v.string()),
   videoUrl: v.nullish(v.string()),

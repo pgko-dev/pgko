@@ -3249,7 +3249,7 @@
         "tags": [
           "Bundles"
         ],
-        "description": "List public bundles anonymously. Profile listings include public and profile-only uploads and accepted collaborations. Use /api/bundles/manage for your own uploads, drafts and collaboration inbox. Match installed songs by (bundle id, chartKey) and compare non-null contentHash values per chart, independently of revision.",
+        "description": "List public bundles anonymously. Each bundle includes its description when available. Each song includes its designer, BPM and jacket URL for display without a detail request. BPM and jacketUrl can be null. Profile listings include public and profile-only uploads and accepted collaborations. Use /api/bundles/manage for your own uploads, drafts and collaboration inbox. Match installed songs by (bundle id, chartKey) and compare non-null contentHash values per chart, independently of revision.",
         "responses": {
           "200": {
             "description": "",
@@ -3270,6 +3270,9 @@
                             "type": "string"
                           },
                           "artist": {
+                            "type": "string"
+                          },
+                          "description": {
                             "type": "string"
                           },
                           "coverUrl": {
@@ -3402,6 +3405,9 @@
                             "items": {
                               "type": "object",
                               "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
                                 "chartKey": {
                                   "type": "string",
                                   "format": "uuid"
@@ -3429,9 +3435,6 @@
                                     }
                                   ]
                                 },
-                                "id": {
-                                  "type": "string"
-                                },
                                 "title": {
                                   "type": "string"
                                 },
@@ -3448,6 +3451,29 @@
                                   "type": "number"
                                 },
                                 "weAttribute": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "bpm": {
+                                  "anyOf": [
+                                    {
+                                      "type": "number"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "designer": {
+                                  "type": "string"
+                                },
+                                "jacketUrl": {
                                   "anyOf": [
                                     {
                                       "type": "string"
@@ -3479,16 +3505,18 @@
                                 }
                               },
                               "required": [
+                                "id",
                                 "chartKey",
                                 "contentHash",
                                 "playSongId",
-                                "id",
                                 "title",
                                 "artist",
                                 "difficulty",
                                 "level",
                                 "constant",
-                                "weAttribute"
+                                "weAttribute",
+                                "bpm",
+                                "designer"
                               ]
                             }
                           },
@@ -3878,6 +3906,9 @@
                           "artist": {
                             "type": "string"
                           },
+                          "description": {
+                            "type": "string"
+                          },
                           "coverUrl": {
                             "anyOf": [
                               {
@@ -4008,6 +4039,9 @@
                             "items": {
                               "type": "object",
                               "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
                                 "chartKey": {
                                   "type": "string",
                                   "format": "uuid"
@@ -4035,9 +4069,6 @@
                                     }
                                   ]
                                 },
-                                "id": {
-                                  "type": "string"
-                                },
                                 "title": {
                                   "type": "string"
                                 },
@@ -4054,6 +4085,29 @@
                                   "type": "number"
                                 },
                                 "weAttribute": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "bpm": {
+                                  "anyOf": [
+                                    {
+                                      "type": "number"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "designer": {
+                                  "type": "string"
+                                },
+                                "jacketUrl": {
                                   "anyOf": [
                                     {
                                       "type": "string"
@@ -4085,16 +4139,18 @@
                                 }
                               },
                               "required": [
+                                "id",
                                 "chartKey",
                                 "contentHash",
                                 "playSongId",
-                                "id",
                                 "title",
                                 "artist",
                                 "difficulty",
                                 "level",
                                 "constant",
-                                "weAttribute"
+                                "weAttribute",
+                                "bpm",
+                                "designer"
                               ]
                             }
                           },

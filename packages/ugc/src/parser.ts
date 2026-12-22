@@ -6,6 +6,11 @@ import { type Ugc, type UgcHeader, UgcHeaderSchema, type UgcIssue } from "./type
 const MAX_HEADER_BYTES = 1024 * 1024;
 const LINE_SEPARATOR_PATTERN = /\r\n|\n/;
 
+function positiveBpm(value: string | undefined): number | undefined {
+  const bpm = Number(value);
+  return Number.isFinite(bpm) && bpm > 0 ? bpm : undefined;
+}
+
 export class UgcError extends Error {
   issues: UgcIssue[];
   constructor(message: string, issues: UgcIssue[]) {
@@ -30,8 +35,7 @@ const handleDirective = (header: Partial<UgcHeader>, name: string, values: strin
       return;
     }
     case "MAINBPM": {
-      const n = Number.parseFloat(values[0]);
-      header.bpm = Number.isFinite(n) ? n : undefined;
+      header.bpm = positiveBpm(values[0]) ?? header.bpm;
       return;
     }
     case "JACKET": {
@@ -91,9 +95,30 @@ function hasReplacementChars(header: Partial<UgcHeader>): boolean {
   return fields.some((f) => f?.includes("\uFFFD"));
 }
 
+type HeaderState = {
+  header: Partial<UgcHeader>;
+  ended: boolean;
+  initialBpm?: number;
+};
+
+function processLine(state: HeaderState, line: string): boolean {
+  if (!line.startsWith("@")) return state.ended && line.startsWith("#");
+
+  const [command, ...values] = line.slice(1).split("\t");
+  const name = command.toUpperCase();
+  // Timing directives can follow ENDHEAD. Never apply other body records to the header.
+  if (name === "ENDHEAD") state.ended = true;
+  else if (name === "BPM" && /^0+'0+$/.test(values[0])) {
+    state.initialBpm ??= positiveBpm(values[1]);
+  } else if (!state.ended && (values.length || name === "FLDIMG")) {
+    handleDirective(state.header, name, values);
+  }
+  return state.ended && (state.header.bpm !== undefined || state.initialBpm !== undefined);
+}
+
 async function readHeaderLines(
   input: ReadableStream<Uint8Array<ArrayBuffer>>,
-  processLine: (line: string) => boolean,
+  state: HeaderState,
   encoding: UgcTextEncoding,
 ): Promise<void> {
   const decoder = new TextDecoder(encoding, { fatal: false });
@@ -106,7 +131,7 @@ async function readHeaderLines(
       const { done, value } = await reader.read();
       if (done) {
         if (bufferedText.length > 0) {
-          processLine(bufferedText);
+          processLine(state, bufferedText);
         }
         return;
       }
@@ -119,12 +144,13 @@ async function readHeaderLines(
       const lines = bufferedText.split(LINE_SEPARATOR_PATTERN);
       bufferedText = lines.pop() ?? "";
       for (const line of lines) {
-        if (processLine(line)) {
+        if (processLine(state, line)) {
           return;
         }
       }
 
       if (value.byteLength > remainingBytes) {
+        if (state.ended) return;
         throw new UgcError("ugc.error.invalidHeader", [{ message: "UGC header exceeds 1 MiB" }]);
       }
     }
@@ -139,30 +165,9 @@ export async function parseUgc(
   encoding: UgcTextEncoding = "utf-8",
 ): Promise<Ugc> {
   const header: Partial<UgcHeader> = { songId: null, comments: [] };
-  let currentLineNumber = 0;
-
-  await readHeaderLines(
-    input,
-    (rawLine) => {
-      currentLineNumber += 1;
-      const line =
-        currentLineNumber === 1 && rawLine.codePointAt(0) === 0xfeff ? rawLine.slice(1) : rawLine;
-
-      if (/^@ENDHEAD(?:\t|$)/i.test(line)) {
-        return true;
-      }
-      if (!line.startsWith("@")) {
-        return false;
-      }
-
-      const parts = line.slice(1).split("\t");
-      const name = parts[0].toUpperCase();
-      const values = parts.slice(1);
-      if (values.length || name === "FLDIMG") handleDirective(header, name, values);
-      return false;
-    },
-    encoding,
-  );
+  const state: HeaderState = { header, ended: false };
+  await readHeaderLines(input, state, encoding);
+  if (state.initialBpm !== undefined) header.bpm ??= state.initialBpm;
 
   const result = v.safeParse(UgcHeaderSchema, header);
   if (!result.success) {

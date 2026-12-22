@@ -74,9 +74,9 @@ bun run --cwd packages/schema test
 
 ## ugc
 
-`parseUgc` accepts a `ReadableStream<Uint8Array<ArrayBuffer>>` and returns validated header metadata plus an encoding flag. It reads through `@ENDHEAD` and cancels the stream; it does not return chart notes.
+`parseUgc` accepts a `ReadableStream<Uint8Array<ArrayBuffer>>` and returns validated header metadata plus an encoding flag. Header fields end at `@ENDHEAD`. For display, the parser prefers a positive, finite `@MAINBPM` and falls back to the first valid `@BPM` at `0'0`. If needed, it looks for that timing record after the header, stopping at the first note or the 1 MiB read limit. Later tempo changes never supply the initial BPM. The parser cancels the stream once it has the metadata.
 
-Headers are limited to 1 MiB and decoded as UTF-8. Invalid headers throw `UgcError` with validation issues. `encoding.hasReplacementChars` reports replacement characters in selected metadata fields.
+Headers are limited to 1 MiB and decoded as UTF-8 by default, with Shift_JIS available explicitly. Invalid headers throw `UgcError` with validation issues. `encoding.hasReplacementChars` reports replacement characters in selected metadata fields.
 
 Use `@pgko.dev/ugc-render` when a consumer needs full chart parsing or preview playback.
 
