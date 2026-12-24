@@ -4,7 +4,7 @@ Complete the [repository setup](../README.md#quick-start). Run commands from the
 
 ## Workspace
 
-Applications live in `apps/*`; published packages live in `packages/*`. Install dependencies from the root.
+Applications live in `apps/*`; shared packages live in `packages/*`. Install dependencies from the root.
 
 External dependency versions belong in the root `package.json` catalog. Workspace manifests use `catalog:` for external packages and `workspace:*` for local packages. After dependency changes, run:
 
@@ -85,11 +85,10 @@ The import validates OpenAPI and rejects external schema references. Review the 
 
 Use the check that covers the change:
 
-| Command                               | Coverage                                                                                |
-| ------------------------------------- | --------------------------------------------------------------------------------------- |
-| `bun run check`                       | Package build and release metadata, types, lint, formatting, unit tests, and app builds |
-| `bun run check:packages`              | Package builds, types, and package tests                                                |
-| `bun run --cwd apps/web test:browser` | Browser integration and chart preview behavior                                          |
-| `bun run release:check`               | Package checks, formatting, lint, release metadata, and packed consumer checks          |
+| Command                               | Coverage                                                            |
+| ------------------------------------- | ------------------------------------------------------------------- |
+| `bun run check`                       | Package builds, types, lint, formatting, unit tests, and app builds |
+| `bun run check:packages`              | Package builds, types, and package tests                            |
+| `bun run --cwd apps/web test:browser` | Browser integration and chart preview behavior                      |
 
-See [package notes](packages.md), [releases](releases.md), and [deployment](deployment.md).
+See [package notes](packages.md) and [deployment](deployment.md).

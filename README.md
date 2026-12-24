@@ -45,7 +45,6 @@ Open [localhost:3001](http://localhost:3001). For local API access, start the AP
 
 - [Development and browser tests](docs/development.md)
 - [Package exports and usage notes](docs/packages.md)
-- [Package releases](docs/releases.md)
 - [Application deployment](docs/deployment.md)
 
 [MIT license](LICENSE).

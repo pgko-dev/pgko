@@ -20,9 +20,6 @@
     "./package.json": "./package.json",
     "./build.json": "./build.json"
   },
-  "publishConfig": {
-    "access": "public"
-  },
   "scripts": {
     "clean": "bunx rimraf node_modules"
   }

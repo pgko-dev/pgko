@@ -1,6 +1,6 @@
 # Application deployment
 
-Application workflows deploy from `main`: pushes that pass [`check.yml`](../.github/workflows/check.yml) call all three deployment workflows. Each workflow also supports manual dispatch. Package publication is separate; see [releases](releases.md). Local check and build commands do not deploy.
+Application workflows deploy from `main`: pushes that pass [`check.yml`](../.github/workflows/check.yml) call all three deployment workflows. Each workflow also supports manual dispatch. Local check and build commands do not deploy.
 
 ## Web
 

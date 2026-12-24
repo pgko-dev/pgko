@@ -20,9 +20,6 @@
       "import": "./dist/index.js"
     }
   },
-  "publishConfig": {
-    "access": "public"
-  },
   "scripts": {
     "test": "bun test --parallel",
     "tsc": "tsc --noEmit",

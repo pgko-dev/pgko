@@ -11,8 +11,8 @@ private implementation details and private links out of public source and artifa
 - Install from the root. Use `catalog:` for external dependency versions and `workspace:*` for local packages.
 - Edit route sources and regenerate `apps/web/src/routeTree.gen.ts` through the router. For bindings,
   edit `apps/worker/wrangler.toml` and run `bun run --cwd apps/worker types`.
-- Update affected docs. Use Conventional Commits scoped to workspace directories or `repo`.
-  Follow [releases](docs/releases.md) for coordinated package releases. App-only changes need no npm release.
+- Update affected docs. Use Conventional Commits scoped to workspace directories or `repo`. Packages
+  are consumed from the workspace and are not published to npm.
 - Keep public API documentation exclusively in the existing OpenAPI Reference. Import the exported
   contract into `apps/openapi`. Do not duplicate endpoint documentation in Markdown or READMEs.
 

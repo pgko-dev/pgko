@@ -24,11 +24,8 @@
     "lint": "oxlint .",
     "fmt": "oxfmt --check",
     "fmt:w": "oxfmt",
-    "check": "bun run build:packages && bun scripts/check-release.ts && bun run tsc && bun run lint && bun run fmt && bun run test && bun run build:apps",
+    "check": "bun run build:packages && bun run tsc && bun run lint && bun run fmt && bun run test && bun run build:apps",
     "check:packages": "bun run build:packages && tsc --noEmit && bun run --sequential --filter './packages/*' --if-present tsc && bun test ./packages",
-    "release:check": "bun run check:packages && bun run lint && bun run fmt && bun scripts/check-release.ts && bun run pack:check",
-    "pack:check": "bun scripts/pack-check.ts",
-    "version:packages": "bun scripts/version.ts",
     "i18n:unused": "bun packages/i18n/scripts/find-unused-i18n.ts"
   },
   "devDependencies": {

@@ -20,10 +20,6 @@ export const dependencyGroups = [
 
 export const root = fileURLToPath(new URL("../", import.meta.url));
 
-export function packageArchiveName(name: string, version: string) {
-  return `${name.replace(/^@/, "").replaceAll("/", "-")}-${version}.tgz`;
-}
-
 export async function run(command: string[], cwd = root) {
   const process = Bun.spawn(command, {
     cwd,

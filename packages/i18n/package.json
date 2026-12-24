@@ -44,9 +44,6 @@
       "import": "./dist/zh-hant/index.js"
     }
   },
-  "publishConfig": {
-    "access": "public"
-  },
   "scripts": {
     "tsc": "tsc --noEmit",
     "find-unused": "bun run scripts/find-unused-i18n.ts",

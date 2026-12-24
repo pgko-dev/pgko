@@ -34,9 +34,6 @@
       "import": "./dist/worker.js"
     }
   },
-  "publishConfig": {
-    "access": "public"
-  },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "tsc": "tsc --noEmit",

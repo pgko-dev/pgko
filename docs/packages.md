@@ -2,7 +2,7 @@
 
 Public package READMEs contain installation and minimal usage examples. This guide covers exports and maintenance. For local development, install at the root and run `bun run build:packages` before using package exports.
 
-Runtime packages publish ESM and TypeScript declarations from `dist/`. `@pgko.dev/tsconfig` publishes JSON configurations. Packages share a release version; see [releases](releases.md).
+Runtime packages expose ESM and TypeScript declarations from `dist/`. `@pgko.dev/tsconfig` provides JSON configurations.
 
 | Package                                        | Purpose                                         |
 | ---------------------------------------------- | ----------------------------------------------- |
