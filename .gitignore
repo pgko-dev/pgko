@@ -78,3 +78,4 @@ temp/
 .dev.vars.*
 !.dev.vars.example
 .wrangler/
+artifacts

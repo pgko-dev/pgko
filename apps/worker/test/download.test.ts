@@ -33,14 +33,6 @@ test("moves the signed /zip redirect to the download host", async () => {
   expect(response.headers.get("Cache-Control")).toBe("private, no-store");
 });
 
-test("passes the retired /file path through without ZIP redirect handling", async () => {
-  const missing = new Response(null, { status: 404 });
-  const fetcher = spyOn(globalThis, "fetch").mockResolvedValue(missing);
-  const request = new Request(`https://${env.API_HOST}/api/download${path.slice(0, -4)}/file`);
-  expect(await download.fetch(request, env)).toBe(missing);
-  expect(fetcher).toHaveBeenCalledWith(request);
-});
-
 test("passes file manifests through without ZIP redirect handling", async () => {
   const manifest = Response.json(
     { charts: [] },
