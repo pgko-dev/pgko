@@ -1,34 +1,9 @@
-import * as v from "valibot";
-
 import { BundleFilesResponseSchema, type BundleFilesResponse } from "@pgko.dev/schema";
 import type { ChartDiagnostic, ChartLayout, PreparedChart, UgcChart } from "@pgko.dev/ugc-render";
 
 import { apiClient } from "@/lib/api";
 
 import { parseInWorker } from "./worker-client";
-
-// Accept cached manifests from before the hash field rename during rollout.
-const download = v.pipe(
-  v.looseObject({}),
-  v.transform((file) => ({ ...file, hash: file.hash ?? file.blake3 })),
-);
-const previewManifest = v.pipe(
-  v.looseObject({
-    assets: v.record(v.string(), download),
-    charts: v.array(
-      v.looseObject({
-        file: download,
-        dependencies: v.array(
-          v.pipe(
-            v.looseObject({}),
-            v.transform((dep) => ({ ...dep, sourceHash: dep.sourceHash ?? dep.sourceBlake3 })),
-          ),
-        ),
-      }),
-    ),
-  }),
-  v.transform((value) => v.parse(BundleFilesResponseSchema, value)),
-);
 
 export class PreviewLoadError extends Error {
   readonly code: "pending" | "unavailable" | "invalid" | "revision" | "network" | "timeout";
@@ -95,10 +70,14 @@ export class PreviewLoader {
       this.cached.clear();
       this.scope = scope;
     }
-    const manifest = await apiClient.get(`/api/bundles/${bundleId}/files`, previewManifest, {
-      signal,
-      cache: renew ? "no-store" : undefined,
-    });
+    const manifest = await apiClient.get(
+      `/api/bundles/${bundleId}/files`,
+      BundleFilesResponseSchema,
+      {
+        signal,
+        cache: renew ? "no-store" : undefined,
+      },
+    );
     signal.throwIfAborted();
     if (manifest.bundleId !== bundleId || manifest.revision !== revision) {
       this.cached.clear();
