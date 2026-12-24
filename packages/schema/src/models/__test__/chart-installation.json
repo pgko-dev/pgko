@@ -32,7 +32,7 @@
           "status": "ready",
           "url": "https://files.example.test/2.ugc",
           "size": 192,
-          "blake3": "dfc5435e3bf8d75fbaebdfeb6c7f5ebc05c7254bdfdc4b54a7b6acc87f2744c1",
+          "hash": "dfc5435e3bf8d75fbaebdfeb6c7f5ebc05c7254bdfdc4b54a7b6acc87f2744c1",
           "encoding": "utf-8",
           "contentType": "application/octet-stream"
         },
@@ -41,7 +41,7 @@
             "role": "bgm",
             "reference": "../pulse.flac",
             "status": "ready",
-            "sourceBlake3": "bfebf5e6c931745811840e9731d410d906e2754bf99d8e4ffba665704112d6b3",
+            "sourceHash": "bfebf5e6c931745811840e9731d410d906e2754bf99d8e4ffba665704112d6b3",
             "audioProfile": "opus-v1-128000",
             "assetId": "bf702f171beea81a93d12bdf926fb86501ebbf870281627b122bf61d6d47a4ed"
           }
@@ -67,7 +67,7 @@
           "status": "ready",
           "url": "https://files.example.test/3.ugc",
           "size": 231,
-          "blake3": "7fc0bd96ba8956c0596483a0cce24e163546757ae9b3799a91705d3177f0457b",
+          "hash": "7fc0bd96ba8956c0596483a0cce24e163546757ae9b3799a91705d3177f0457b",
           "encoding": "utf-8",
           "contentType": "application/octet-stream"
         },
@@ -76,7 +76,7 @@
             "role": "bgm",
             "reference": "../pulse.flac",
             "status": "ready",
-            "sourceBlake3": "bfebf5e6c931745811840e9731d410d906e2754bf99d8e4ffba665704112d6b3",
+            "sourceHash": "bfebf5e6c931745811840e9731d410d906e2754bf99d8e4ffba665704112d6b3",
             "audioProfile": "opus-v1-128000",
             "assetId": "bf702f171beea81a93d12bdf926fb86501ebbf870281627b122bf61d6d47a4ed"
           },
@@ -96,7 +96,7 @@
         "status": "ready",
         "url": "https://files.example.test/pulse.opus",
         "size": 4598,
-        "blake3": "bf702f171beea81a93d12bdf926fb86501ebbf870281627b122bf61d6d47a4ed",
+        "hash": "bf702f171beea81a93d12bdf926fb86501ebbf870281627b122bf61d6d47a4ed",
         "contentType": "audio/ogg",
         "codec": "opus",
         "bitrate": 128000,

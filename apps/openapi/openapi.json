@@ -5289,7 +5289,7 @@
         "tags": [
           "Bundles"
         ],
-        "description": "Get an installation manifest for previews, update checks and URL refreshes without recording a download. To install, use GET /api/download/bundles/{bundleId}/files.\n\nIdentify an installed chart by (bundleId, chartKey). The record id can change on replacement. A revision inherits a chartKey only on a reliable one-to-one match. A missing key can indicate removal or ambiguity. Preserve local versions needed for offline use or replays.\n\nCompare non-null contentHash values even when revision is unchanged. Null means unknown. This BLAKE3 version covers the original UGC bytes and encoding, available image bindings, wall parameters, source audio and processing profile, and required song number substitution. URL renewal and audio repackaging alone do not force reinstallation.\n\nsongId preserves the author text or is null when absent. playSongId is a numeric compatibility mapping shared by compatible difficulties. It can be null before publication or during migration. Apply it to a local copy if needed. The original file is unchanged. Treat path and reference as untrusted archive text.\n\nA pending manifest has no charts or assets. A partial manifest has unavailable entries. A failed manifest has no downloadable chart. For each chart, installStatus is ready when the original, music and declared media are available, partial when only optional media are unavailable, and unavailable without the original or music. Resource availability does not guarantee conversion.\n\nFor each ready dependency, assetId indexes assets and equals the asset's blake3. Verify downloaded bytes against file.blake3 or asset.blake3. Digests are 32-byte BLAKE3 in lowercase hexadecimal. Sizes are bytes. A ready bgm provides sourceBlake3 for the original audio input and audioProfile for its processing specification. Use the output digest for transfers and deduplication.\n\nbackground is BGIMG, metaBackground is #meta bg, fieldImage is FLDIMG and wall is #meta wall. Preserve wallWidth and wallId including zero. Video backgrounds and animated images have no downloadable asset. Their references retain a status and reason.\n\nSigned GET supports single byte ranges. Refresh after expiry (one hour). Recheck the selected chartKey, contentHash, size and individual file digests before resuming. A changed output digest requires a fresh transfer even if contentHash matches. Signed responses are privately cacheable for 30 seconds.",
+        "description": "Get an installation manifest for previews, update checks and URL refreshes without recording a download. To install, use GET /api/download/bundles/{bundleId}/files.\n\nIdentify an installed chart by (bundleId, chartKey). The record id can change on replacement. A revision inherits a chartKey only on a reliable one-to-one match. A missing key can indicate removal or ambiguity. Preserve local versions needed for offline use or replays.\n\nCompare non-null contentHash values even when revision is unchanged. Null means unknown. This BLAKE3 version covers the original UGC bytes and encoding, available image bindings, wall parameters, source audio and processing profile, and required song number substitution. URL renewal and audio repackaging alone do not force reinstallation.\n\nsongId preserves the author text or is null when absent. playSongId is a numeric compatibility mapping shared by compatible difficulties. It can be null before publication or during migration. Apply it to a local copy if needed. The original file is unchanged. Treat path and reference as untrusted archive text.\n\nA pending manifest has no charts or assets. A partial manifest has unavailable entries. A failed manifest has no downloadable chart. For each chart, installStatus is ready when the original, music and declared media are available, partial when only optional media are unavailable, and unavailable without the original or music. Resource availability does not guarantee conversion.\n\nFor each ready dependency, assetId indexes assets and equals the asset's hash. Verify downloaded bytes against file.hash or asset.hash. Digests are 32-byte BLAKE3 in lowercase hexadecimal. Sizes are bytes. A ready bgm provides sourceHash for the original audio input and audioProfile for its processing specification. Use the output digest for transfers and deduplication.\n\nbackground is BGIMG, metaBackground is #meta bg, fieldImage is FLDIMG and wall is #meta wall. Preserve wallWidth and wallId including zero. Video backgrounds and animated images have no downloadable asset. Their references retain a status and reason.\n\nSigned GET supports single byte ranges. Refresh after expiry (one hour). Recheck the selected chartKey, contentHash, size and individual file digests before resuming. A changed output digest requires a fresh transfer even if contentHash matches. Signed responses are privately cacheable for 30 seconds.",
         "responses": {
           "200": {
             "description": "",
@@ -5477,7 +5477,7 @@
                                     "type": "integer",
                                     "minimum": 1
                                   },
-                                  "blake3": {
+                                  "hash": {
                                     "type": "string",
                                     "pattern": "^[a-f0-9]{64}$"
                                   },
@@ -5496,7 +5496,7 @@
                                   "status",
                                   "url",
                                   "size",
-                                  "blake3",
+                                  "hash",
                                   "contentType",
                                   "encoding"
                                 ]
@@ -5561,7 +5561,7 @@
                                     "role": {
                                       "const": "bgm"
                                     },
-                                    "sourceBlake3": {
+                                    "sourceHash": {
                                       "type": "string",
                                       "pattern": "^[a-f0-9]{64}$"
                                     },
@@ -5574,7 +5574,7 @@
                                     "status",
                                     "assetId",
                                     "role",
-                                    "sourceBlake3",
+                                    "sourceHash",
                                     "audioProfile"
                                   ]
                                 },
@@ -5721,7 +5721,7 @@
                                 "type": "integer",
                                 "minimum": 1
                               },
-                              "blake3": {
+                              "hash": {
                                 "type": "string",
                                 "pattern": "^[a-f0-9]{64}$"
                               },
@@ -5743,7 +5743,7 @@
                               "status",
                               "url",
                               "size",
-                              "blake3",
+                              "hash",
                               "contentType",
                               "codec",
                               "bitrate",
@@ -5763,7 +5763,7 @@
                                 "type": "integer",
                                 "minimum": 1
                               },
-                              "blake3": {
+                              "hash": {
                                 "type": "string",
                                 "pattern": "^[a-f0-9]{64}$"
                               },
@@ -5783,7 +5783,7 @@
                               "status",
                               "url",
                               "size",
-                              "blake3",
+                              "hash",
                               "contentType",
                               "width",
                               "height"
@@ -15173,7 +15173,7 @@
         "tags": [
           "Download"
         ],
-        "description": "Request a file manifest to install a bundle. The response matches GET /api/bundles/{bundleId}/files. Select charts by chartKey and verify files against blake3. A manifest with at least one downloadable chart counts as a download attempt, including partial manifests. ZIP and per-file attempts share a five-minute deduplication window per IP address and bundle. For previews, update checks and refreshing expired URLs, use GET /api/bundles/{bundleId}/files.",
+        "description": "Request a file manifest to install a bundle. The response matches GET /api/bundles/{bundleId}/files. Select charts by chartKey. Verify downloaded bytes against file.hash or asset.hash. All digests are 32-byte BLAKE3 in lowercase hexadecimal. A ready BGM's sourceHash describes the original audio before conversion. A manifest with at least one downloadable chart counts as a download attempt, including partial manifests. ZIP and per-file attempts share a five-minute deduplication window per IP address and bundle. For previews, update checks and refreshing expired URLs, use GET /api/bundles/{bundleId}/files.",
         "responses": {
           "200": {
             "description": "",
@@ -15361,7 +15361,7 @@
                                     "type": "integer",
                                     "minimum": 1
                                   },
-                                  "blake3": {
+                                  "hash": {
                                     "type": "string",
                                     "pattern": "^[a-f0-9]{64}$"
                                   },
@@ -15380,7 +15380,7 @@
                                   "status",
                                   "url",
                                   "size",
-                                  "blake3",
+                                  "hash",
                                   "contentType",
                                   "encoding"
                                 ]
@@ -15445,7 +15445,7 @@
                                     "role": {
                                       "const": "bgm"
                                     },
-                                    "sourceBlake3": {
+                                    "sourceHash": {
                                       "type": "string",
                                       "pattern": "^[a-f0-9]{64}$"
                                     },
@@ -15458,7 +15458,7 @@
                                     "status",
                                     "assetId",
                                     "role",
-                                    "sourceBlake3",
+                                    "sourceHash",
                                     "audioProfile"
                                   ]
                                 },
@@ -15605,7 +15605,7 @@
                                 "type": "integer",
                                 "minimum": 1
                               },
-                              "blake3": {
+                              "hash": {
                                 "type": "string",
                                 "pattern": "^[a-f0-9]{64}$"
                               },
@@ -15627,7 +15627,7 @@
                               "status",
                               "url",
                               "size",
-                              "blake3",
+                              "hash",
                               "contentType",
                               "codec",
                               "bitrate",
@@ -15647,7 +15647,7 @@
                                 "type": "integer",
                                 "minimum": 1
                               },
-                              "blake3": {
+                              "hash": {
                                 "type": "string",
                                 "pattern": "^[a-f0-9]{64}$"
                               },
@@ -15667,7 +15667,7 @@
                               "status",
                               "url",
                               "size",
-                              "blake3",
+                              "hash",
                               "contentType",
                               "width",
                               "height"
@@ -15836,175 +15836,6 @@
           }
         ],
         "operationId": "downloadBundleFiles",
-        "security": [
-          {}
-        ]
-      }
-    },
-    "/api/download/bundles/{bundleId}/file": {
-      "get": {
-        "tags": [
-          "Download"
-        ],
-        "description": "Deprecated ZIP download alias. Use GET /api/download/bundles/{bundleId}/zip instead.",
-        "responses": {
-          "302": {
-            "description": "Redirect to a one-hour presigned download URL.",
-            "headers": {
-              "Location": {
-                "required": true,
-                "schema": {
-                  "type": "string",
-                  "format": "uri"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "code": {
-                      "enum": [
-                        "bundleNotFound"
-                      ],
-                      "type": "string"
-                    },
-                    "message": {
-                      "enum": [
-                        "api.error.bundleNotFound"
-                      ],
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "code",
-                    "message"
-                  ],
-                  "$schema": "https://json-schema.org/draft/2020-12/schema"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "code": {
-                      "const": "validationFailed"
-                    },
-                    "message": {
-                      "const": "api.error.unknown"
-                    },
-                    "errors": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "path": {
-                            "type": "string"
-                          },
-                          "message": {
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "path",
-                          "message"
-                        ]
-                      }
-                    }
-                  },
-                  "required": [
-                    "code",
-                    "message",
-                    "errors"
-                  ],
-                  "$schema": "https://json-schema.org/draft/2020-12/schema"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "code": {
-                      "enum": [
-                        "tooManyRequests"
-                      ],
-                      "type": "string"
-                    },
-                    "message": {
-                      "enum": [
-                        "api.error.tooManyRequests"
-                      ],
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "code",
-                    "message"
-                  ],
-                  "$schema": "https://json-schema.org/draft/2020-12/schema"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "code": {
-                      "enum": [
-                        "missingBundleKey",
-                        "unknown"
-                      ],
-                      "type": "string"
-                    },
-                    "message": {
-                      "enum": [
-                        "api.error.upload.error.missingBundleKey",
-                        "api.error.unknown"
-                      ],
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "code",
-                    "message"
-                  ],
-                  "$schema": "https://json-schema.org/draft/2020-12/schema"
-                }
-              }
-            }
-          }
-        },
-        "deprecated": true,
-        "parameters": [
-          {
-            "name": "bundleId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "operationId": "downloadBundle",
         "security": [
           {}
         ]

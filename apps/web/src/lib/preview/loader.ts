@@ -1,9 +1,34 @@
+import * as v from "valibot";
+
 import { BundleFilesResponseSchema, type BundleFilesResponse } from "@pgko.dev/schema";
 import type { ChartDiagnostic, ChartLayout, PreparedChart, UgcChart } from "@pgko.dev/ugc-render";
 
 import { apiClient } from "@/lib/api";
 
 import { parseInWorker } from "./worker-client";
+
+// Accept cached manifests from before the hash field rename during rollout.
+const download = v.pipe(
+  v.looseObject({}),
+  v.transform((file) => ({ ...file, hash: file.hash ?? file.blake3 })),
+);
+const previewManifest = v.pipe(
+  v.looseObject({
+    assets: v.record(v.string(), download),
+    charts: v.array(
+      v.looseObject({
+        file: download,
+        dependencies: v.array(
+          v.pipe(
+            v.looseObject({}),
+            v.transform((dep) => ({ ...dep, sourceHash: dep.sourceHash ?? dep.sourceBlake3 })),
+          ),
+        ),
+      }),
+    ),
+  }),
+  v.transform((value) => v.parse(BundleFilesResponseSchema, value)),
+);
 
 export class PreviewLoadError extends Error {
   readonly code: "pending" | "unavailable" | "invalid" | "revision" | "network" | "timeout";
@@ -28,9 +53,7 @@ export function musicUrlFor(manifest: BundleFilesResponse, id: string) {
   const music = entry?.dependencies.find((item) => item.role === "bgm");
   if (music?.status !== "ready") return;
   const asset = manifest.assets[music.assetId];
-  return asset?.contentType === "audio/ogg" && asset.blake3 === music.assetId
-    ? asset.url
-    : undefined;
+  return asset?.contentType === "audio/ogg" && asset.hash === music.assetId ? asset.url : undefined;
 }
 
 async function readBeatmap(response: Response): Promise<ArrayBuffer> {
@@ -72,14 +95,10 @@ export class PreviewLoader {
       this.cached.clear();
       this.scope = scope;
     }
-    const manifest = await apiClient.get(
-      `/api/bundles/${bundleId}/files`,
-      BundleFilesResponseSchema,
-      {
-        signal,
-        cache: renew ? "no-store" : undefined,
-      },
-    );
+    const manifest = await apiClient.get(`/api/bundles/${bundleId}/files`, previewManifest, {
+      signal,
+      cache: renew ? "no-store" : undefined,
+    });
     signal.throwIfAborted();
     if (manifest.bundleId !== bundleId || manifest.revision !== revision) {
       this.cached.clear();
@@ -99,7 +118,7 @@ export class PreviewLoader {
     let entry = manifest.charts.find((beatmap) => beatmap.id === beatmapId);
     if (entry?.file.status !== "ready") throw new PreviewLoadError("unavailable");
 
-    const key = `${entry.chartKey}:${entry.file.blake3}:${entry.file.encoding}`;
+    const key = `${entry.chartKey}:${entry.file.hash}:${entry.file.encoding}`;
     let parsed = this.cached.get(key);
     if (!parsed) {
       let bytes: ArrayBuffer;
@@ -111,7 +130,7 @@ export class PreviewLoader {
         manifest = await this.manifest(bundleId, revision, signal, true);
         entry = manifest.charts.find((beatmap) => beatmap.id === beatmapId);
         if (entry?.file.status !== "ready") throw new PreviewLoadError("unavailable");
-        if (key !== `${entry.chartKey}:${entry.file.blake3}:${entry.file.encoding}`)
+        if (key !== `${entry.chartKey}:${entry.file.hash}:${entry.file.encoding}`)
           throw new PreviewLoadError("revision");
         bytes = await readBeatmap(await fetch(entry.file.url, { signal, credentials: "omit" }));
       }

@@ -7,7 +7,7 @@ import { BundleFileSchema, BundleFilesResponseSchema } from "../bundle-files.js"
 import sample from "./chart-installation.json";
 
 const bundleId = "01900000-0000-7000-8000-000000000000";
-const blake3 = "a".repeat(64);
+const hash = "a".repeat(64);
 const metadata = {
   title: "Collection",
   artist: "Artists",
@@ -22,7 +22,7 @@ const readyFile = {
   bitrate: 128000,
   sampleRate: 48000,
   size: 42,
-  blake3,
+  hash,
 } as const;
 
 test("manifest contract preserves exact chart references and normalizes expiry", () => {
@@ -36,7 +36,7 @@ test("manifest contract preserves exact chart references and normalizes expiry",
       {
         id: bundleId,
         chartKey: bundleId,
-        contentHash: blake3,
+        contentHash: hash,
         playSongId: 800000,
         songId: null,
         title: "Title",
@@ -55,8 +55,8 @@ test("manifest contract preserves exact chart references and normalizes expiry",
             role: "bgm",
             reference: "../Music Name.wav",
             status: "ready",
-            assetId: blake3,
-            sourceBlake3: "b".repeat(64),
+            assetId: hash,
+            sourceHash: "b".repeat(64),
             audioProfile: "opus-v1-128000",
           },
           {
@@ -70,11 +70,11 @@ test("manifest contract preserves exact chart references and normalizes expiry",
         ],
       },
     ],
-    assets: { [blake3]: readyFile },
+    assets: { [hash]: readyFile },
   });
 
   expect(response.expiresAt).toEqual(new Date("2026-10-02T00:00:00.000Z"));
-  expect(response.assets[blake3]).toEqual(readyFile);
+  expect(response.assets[hash]).toEqual(readyFile);
   expect(response.charts[0]?.dependencies[0]?.reference).toBe("../Music Name.wav");
   expect(response.charts[0]?.dependencies[1]).toMatchObject({
     status: "missing",
@@ -96,15 +96,15 @@ test("two charts share a transfer and retain independent installation versions",
     if (audio?.status !== "ready" || audio.role !== "bgm" || chart.file.status !== "ready")
       throw Error("Missing playable files");
     const asset = parsed.assets[audio.assetId]!;
-    expect(asset.blake3).toBe(audio.assetId);
-    expect(audio.sourceBlake3).not.toBe(asset.blake3);
+    expect(asset.hash).toBe(audio.assetId);
+    expect(audio.sourceHash).not.toBe(asset.hash);
     for (const download of [asset, chart.file]) {
       const name = new URL(download.url).pathname.slice(1) as keyof typeof sample.filesBase64;
       expect(Buffer.from(sample.filesBase64[name], "base64")).toHaveLength(download.size);
     }
   }
   expect(parsed.charts[1]?.dependencies[1]?.wallId).toBe(0);
-  for (const field of ["sourceBlake3", "audioProfile", "assetId"]) {
+  for (const field of ["sourceHash", "audioProfile", "assetId"]) {
     const invalid = structuredClone(sample.manifest);
     Reflect.deleteProperty(invalid.charts[0]!.dependencies[0]!, field);
     expect(v.safeParse(BundleFilesResponseSchema, invalid).success).toBe(false);
@@ -115,6 +115,8 @@ const invalidFiles: unknown[] = [
   { status: "ready", contentType: "audio/ogg" },
   { status: "ready", url: "https://assets.example.test/file" },
   { ...readyFile, codec: "vorbis" },
+  { ...readyFile, hash: undefined },
+  { ...readyFile, hash: "A".repeat(64) },
   { status: "failed" },
   { status: "missing", reason: "unknown" },
 ];
