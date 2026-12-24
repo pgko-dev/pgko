@@ -73,8 +73,7 @@ temp/
 .agents/skills
 .scannerwork/
 
-# Release artifacts and local Worker credentials
-artifacts/
+# Local Worker credentials
 .dev.vars
 .dev.vars.*
 !.dev.vars.example

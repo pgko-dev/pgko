@@ -24,9 +24,6 @@
       "import": "./dist/client/index.js"
     }
   },
-  "publishConfig": {
-    "access": "public"
-  },
   "scripts": {
     "tsc": "tsc --noEmit",
     "clean": "bunx rimraf dist node_modules",
