@@ -37,7 +37,7 @@ async function setup(
         assets: {
           ["a".repeat(64)]: {
             status: "ready",
-            blake3: "a".repeat(64),
+            hash: "a".repeat(64),
             size: 987,
             contentType: "audio/ogg",
             codec: "opus",
@@ -55,7 +55,7 @@ async function setup(
             url: `${test.info().project.use.baseURL}/${song.ugcPath}`,
             contentType: "application/octet-stream",
             encoding: "utf-8",
-            blake3: "d".repeat(64),
+            hash: "d".repeat(64),
             size: 321,
           },
           dependencies: [
@@ -64,7 +64,7 @@ async function setup(
               status: "ready",
               reference: "fixture.wav",
               assetId: "a".repeat(64),
-              sourceBlake3: "b".repeat(64),
+              sourceHash: "b".repeat(64),
               audioProfile: "opus-v1-128000",
             },
           ],

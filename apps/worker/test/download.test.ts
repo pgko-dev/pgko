@@ -18,19 +18,27 @@ target.searchParams.set("source", query);
 
 afterEach(() => mock.restore());
 
-test.each(["zip", "file"])("moves the signed /%s redirect to the download host", async (route) => {
+test("moves the signed /zip redirect to the download host", async () => {
   spyOn(globalThis, "fetch").mockResolvedValue(
     new Response(null, {
       status: 302,
       headers: { Location: source.href, "Cache-Control": "private, no-store" },
     }),
   );
-  const request = new Request(`https://${env.API_HOST}/api/download${path.slice(0, -4)}/${route}`);
+  const request = new Request(`https://${env.API_HOST}/api/download${path.slice(0, -4)}/zip`);
   const response = await download.fetch(request, env);
 
   expect(response.status).toBe(302);
   expect(response.headers.get("Location")).toBe(target.href);
   expect(response.headers.get("Cache-Control")).toBe("private, no-store");
+});
+
+test("passes the retired /file path through without ZIP redirect handling", async () => {
+  const missing = new Response(null, { status: 404 });
+  const fetcher = spyOn(globalThis, "fetch").mockResolvedValue(missing);
+  const request = new Request(`https://${env.API_HOST}/api/download${path.slice(0, -4)}/file`);
+  expect(await download.fetch(request, env)).toBe(missing);
+  expect(fetcher).toHaveBeenCalledWith(request);
 });
 
 test("passes file manifests through without ZIP redirect handling", async () => {

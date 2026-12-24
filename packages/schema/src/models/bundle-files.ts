@@ -9,7 +9,7 @@ const download = {
   status: v.literal("ready"),
   url: v.string(),
   size: positive,
-  blake3: Blake3Schema,
+  hash: Blake3Schema,
 };
 const unavailable = {
   status: v.picklist(["missing", "failed", "unsupported"]),
@@ -52,7 +52,7 @@ export const BundleDependencySchema = v.union([
     ...dependency,
     ...available,
     role: v.literal("bgm"),
-    sourceBlake3: Blake3Schema,
+    sourceHash: Blake3Schema,
     audioProfile: v.string(),
   }),
   v.object({ ...dependency, ...available, role: v.picklist(visualRoles) }),
